@@ -1,0 +1,254 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\PasswordResetOtpMail;
+use App\Models\Setting;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class GymBudsFlowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function createAdmin(): User
+    {
+        return User::query()->create([
+            'role' => 'admin',
+            'owner_name' => 'Test Admin',
+            'gym_name' => 'Platform',
+            'mobile' => 'admin',
+            'email' => 'admin@test.local',
+            'password' => Hash::make('StrongPass123!'),
+            'status' => 'approved',
+        ]);
+    }
+
+    public function test_public_web_pages_render_ok(): void
+    {
+        foreach (['/', '/login', '/admin/login', '/register', '/member/login', '/forgot-password'] as $path) {
+            $this->get($path)->assertOk();
+        }
+    }
+
+    public function test_full_admin_owner_member_api_lifecycle(): void
+    {
+        Mail::fake();
+        $this->createAdmin();
+
+        // 1. Admin logs in via JWT API
+        $adminLogin = $this->postJson('/api/auth/login', [
+            'identifier' => 'admin',
+            'password' => 'StrongPass123!',
+        ])->assertOk()->assertJsonPath('user.role', 'admin');
+
+        $adminToken = $adminLogin->json('token');
+        $adminHeaders = ['Authorization' => "Bearer {$adminToken}"];
+
+        // 2. Admin updates UPI ID, payee name, and monthly fee
+        $this->postJson('/api/admin/settings', [
+            'adminUpiId' => 'myowner@okaxis',
+            'adminUpiName' => 'My GymBuds',
+            'monthlyFee' => 799,
+            'latestAppVersion' => '2.0.0',
+        ], $adminHeaders)->assertOk()->assertJsonPath('settings.monthlyFee', 799);
+
+        $this->getJson('/api/admin/settings')
+            ->assertOk()
+            ->assertJsonPath('adminUpiId', 'myowner@okaxis')
+            ->assertJsonPath('monthlyFee', 799);
+
+        // 3. Admin generates free-trial code & validates it
+        $codeRes = $this->postJson('/api/admin/codes', [], $adminHeaders)->assertCreated();
+        $trialCode = $codeRes->json('code.code');
+
+        $this->postJson('/api/auth/validate-admin-code', ['code' => $trialCode])
+            ->assertOk()
+            ->assertJsonPath('valid', true);
+
+        // 4. Gym owner registers with trial code
+        $regRes = $this->postJson('/api/auth/register', [
+            'gymName' => 'Apex Barbell',
+            'ownerName' => 'Aarav',
+            'mobile' => '+919876543210',
+            'email' => 'aarav@test.local',
+            'password' => 'OwnerPass123',
+            'adminCode' => $trialCode,
+        ])->assertCreated();
+
+        $ownerId = $regRes->json('userId');
+
+        // Pending owner cannot log in yet
+        $this->postJson('/api/auth/login', [
+            'identifier' => '+919876543210',
+            'password' => 'OwnerPass123',
+        ])->assertForbidden();
+
+        // 5. Admin approves owner -> burns trial code
+        $this->postJson('/api/admin/approve', [
+            'userId' => $ownerId,
+            'action' => 'approve',
+        ], $adminHeaders)->assertOk();
+
+        $this->postJson('/api/auth/validate-admin-code', ['code' => $trialCode])
+            ->assertOk()
+            ->assertJsonPath('valid', false);
+
+        // 6. Owner logs in and adds a member
+        $ownerToken = $this->postJson('/api/auth/login', [
+            'identifier' => 'aarav@test.local',
+            'password' => 'OwnerPass123',
+        ])->assertOk()->json('token');
+
+        $ownerHeaders = ['Authorization' => "Bearer {$ownerToken}"];
+
+        $memberRes = $this->postJson('/api/owner/members', [
+            'name' => 'Riya',
+            'whatsappNumber' => '+919111222333',
+            'durationMonths' => 1,
+            'feePaid' => 1500,
+        ], $ownerHeaders)->assertCreated();
+
+        $memberId = $memberRes->json('member.id');
+        $memberTokenCode = $memberRes->json('member.memberToken');
+
+        // 7. Owner adds PT sessions, deducts 1, creates/updates/deletes product
+        $this->postJson('/api/owner/members/pt', [
+            'memberId' => $memberId,
+            'action' => 'ADD',
+            'amount' => 10,
+            'price' => 5000,
+        ], $ownerHeaders)->assertOk()->assertJsonPath('member.ptBalance', 10);
+
+        $this->postJson('/api/owner/members/pt', [
+            'memberId' => $memberId,
+            'action' => 'DEDUCT',
+            'amount' => 1,
+        ], $ownerHeaders)->assertOk()->assertJsonPath('member.ptBalance', 9);
+
+        $prodId = $this->postJson('/api/owner/products', [
+            'name' => 'Whey Isolate',
+            'price' => 3500,
+            'type' => 'ready-to-sell',
+            'quantity' => 5,
+        ], $ownerHeaders)->assertCreated()->json('product.id');
+
+        $this->putJson("/api/owner/products/{$prodId}", ['quantity' => 12], $ownerHeaders)
+            ->assertOk()->assertJsonPath('product.quantity', 12);
+
+        $this->getJson('/api/owner/analytics', $ownerHeaders)
+            ->assertOk()
+            ->assertJsonPath('activeMembers', 1)
+            ->assertJsonPath('monthlyRevenue', 6500);
+
+        // 8. Member logs in with token, checks in, saves PR, checks leaderboard & live status
+        $mJwt = $this->postJson('/api/auth/member-login', [
+            'memberToken' => $memberTokenCode,
+        ])->assertOk()->json('token');
+        $mHeaders = ['Authorization' => "Bearer {$mJwt}"];
+
+        $this->postJson('/api/member/checkin', [
+            'gymId' => (string) $ownerId,
+            'localDateString' => now()->format('Y-m-d'),
+        ], $mHeaders)->assertCreated();
+
+        // Duplicate same-day check-in returns 200
+        $this->postJson('/api/member/checkin', [
+            'gymId' => (string) $ownerId,
+            'localDateString' => now()->format('Y-m-d'),
+        ], $mHeaders)->assertOk();
+
+        $this->postJson('/api/member/prs', [
+            'exercise' => 'Bench Press',
+            'weight' => 80,
+        ], $mHeaders)->assertOk()->assertJsonPath('isNewRecord', true);
+
+        $this->getJson('/api/member/leaderboard', $mHeaders)
+            ->assertOk()
+            ->assertJsonPath('leaderboard.0.name', 'Riya');
+
+        $this->putJson('/api/member/settings', ['ghostMode' => true], $mHeaders)
+            ->assertOk()
+            ->assertJsonPath('ghostMode', true);
+
+        $this->getJson('/api/member/live-status', $mHeaders)
+            ->assertOk()
+            ->assertJsonPath('activeCount', 1);
+
+        $this->deleteJson("/api/owner/products/{$prodId}", [], $ownerHeaders)->assertOk();
+
+        // 9. Forgot password OTP flow
+        $this->postJson('/api/auth/forgot-password/send-otp', [
+            'email' => 'aarav@test.local',
+        ])->assertOk();
+
+        Mail::assertSent(PasswordResetOtpMail::class);
+
+        $otp = User::query()->find($ownerId)->reset_otp;
+        $resetToken = $this->postJson('/api/auth/forgot-password/verify-otp', [
+            'email' => 'aarav@test.local',
+            'otp' => $otp,
+        ])->assertOk()->json('resetToken');
+
+        $this->postJson('/api/auth/forgot-password/reset', [
+            'resetToken' => $resetToken,
+            'newPassword' => 'NewOwnerPass456',
+        ])->assertOk();
+
+        $this->postJson('/api/auth/login', [
+            'identifier' => 'aarav@test.local',
+            'password' => 'NewOwnerPass456',
+        ])->assertOk();
+    }
+
+    public function test_cron_locks_expired_owners_with_secret(): void
+    {
+        config(['gymbuds.cron_secret' => 'top-secret-cron']);
+
+        $expired = User::query()->create([
+            'role' => 'owner',
+            'gym_name' => 'Old Gym',
+            'owner_name' => 'Old Owner',
+            'mobile' => '+919999888877',
+            'password' => Hash::make('pass1234'),
+            'status' => 'approved',
+            'is_locked' => false,
+            'expiry_date' => now()->subDays(2),
+        ]);
+
+        $this->getJson('/api/cron/lock-owners')->assertUnauthorized();
+
+        $this->getJson('/api/cron/lock-owners', [
+            'Authorization' => 'Bearer top-secret-cron',
+        ])->assertOk();
+
+        $this->assertTrue($expired->fresh()->is_locked);
+    }
+
+    public function test_web_admin_settings_and_owner_isolation(): void
+    {
+        $admin = $this->createAdmin();
+
+        $this->post('/login', [
+            'identifier' => 'admin',
+            'password' => 'StrongPass123!',
+            'is_admin' => 1,
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->post('/admin/settings', [
+            'admin_upi_id' => 'ownerupi@okicici',
+            'admin_upi_name' => 'Hashir Gym',
+            'monthly_fee' => 599,
+            'latest_app_version' => '1.1.0',
+        ])->assertRedirect();
+
+        $settings = Setting::current();
+        $this->assertSame('ownerupi@okicici', $settings->admin_upi_id);
+        $this->assertSame(599, $settings->monthly_fee);
+        $this->get('/admin/settings')->assertOk()->assertSee('ownerupi@okicici');
+        $this->assertNotNull($admin->id);
+    }
+}

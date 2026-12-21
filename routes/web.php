@@ -1,0 +1,81 @@
+<?php
+
+use App\Http\Controllers\Web\AdminWebController;
+use App\Http\Controllers\Web\AuthWebController;
+use App\Http\Controllers\Web\MemberWebController;
+use App\Http\Controllers\Web\OwnerWebController;
+use App\Http\Middleware\EnsureOwnerUnlocked;
+use Illuminate\Support\Facades\Route;
+
+// Public & Auth
+Route::get('/', [AuthWebController::class, 'welcome'])->name('home');
+Route::get('/login', [AuthWebController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthWebController::class, 'login'])->name('login.post');
+Route::get('/admin/login', [AuthWebController::class, 'showAdminLogin'])->name('admin.login');
+Route::get('/register', [AuthWebController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthWebController::class, 'register'])->name('register.post');
+Route::get('/member/login', [AuthWebController::class, 'showMemberLogin'])->name('member.login');
+Route::post('/member/login', [AuthWebController::class, 'memberLogin'])->name('member.login.post');
+
+Route::get('/forgot-password', [AuthWebController::class, 'showForgotPassword'])->name('password.forgot');
+Route::post('/forgot-password', [AuthWebController::class, 'sendOtp'])->name('password.send-otp');
+Route::get('/verify-otp', [AuthWebController::class, 'showVerifyOtp'])->name('password.verify-otp');
+Route::post('/verify-otp', [AuthWebController::class, 'verifyOtp'])->name('password.verify-otp.post');
+Route::get('/reset-password', [AuthWebController::class, 'showResetPassword'])->name('password.reset');
+Route::post('/reset-password', [AuthWebController::class, 'resetPassword'])->name('password.reset.post');
+
+Route::post('/logout', [AuthWebController::class, 'logout'])->name('logout');
+
+// Admin Portal
+Route::prefix('admin')->name('admin.')->middleware('web.role:admin')->group(function () {
+    Route::get('/', [AdminWebController::class, 'dashboard'])->name('dashboard');
+    Route::get('/pending', [AdminWebController::class, 'pending'])->name('pending');
+    Route::get('/approved', [AdminWebController::class, 'approved'])->name('approved');
+    Route::get('/locked', [AdminWebController::class, 'locked'])->name('locked');
+    Route::get('/renewals', [AdminWebController::class, 'renewals'])->name('renewals');
+    Route::post('/owners/{owner}/approve', [AdminWebController::class, 'approveOwner'])->name('owners.approve');
+    Route::post('/owners/{owner}/toggle-lock', [AdminWebController::class, 'toggleLock'])->name('owners.toggle-lock');
+    Route::delete('/owners/{owner}', [AdminWebController::class, 'deleteOwner'])->name('owners.delete');
+    Route::post('/owners/{owner}/renewal', [AdminWebController::class, 'handleRenewal'])->name('owners.renewal');
+    Route::get('/codes', [AdminWebController::class, 'codes'])->name('codes');
+    Route::post('/codes', [AdminWebController::class, 'generateCode'])->name('codes.generate');
+    Route::get('/settings', [AdminWebController::class, 'settings'])->name('settings');
+    Route::post('/settings', [AdminWebController::class, 'updateSettings'])->name('settings.update');
+});
+
+// Gym Owner Portal
+Route::prefix('owner')->name('owner.')->middleware('web.role:owner')->group(function () {
+    Route::get('/renew', [OwnerWebController::class, 'renew'])->name('renew');
+    Route::post('/renew', [OwnerWebController::class, 'submitRenewal'])->name('renew.submit');
+
+    Route::middleware(EnsureOwnerUnlocked::class)->group(function () {
+        Route::get('/', [OwnerWebController::class, 'dashboard'])->name('dashboard');
+        Route::get('/members', [OwnerWebController::class, 'members'])->name('members.index');
+        Route::get('/members/create', [OwnerWebController::class, 'createMember'])->name('members.create');
+        Route::post('/members', [OwnerWebController::class, 'storeMember'])->name('members.store');
+        Route::get('/members/{member}', [OwnerWebController::class, 'showMember'])->name('members.show');
+        Route::post('/members/{member}/extend', [OwnerWebController::class, 'extendMember'])->name('members.extend');
+        Route::post('/members/{member}/pt', [OwnerWebController::class, 'ptAction'])->name('members.pt');
+        Route::delete('/members/{member}', [OwnerWebController::class, 'deleteMember'])->name('members.delete');
+        Route::get('/analytics', [OwnerWebController::class, 'analytics'])->name('analytics');
+        Route::get('/qr', [OwnerWebController::class, 'qrPoster'])->name('qr');
+        Route::get('/products', [OwnerWebController::class, 'products'])->name('products.index');
+        Route::post('/products', [OwnerWebController::class, 'storeProduct'])->name('products.store');
+        Route::patch('/products/{product}/stock', [OwnerWebController::class, 'updateProductStock'])->name('products.stock');
+        Route::delete('/products/{product}', [OwnerWebController::class, 'deleteProduct'])->name('products.delete');
+        Route::get('/payment-settings', [OwnerWebController::class, 'paymentSettings'])->name('payment-settings');
+        Route::post('/payment-settings', [OwnerWebController::class, 'updatePaymentSettings'])->name('payment-settings.update');
+    });
+});
+
+// Member Arena Portal
+Route::prefix('member')->name('member.')->middleware('web.role:member')->group(function () {
+    Route::get('/', [MemberWebController::class, 'dashboard'])->name('dashboard');
+    Route::post('/ghost-mode', [MemberWebController::class, 'toggleGhostMode'])->name('ghost-mode');
+    Route::get('/checkin', [MemberWebController::class, 'checkinPage'])->name('checkin');
+    Route::post('/checkin', [MemberWebController::class, 'submitCheckin'])->name('checkin.submit');
+    Route::get('/prs', [MemberWebController::class, 'prs'])->name('prs');
+    Route::post('/prs', [MemberWebController::class, 'savePr'])->name('prs.save');
+    Route::get('/leaderboard', [MemberWebController::class, 'leaderboard'])->name('leaderboard');
+    Route::get('/products', [MemberWebController::class, 'products'])->name('products');
+});

@@ -1,0 +1,429 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\Attendance;
+use App\Models\Member;
+use App\Models\Product;
+use App\Models\Setting;
+use App\Services\GymAnalyticsService;
+use App\Services\LocalUploadService;
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class OwnerWebController extends Controller
+{
+    public function __construct(
+        private LocalUploadService $uploads,
+        private GymAnalyticsService $analytics
+    ) {
+    }
+
+    public function dashboard(Request $request): View
+    {
+        $owner = $request->attributes->get('web_user');
+        $stats = $this->analytics->forGym($owner->id);
+        $recentMembers = Member::query()->where('gym_id', $owner->id)->latest()->limit(6)->get();
+
+        return view('owner.dashboard', [
+            'owner' => $owner,
+            'stats' => $stats,
+            'recentMembers' => $recentMembers,
+        ]);
+    }
+
+    public function renew(Request $request): View
+    {
+        $owner = $request->attributes->get('web_user');
+        $settings = Setting::current();
+        $baseFee = (int) $settings->monthly_fee;
+        $discount = $owner->referralDiscountPercent();
+        $finalFee = $owner->renewalFeeFor($baseFee);
+
+        return view('owner.renew', [
+            'owner' => $owner,
+            'settings' => $settings,
+            'baseFee' => $baseFee,
+            'discount' => $discount,
+            'finalFee' => $finalFee,
+            'upiLink' => $settings->buildUpiLink($finalFee, "GymBuds Renewal - {$owner->gym_name}"),
+        ]);
+    }
+
+    public function submitRenewal(Request $request): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        $request->validate([
+            'payment_proof' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:'.config('gymbuds.max_upload_kb', 5120),
+        ]);
+
+        $settings = Setting::current();
+        $finalFee = $owner->renewalFeeFor((int) $settings->monthly_fee);
+
+        $this->uploads->delete($owner->renewal_payment_proof_url);
+        $owner->renewal_payment_proof_url = $this->uploads->store($request->file('payment_proof'), 'renewals');
+        $owner->renewal_pending = true;
+        $owner->renewal_expected_fee = $finalFee;
+        $owner->renewal_requested_at = now();
+        $owner->save();
+
+        return back()->with('success', 'Renewal proof submitted! Please wait for admin approval.');
+    }
+
+    public function members(Request $request): View
+    {
+        $owner = $request->attributes->get('web_user');
+        $search = trim((string) $request->query('q', ''));
+        $filter = (string) $request->query('filter', 'all');
+
+        $query = Member::query()->where('gym_id', $owner->id);
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('whatsapp_number', 'like', "%{$search}%")
+                    ->orWhere('member_token', 'like', "%{$search}%");
+            });
+        }
+
+        if ($filter === 'active') {
+            $query->where('expiry_date', '>', now());
+        } elseif ($filter === 'expired') {
+            $query->where('expiry_date', '<=', now());
+        }
+
+        return view('owner.members.index', [
+            'members' => $query->latest()->get(),
+            'search' => $search,
+            'filter' => $filter,
+        ]);
+    }
+
+    public function createMember(): View
+    {
+        return view('owner.members.create');
+    }
+
+    public function storeMember(Request $request): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        $request->validate([
+            'name' => 'required|string|max:120',
+            'whatsapp_number' => ['required', 'regex:/^\+91[0-9]{10}$/'],
+            'duration_months' => 'nullable|integer|min:1|max:36',
+            'exact_expiry_date' => 'nullable|date',
+            'fee_paid' => 'required|numeric|min:0',
+            'applied_referral_code' => 'nullable|string|max:40',
+        ], [
+            'whatsapp_number.regex' => 'WhatsApp number must be +91 followed by 10 digits.',
+        ]);
+
+        $whatsapp = trim($request->input('whatsapp_number'));
+        if (Member::query()->where('gym_id', $owner->id)->where('whatsapp_number', $whatsapp)->exists()) {
+            return back()->withInput()->with('error', 'A member with this WhatsApp number already exists in your gym.');
+        }
+
+        $joiningDate = now();
+        $exactExpiry = $request->input('exact_expiry_date');
+        $duration = (int) ($request->input('duration_months') ?: 1);
+        $expiryDate = $exactExpiry ? Carbon::parse($exactExpiry) : $joiningDate->copy()->addMonths($duration);
+
+        do {
+            $memberToken = strtoupper(bin2hex(random_bytes(4)));
+        } while (Member::query()->where('member_token', $memberToken)->exists());
+
+        do {
+            $referralCode = 'MEM-'.strtoupper(bin2hex(random_bytes(4)));
+        } while (Member::query()->where('referral_code', $referralCode)->exists());
+
+        $referrerId = null;
+        $refCode = strtoupper(trim((string) $request->input('applied_referral_code', '')));
+        if ($refCode !== '') {
+            $referrer = Member::query()->where('gym_id', $owner->id)->where('referral_code', $refCode)->first();
+            if (! $referrer) {
+                return back()->withInput()->with('error', 'Invalid Member Referral Code.');
+            }
+            $referrerId = $referrer->id;
+            $base = ($referrer->expiry_date && $referrer->expiry_date->isFuture()) ? $referrer->expiry_date->copy() : now();
+            $referrer->expiry_date = $base->addDays(15);
+            $history = $referrer->history ?? [];
+            $history[] = [
+                'duration' => 0.5,
+                'amountPaid' => 0,
+                'extendedOn' => now()->toISOString(),
+                'deductedDays' => 0,
+            ];
+            $referrer->history = $history;
+            $referrer->save();
+        }
+
+        $member = Member::query()->create([
+            'gym_id' => $owner->id,
+            'name' => trim($request->input('name')),
+            'whatsapp_number' => $whatsapp,
+            'joining_date' => $joiningDate,
+            'expiry_date' => $expiryDate,
+            'member_token' => $memberToken,
+            'referral_code' => $referralCode,
+            'referred_by_member_id' => $referrerId,
+            'history' => [[
+                'duration' => $exactExpiry ? 0 : $duration,
+                'amountPaid' => (float) $request->input('fee_paid'),
+                'extendedOn' => $joiningDate->toISOString(),
+                'deductedDays' => 0,
+            ]],
+            'pt_history' => [],
+            'prs' => [],
+        ]);
+
+        return redirect()->route('owner.members.show', $member)->with('success', "Member added! Login Token: {$member->member_token}");
+    }
+
+    public function showMember(Request $request, Member $member): View
+    {
+        $owner = $request->attributes->get('web_user');
+        abort_unless($member->gym_id === $owner->id, 404);
+
+        $unpaidAttendances = Attendance::query()
+            ->where('gym_id', $owner->id)
+            ->where('member_id', $member->id)
+            ->where('checked_in_at', '>', $member->expiry_date)
+            ->count();
+
+        return view('owner.members.show', [
+            'owner' => $owner,
+            'member' => $member,
+            'unpaidAttendances' => $unpaidAttendances,
+        ]);
+    }
+
+    public function extendMember(Request $request, Member $member): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        abort_unless($member->gym_id === $owner->id, 404);
+
+        $request->validate([
+            'months' => 'required|integer|min:1|max:36',
+            'amount_paid' => 'required|numeric|min:0',
+            'deducted_days' => 'nullable|integer|min:0|max:365',
+        ]);
+
+        $now = now();
+        $daysDeducted = 0;
+        if ($member->expiry_date && $member->expiry_date->isPast()) {
+            $daysDeducted = (int) ($request->input('deducted_days') ?: 0);
+            $base = $now->copy()->subDays($daysDeducted);
+        } else {
+            $base = $member->expiry_date ? $member->expiry_date->copy() : $now->copy();
+        }
+
+        $member->expiry_date = $base->addMonths((int) $request->input('months'));
+        $history = $member->history ?? [];
+        $history[] = [
+            'duration' => (int) $request->input('months'),
+            'amountPaid' => (float) $request->input('amount_paid'),
+            'extendedOn' => $now->toISOString(),
+            'deductedDays' => $daysDeducted,
+        ];
+        $member->history = $history;
+        $member->save();
+
+        return back()->with('success', 'Membership extended until '.$member->expiry_date->format('d M Y').'.');
+    }
+
+    public function ptAction(Request $request, Member $member): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        abort_unless($member->gym_id === $owner->id, 404);
+
+        $action = (string) $request->input('action');
+        $amount = max(0, (int) $request->input('amount', 1));
+        $price = max(0, (float) $request->input('price', 0));
+        $notes = trim((string) $request->input('notes', ''));
+        $trainerName = trim((string) $request->input('trainer_name', ''));
+
+        $ptHistory = $member->pt_history ?? [];
+
+        if ($action === 'ADD') {
+            $member->pt_balance += $amount;
+            $ptHistory[] = [
+                'date' => now()->toISOString(),
+                'action' => 'ADD',
+                'amount' => $amount,
+                'price' => $price,
+                'notes' => $notes ?: 'Sessions added',
+            ];
+            if ($price > 0) {
+                $history = $member->history ?? [];
+                $history[] = [
+                    'duration' => 0,
+                    'amountPaid' => $price,
+                    'extendedOn' => now()->toISOString(),
+                    'deductedDays' => 0,
+                ];
+                $member->history = $history;
+            }
+            $msg = "Added {$amount} PT session(s).";
+        } elseif ($action === 'DEDUCT') {
+            if ($member->pt_balance < $amount) {
+                return back()->with('error', 'Insufficient PT balance.');
+            }
+            $member->pt_balance -= $amount;
+            $ptHistory[] = [
+                'date' => now()->toISOString(),
+                'action' => 'DEDUCT',
+                'amount' => $amount,
+                'price' => 0,
+                'notes' => $notes ?: 'Session completed',
+            ];
+            $msg = "Deducted {$amount} PT session(s).";
+        } elseif ($action === 'ASSIGN_TRAINER') {
+            $member->assigned_trainer = $trainerName;
+            $ptHistory[] = [
+                'date' => now()->toISOString(),
+                'action' => 'ASSIGN_TRAINER',
+                'amount' => 0,
+                'price' => 0,
+                'notes' => "Trainer assigned: {$trainerName}",
+            ];
+            $msg = "Assigned trainer: {$trainerName}.";
+        } else {
+            return back()->with('error', 'Invalid PT action.');
+        }
+
+        $member->pt_history = $ptHistory;
+        $member->save();
+
+        return back()->with('success', $msg);
+    }
+
+    public function deleteMember(Request $request, Member $member): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        abort_unless($member->gym_id === $owner->id, 404);
+        $member->delete();
+
+        return redirect()->route('owner.members.index')->with('success', 'Member removed.');
+    }
+
+    public function analytics(Request $request): View
+    {
+        $owner = $request->attributes->get('web_user');
+
+        return view('owner.analytics', [
+            'owner' => $owner,
+            'stats' => $this->analytics->forGym($owner->id),
+        ]);
+    }
+
+    public function qrPoster(Request $request): View
+    {
+        $owner = $request->attributes->get('web_user');
+
+        return view('owner.qr', [
+            'owner' => $owner,
+        ]);
+    }
+
+    public function products(Request $request): View
+    {
+        $owner = $request->attributes->get('web_user');
+
+        return view('owner.products', [
+            'products' => Product::query()->where('gym_id', $owner->id)->latest()->get(),
+        ]);
+    }
+
+    public function storeProduct(Request $request): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        $request->validate([
+            'name' => 'required|string|max:120',
+            'price' => 'required|numeric|min:0',
+            'type' => 'required|in:ready-to-sell,prebooking,pt-package',
+            'quantity' => 'nullable|integer|min:0',
+            'pt_sessions' => 'nullable|integer|min:0',
+            'image' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:'.config('gymbuds.max_upload_kb', 5120),
+        ]);
+
+        $imageUrl = null;
+        if ($request->hasFile('image')) {
+            $imageUrl = $this->uploads->store($request->file('image'), 'products');
+        }
+
+        $variants = [];
+        $sizes = $request->input('variant_sizes', []);
+        $prices = $request->input('variant_prices', []);
+        if (is_array($sizes) && is_array($prices)) {
+            foreach ($sizes as $idx => $size) {
+                $size = trim((string) $size);
+                if ($size !== '' && isset($prices[$idx]) && is_numeric($prices[$idx])) {
+                    $variants[] = ['size' => $size, 'price' => (float) $prices[$idx]];
+                }
+            }
+        }
+
+        Product::query()->create([
+            'gym_id' => $owner->id,
+            'name' => trim($request->input('name')),
+            'price' => (float) $request->input('price'),
+            'type' => $request->input('type'),
+            'quantity' => (int) ($request->input('quantity') ?: 0),
+            'pt_sessions' => (int) ($request->input('pt_sessions') ?: 0),
+            'variants' => $variants,
+            'image_url' => $imageUrl,
+        ]);
+
+        return back()->with('success', 'Product added to store.');
+    }
+
+    public function updateProductStock(Request $request, Product $product): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        abort_unless($product->gym_id === $owner->id, 404);
+
+        $request->validate(['quantity' => 'required|integer|min:0']);
+        $product->quantity = (int) $request->input('quantity');
+        $product->save();
+
+        return back()->with('success', 'Stock updated.');
+    }
+
+    public function deleteProduct(Request $request, Product $product): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        abort_unless($product->gym_id === $owner->id, 404);
+
+        $this->uploads->delete($product->image_url);
+        $product->delete();
+
+        return back()->with('success', 'Product deleted.');
+    }
+
+    public function paymentSettings(Request $request): View
+    {
+        return view('owner.payment-settings', [
+            'owner' => $request->attributes->get('web_user'),
+        ]);
+    }
+
+    public function updatePaymentSettings(Request $request): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        $request->validate([
+            'upi_id' => 'nullable|string|max:120',
+            'upi_qr' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:'.config('gymbuds.max_upload_kb', 5120),
+        ]);
+
+        $owner->upi_id = trim((string) $request->input('upi_id', ''));
+        if ($request->hasFile('upi_qr')) {
+            $this->uploads->delete($owner->upi_qr_url);
+            $owner->upi_qr_url = $this->uploads->store($request->file('upi_qr'), 'owner_qr');
+        }
+        $owner->save();
+
+        return back()->with('success', 'Your gym UPI settings have been updated!');
+    }
+}

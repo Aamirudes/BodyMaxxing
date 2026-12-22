@@ -463,16 +463,20 @@ body[data-theme="solar"] .ai-banner{background:#161310!important;color:#fffaf0!i
 .ts-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:16px;border:2px solid var(--line);background:var(--soft);margin-bottom:9px;min-height:0}
 .ts-card.on{border-color:var(--o);box-shadow:0 0 0 3px rgba(232,89,12,.18)}
 
-/* Floating Instagram-style Library Card — Right side, slightly above bottom nav */
-.ig-fab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px;border-radius:22px;background:rgba(255,255,255,.92);border:1.5px solid #fff;box-shadow:0 12px 30px rgba(6,52,84,.28);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);min-height:0;cursor:pointer;animation:igBob 3.2s ease-in-out infinite}
-body.dark .ig-fab{background:#121215;border-color:#2e2e33;box-shadow:0 12px 30px rgba(0,0,0,.65)}
-@keyframes igBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.ig-fab:active{transform:scale(.92)!important}
-.ig-ring{width:50px;height:50px;border-radius:999px;padding:3px;flex-shrink:0;background:conic-gradient(#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75);display:grid;place-items:center;animation:igSpin 7s linear infinite}
-.ig-ring-in{width:100%;height:100%;border-radius:999px;background:var(--card);border:2px solid var(--card);display:grid;place-items:center;font-size:21px;animation:igCounter 7s linear infinite}
-.ig-fab-lbl{font-size:9.5px;font-weight:900;letter-spacing:.02em;color:var(--ink);line-height:1;padding-bottom:1px}
-@keyframes igSpin{to{transform:rotate(360deg)}}
-@keyframes igCounter{to{transform:rotate(-360deg)}}
+/* Edge-docked floating Library Card — exact "Happy customers" widget style */
+.lib-dock{position:fixed;right:0;bottom:calc(126px + env(safe-area-inset-bottom));z-index:4;width:74px;padding:0;border:0;background:transparent;cursor:pointer;min-height:0;overflow:visible;filter:drop-shadow(-4px 8px 18px rgba(6,52,84,.28));transition:transform .16s}
+.lib-dock:active{transform:scale(.94)}
+.lib-dock-card{width:74px;height:102px;border-radius:16px 0 0 16px;background:#fff;border:3px solid #fff;border-right:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+body.dark .lib-dock-card{border-color:#27272a;background:#fff}
+.lib-dock-card img{width:100%;height:100%;object-fit:contain;display:block;padding:2px}
+.lib-dock-pill{position:absolute;bottom:-9px;right:4px;left:-8px;background:#0b0b0e;color:#fff;font-size:10px;font-weight:800;letter-spacing:.01em;padding:4px 8px;border-radius:999px;text-align:center;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.32);border:1.5px solid #fff}
+body.dark .lib-dock-pill{background:#fff;color:#000;border-color:#000}
+
+/* Compact horizontal quick-tools pill bar on Home */
+.qtools{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin-bottom:8px}
+.qtools::-webkit-scrollbar{display:none}
+.qtools button{flex-shrink:0;min-height:38px;padding:7px 14px;border-radius:999px;font-size:12.5px;background:rgba(255,255,255,.92);border:1.5px solid #fff;box-shadow:0 6px 14px rgba(6,52,84,.10);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+body.dark .qtools button{background:#121215;border-color:#27272a;color:#f5f5f7;box-shadow:none}
 
 /* Admin Scheduled Meal Cards */
 .meal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
@@ -509,9 +513,11 @@ body.dark .mcard .mimg{background:#18181b}
 <script>try{const raw=localStorage.getItem('bm_theme')||'sky';const th=raw==='cyber'?'velvet':raw;document.body.dataset.theme=th;if(localStorage.getItem('bm_dark')==='1')document.body.classList.add('dark');}catch(e){}</script>
 <main id="app">Loading…</main>
 <nav id="nav"></nav>
-<button id="ig-lib-fab" class="ig-fab" data-a="go" data-v="Library" aria-label="Open Workout Library">
-  <div class="ig-ring"><div class="ig-ring-in">🏋️</div></div>
-  <span class="ig-fab-lbl">Library</span>
+<button id="ig-lib-fab" class="lib-dock" data-a="go" data-v="Library" aria-label="Open Exercise Library">
+  <div class="lib-dock-card">
+    <img src="/images/library-cover.png" alt="Exercise Library">
+  </div>
+  <span class="lib-dock-pill">Library</span>
 </button>
 <button id="rest" class="p" data-a="stopRest" hidden></button>
 <div id="toast" role="status" popover="manual"></div>
@@ -846,21 +852,29 @@ const V = {
     const tile = (act, label, val, cls = '', extra = '') => `<button class="${cls}" data-a="${act}" ${extra}><small>${label}</small><b>${val}</b></button>`;
     const displayName = esc(get('user', { name: GYM.member.name }).name);
     const gymBanner = `<div class="g" style="padding:12px 14px"><div class="row" style="margin:0"><div><span class="chip ${GYM.member.isActive ? 'ok' : 'bad'}">${GYM.member.isActive ? 'Gym Active' : 'Expired'}</span> <span class="chip lime">🔥 ${GYM.member.streakCurrent}d</span><br><small>${esc(GYM.gym?.gymName || '')} · ${GYM.activeCount} training now</small></div>${btn('quickCheckin', GYM.checkedInToday ? 'Checked In ✓' : 'Check In', '', GYM.checkedInToday ? '' : 'p')}</div></div>`;
-    return `<div class="head"><div><h1 style="margin:0">Hi ${displayName}!</h1><p class="m">Let's get bigger 💪 <span id="sync-pill" class="syncpill">☁ ${syncState}</span></p></div><div style="display:flex;gap:8px;align-items:center">${btn('themeStudio','✨','aria-label="Themes" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"')}${btn('go','☺','data-v="Profile" aria-label="Profile"')}</div></div><div style="height:12px"></div>` +
+    return `<div class="head"><div><h1 style="margin:0;font-size:28px">Hi ${displayName}!</h1><p class="m" style="font-size:13px;margin-top:2px">${esc(GYM.gym?.gymName || '')} <span id="sync-pill" class="syncpill">☁ ${syncState}</span></p></div><div style="display:flex;gap:8px;align-items:center">${btn('themeStudio','✨','aria-label="Themes" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"')}${btn('go','☺','data-v="Profile" aria-label="Profile"')}</div></div><div style="height:10px"></div>` +
       gymBanner +
       `<div class="days">${[6,5,4,3,2,1,0].map(n => { const d = back(n); return btn('dayview', `${d.toLocaleDateString('en',{weekday:'short'})}<b>${d.getDate()}</b>`, `data-v="${day(d)}"`, n ? '' : 'on'); }).join('')}</div>` +
-      quickBar +
-      `<button data-a="scanFood" class="g ai-banner" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0f2d4e,#1f6bff);color:#fff;border-color:#ffffff66;padding:14px 16px;margin-bottom:12px"><span style="text-align:left"><b style="display:block;font-size:16px">📸 AI Food Plate Scanner</b><small style="color:#dbeafe">${GYM.scanQuota?.remaining ?? 3}/3 scans left today · resets 12 AM</small></span><span class="chip lime">AI</span></button>` +
+      `<button data-a="scanFood" class="g ai-banner" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0a5b8c,#063454);color:#fff;border:1.5px solid rgba(255,255,255,.45);padding:14px 16px;margin-bottom:12px"><span style="text-align:left"><b style="display:block;font-size:15.5px;font-family:'Anybody',sans-serif">📸 AI Food Scanner</b><small style="color:#cfe9ff">${GYM.scanQuota?.remaining ?? 3}/3 left today · resets 12 AM</small></span><span class="chip lime">SCAN</span></button>` +
       `<div class="bento">
-        <button class="or tall" data-a="addFood"><small>Calories</small><div class="ring" style="--v:${Math.min(100, t.kcal / g.kcal * 100)}"><div><b>${R(Math.abs(g.kcal - t.kcal))}</b><small>${t.kcal > g.kcal ? 'over' : 'left'}</small></div></div><small>Tap to add food</small></button>
+        <button class="or tall" data-a="addFood"><small>Calories</small><div class="ring" style="--v:${Math.min(100, t.kcal / g.kcal * 100)}"><div><b>${R(Math.abs(g.kcal - t.kcal))}</b><small>${t.kcal > g.kcal ? 'over' : 'left'}</small></div></div><small>${R(t.kcal)} / ${g.kcal} kcal</small></button>
+        <button class="bl tall" data-a="water" data-v="250"><small>Water</small><b>${(waterToday() / 1000).toFixed(2)} L</b><div class="glass"><i style="height:${Math.min(100, waterToday() / g.water * 100)}%"></i></div><small>Tap +250 ml</small></button>
+      </div>` +
+      macros(t) +
+      `<div class="bento">
+        ${tile('go', a ? 'Resume Workout' : 'Today’s Workout', esc(a?.name || p.name), 'gn wide', 'data-v="Workout"')}
         ${tile('sleep', 'Sleep', sl ? (sl.min / 60).toFixed(1) + ' h' : 'Add')}
-        <button class="bl tall" data-a="water" data-v="250"><small>Water</small><b>${(waterToday() / 1000).toFixed(2)} L</b><div class="glass"><i style="height:${Math.min(100, waterToday() / g.water * 100)}%"></i></div><small>Tap for +250 ml</small></button>
         ${tile('weight', 'Weight', w ? w.kg + ' kg' : 'Add')}
-        ${tile('cardio', 'Cardio', cm + ' min', 'wide')}
-        ${tile('go', a ? 'Resume workout' : 'Today’s workout', esc(a?.name || p.name), 'gn wide', 'data-v="Workout"')}
-        ${tile('go', 'Eaten', R(t.kcal) + ' kcal', '', 'data-v="Nutrition"')}
+        ${tile('cardio', 'Cardio', cm + ' min')}
         ${tile('go', 'Gym Arena', GYM.activeCount + ' live', '', 'data-v="Gym"')}
-      </div>` + macros(t) + quick() + plate() + water() + coach() + card('Tools', `<div class="tiles">${TOOLS.map(([x, i, l]) => `<button data-a="${x}"><span class="pic">${i}</span>${l}</button>`).join('')}</div>`);
+      </div>` +
+      `<div class="qtools">
+        ${btn('numbers','🧮 Numbers')}
+        ${btn('diet','🍱 My Diet')}
+        ${btn('splits','🔁 Splits')}
+        ${btn('reminders','⏰ Reminders')}
+        ${btn('allTools','⋯ All Tools')}
+      </div>`;
   },
   Nutrition() {
     const t = totals(day());
@@ -1122,6 +1136,7 @@ const A = {
     render();
     toast(`Logged ${m.name} (+${R(m.calories)} kcal) ✓`);
   },
+  allTools: () => panel('All Tools', `<div class="tiles">${TOOLS.map(([x, i, l]) => `<button data-a="${x}"><span class="pic">${i}</span>${l}</button>`).join('')}</div>`),
   libTabMg: d => { libTabMuscle = d.v; libTabLimit = 36; render(); },
   libTabMore: () => { libTabLimit += 36; render(); },
   addFood: () => foodSheet(),

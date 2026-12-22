@@ -310,8 +310,9 @@ class GymBudsFlowTest extends TestCase
         $this->assertNotNull($member->id);
     }
 
-    public function test_exercise_library_owner_split_builder_and_member_gif_sync(): void
+    public function test_admin_manages_exercises_and_owner_only_selects_splits(): void
     {
+        $admin = $this->createAdmin();
         $this->seed(\Database\Seeders\ExerciseLibrarySeeder::class);
         $this->assertGreaterThanOrEqual(120, \App\Models\Exercise::query()->count());
 
@@ -337,29 +338,37 @@ class GymBudsFlowTest extends TestCase
             'prs' => [],
         ]);
 
-        // Owner loads preset split and attaches a custom GIF override to Bench press
+        // 1. Admin manages master exercise library & sets GIF for Bench press
+        $this->post('/login', ['identifier' => 'admin', 'password' => 'StrongPass123!', 'is_admin' => 1])
+            ->assertRedirect(route('admin.dashboard'));
+
+        $this->get('/admin/exercises')->assertOk()->assertSee('Exercises &amp; GIFs', false);
+
+        $bench = \App\Models\Exercise::query()->where('name', 'Bench press')->firstOrFail();
+        $this->post("/admin/exercises/{$bench->id}", [
+            'gif_url' => 'https://example.com/admin-bench.gif',
+        ])->assertRedirect();
+
+        $this->assertSame('https://example.com/admin-bench.gif', $bench->fresh()->gif_url);
+        $this->post('/logout');
+
+        // 2. Owner can ONLY select splits/workouts — cannot upload GIFs or create exercises
         $this->post('/login', ['identifier' => '+919000111222', 'password' => 'pass1234'])
             ->assertRedirect(route('owner.dashboard'));
 
-        $this->get('/owner/workouts')->assertOk()->assertSee('Essential Gym Workouts');
+        $this->get('/owner/workouts')
+            ->assertOk()
+            ->assertSee('Essential Gym Workouts')
+            ->assertDontSee('Upload Your Own GIF');
+
+        $this->post('/owner/workouts/exercises', ['name' => 'Hack'])->assertNotFound();
+        $this->post("/owner/workouts/exercises/{$bench->id}/gif", ['gif_url' => 'https://evil.test/x.gif'])->assertNotFound();
+
         $this->post('/owner/workouts/preset', ['split_name' => 'Push Pull Legs'])
             ->assertRedirect();
         $this->assertSame(7, \App\Models\GymWorkoutPlan::query()->where('gym_id', $owner->id)->count());
 
-        $bench = \App\Models\Exercise::query()->where('name', 'Bench press')->firstOrFail();
-        $this->post("/owner/workouts/exercises/{$bench->id}/gif", [
-            'gif_url' => 'https://example.com/bench.gif',
-        ])->assertRedirect();
-
-        // Global default exercise stays clean (cloned override belongs only to this gym)
-        $this->assertNull($bench->fresh()->gif_url);
-        $this->assertDatabaseHas('exercises', [
-            'name' => 'Bench press',
-            'created_by_gym_id' => $owner->id,
-            'gif_url' => 'https://example.com/bench.gif',
-        ]);
-
-        // Member logs in and receives synced exerciseLibrary (with override GIF) + 7-day gymPlan
+        // 3. Member sees Admin's master GIF + Owner's 7-day essential split
         $this->post('/logout');
         $this->post('/member/login', ['member_token' => 'DEMO1234'])
             ->assertRedirect(route('member.dashboard'));
@@ -368,6 +377,8 @@ class GymBudsFlowTest extends TestCase
         $this->assertGreaterThanOrEqual(120, count($boot['exerciseLibrary']));
         $this->assertCount(7, $boot['gymPlan']);
         $memberBench = collect($boot['exerciseLibrary'])->firstWhere('name', 'Bench press');
-        $this->assertSame('https://example.com/bench.gif', $memberBench['gifUrl']);
+        $this->assertSame('https://example.com/admin-bench.gif', $memberBench['gifUrl']);
+        $this->assertNotNull($admin->id);
+        $this->assertNotNull($member->id);
     }
 }

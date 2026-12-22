@@ -8,7 +8,10 @@
         <h1 class="text-3xl font-extrabold tracking-tight">Admin Dashboard</h1>
         <p class="text-sm text-muted mt-1">Manage gym owners, renewals, free-trial codes, and your UPI payment settings.</p>
     </div>
-    <a href="{{ route('admin.settings') }}" class="btn-primary text-sm">Configure UPI &amp; Fee</a>
+    <div class="flex gap-2">
+        <a href="{{ route('admin.exercises') }}" class="btn-secondary text-sm">🏋️ Exercises &amp; GIFs</a>
+        <a href="{{ route('admin.settings') }}" class="btn-primary text-sm">Configure UPI &amp; Fee</a>
+    </div>
 </div>
 
 <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
@@ -33,7 +36,7 @@
     </a>
     <a href="{{ route('admin.locked') }}" class="card p-5 hover:border-[var(--o)] transition">
         <div class="text-xs text-muted uppercase tracking-wider font-semibold">Locked Gyms</div>
-        <div class="text-3xl font-extrabold mt-2 text-red-600 dark:text-red-600 dark:text-red-400">{{ $lockedCount }}</div>
+        <div class="text-3xl font-extrabold mt-2 text-red-600 dark:text-red-400">{{ $lockedCount }}</div>
     </a>
     <a href="{{ route('admin.codes') }}" class="card p-5 hover:border-[var(--o)] transition">
         <div class="text-xs text-muted uppercase tracking-wider font-semibold">Unused Trial Codes</div>

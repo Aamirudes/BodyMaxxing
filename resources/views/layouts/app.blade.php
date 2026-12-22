@@ -193,6 +193,7 @@ try {
                             ['route' => 'admin.approved', 'label' => '✅  Active Owners'],
                             ['route' => 'admin.locked', 'label' => '🔒  Locked Owners'],
                             ['route' => 'admin.codes', 'label' => '🎟️  Trial Codes'],
+                            ['route' => 'admin.exercises', 'label' => '🏋️  Exercises & GIFs'],
                             ['route' => 'admin.settings', 'label' => '💳  UPI & Settings'],
                         ];
                     @endphp

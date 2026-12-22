@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminCode;
+use App\Models\Exercise;
 use App\Models\Member;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\LocalUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AdminWebController extends Controller
@@ -204,5 +206,150 @@ class AdminWebController extends Controller
         $settings->save();
 
         return back()->with('success', 'Payment & platform settings updated successfully!');
+    }
+
+    public function exercises(): View
+    {
+        $exercises = Exercise::query()
+            ->whereNull('created_by_gym_id')
+            ->orderBy('muscle_group')
+            ->orderBy('name')
+            ->get();
+
+        $muscleGroups = $exercises->pluck('muscle_group')->merge([
+            'Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Glutes', 'Core', 'Forearms', 'Cardio & HIIT', 'Full Body & Mobility',
+        ])->unique()->values();
+
+        return view('admin.exercises', [
+            'exercises' => $exercises,
+            'muscleGroups' => $muscleGroups,
+            'exercisesJson' => $exercises->map(fn (Exercise $e) => $e->toApiArray())->values(),
+        ]);
+    }
+
+    public function storeExercise(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:120',
+            'muscle_group' => 'required|string|max:40',
+            'secondary_muscles' => 'nullable|string|max:255',
+            'equipment' => 'nullable|string|max:60',
+            'difficulty' => 'required|in:Beginner,Intermediate,Advanced',
+            'movement_pattern' => 'required|string|max:32',
+            'tempo' => 'nullable|string|max:20',
+            'gif_url' => 'nullable|url|max:500',
+            'gif_file' => 'nullable|file|mimes:gif,webp,png,jpg,jpeg,mp4,webm|max:'.config('gymbuds.max_upload_kb', 5120),
+            'cues_text' => 'nullable|string|max:800',
+            'mistakes' => 'nullable|string|max:300',
+        ]);
+
+        $gifUrl = trim((string) $request->input('gif_url', '')) ?: null;
+        if ($request->hasFile('gif_file')) {
+            $gifUrl = $this->uploads->store($request->file('gif_file'), 'exercises');
+        }
+
+        $cues = collect(preg_split('/\r\n|\r|\n/', (string) $request->input('cues_text', '')))
+            ->map(fn ($l) => trim($l))
+            ->filter()
+            ->values()
+            ->all();
+
+        $baseSlug = Str::slug($request->input('name'));
+        $slug = Exercise::query()->where('slug', $baseSlug)->exists()
+            ? $baseSlug.'-'.Str::lower(Str::random(4))
+            : $baseSlug;
+
+        Exercise::query()->create([
+            'slug' => $slug,
+            'name' => trim((string) $request->input('name')),
+            'muscle_group' => trim((string) $request->input('muscle_group')),
+            'secondary_muscles' => trim((string) $request->input('secondary_muscles', '')) ?: null,
+            'equipment' => trim((string) $request->input('equipment', 'Gym')) ?: 'Gym',
+            'difficulty' => $request->input('difficulty'),
+            'movement_pattern' => $request->input('movement_pattern'),
+            'tempo' => trim((string) $request->input('tempo', '2-1-2-0')) ?: '2-1-2-0',
+            'gif_url' => $gifUrl,
+            'form_cues' => $cues,
+            'mistakes' => trim((string) $request->input('mistakes', '')) ?: null,
+            'is_default' => true,
+            'created_by_gym_id' => null,
+        ]);
+
+        return back()->with('success', 'Exercise added to master library for all gyms!');
+    }
+
+    public function updateExercise(Request $request, Exercise $exercise): RedirectResponse
+    {
+        abort_unless($exercise->created_by_gym_id === null, 404);
+
+        $request->validate([
+            'name' => 'nullable|string|max:120',
+            'muscle_group' => 'nullable|string|max:40',
+            'secondary_muscles' => 'nullable|string|max:255',
+            'equipment' => 'nullable|string|max:60',
+            'difficulty' => 'nullable|in:Beginner,Intermediate,Advanced',
+            'movement_pattern' => 'nullable|string|max:32',
+            'tempo' => 'nullable|string|max:20',
+            'gif_url' => 'nullable|url|max:500',
+            'gif_file' => 'nullable|file|mimes:gif,webp,png,jpg,jpeg,mp4,webm|max:'.config('gymbuds.max_upload_kb', 5120),
+            'cues_text' => 'nullable|string|max:800',
+            'mistakes' => 'nullable|string|max:300',
+            'clear_gif' => 'nullable|boolean',
+        ]);
+
+        if ($request->filled('name')) {
+            $exercise->name = trim((string) $request->input('name'));
+        }
+        if ($request->filled('muscle_group')) {
+            $exercise->muscle_group = trim((string) $request->input('muscle_group'));
+        }
+        if ($request->has('secondary_muscles')) {
+            $exercise->secondary_muscles = trim((string) $request->input('secondary_muscles', '')) ?: null;
+        }
+        if ($request->filled('equipment')) {
+            $exercise->equipment = trim((string) $request->input('equipment'));
+        }
+        if ($request->filled('difficulty')) {
+            $exercise->difficulty = $request->input('difficulty');
+        }
+        if ($request->filled('movement_pattern')) {
+            $exercise->movement_pattern = $request->input('movement_pattern');
+        }
+        if ($request->has('tempo')) {
+            $exercise->tempo = trim((string) $request->input('tempo', '2-1-2-0')) ?: '2-1-2-0';
+        }
+        if ($request->has('cues_text')) {
+            $exercise->form_cues = collect(preg_split('/\r\n|\r|\n/', (string) $request->input('cues_text', '')))
+                ->map(fn ($l) => trim($l))
+                ->filter()
+                ->values()
+                ->all();
+        }
+        if ($request->has('mistakes')) {
+            $exercise->mistakes = trim((string) $request->input('mistakes', '')) ?: null;
+        }
+
+        if ($request->boolean('clear_gif')) {
+            $this->uploads->delete($exercise->gif_url);
+            $exercise->gif_url = null;
+        } elseif ($request->hasFile('gif_file')) {
+            $this->uploads->delete($exercise->gif_url);
+            $exercise->gif_url = $this->uploads->store($request->file('gif_file'), 'exercises');
+        } elseif ($request->filled('gif_url')) {
+            $exercise->gif_url = trim((string) $request->input('gif_url'));
+        }
+
+        $exercise->save();
+
+        return back()->with('success', "Updated {$exercise->name} across all gyms!");
+    }
+
+    public function deleteExercise(Exercise $exercise): RedirectResponse
+    {
+        abort_unless($exercise->created_by_gym_id === null, 404);
+        $this->uploads->delete($exercise->gif_url);
+        $exercise->delete();
+
+        return back()->with('success', 'Exercise removed from master library.');
     }
 }

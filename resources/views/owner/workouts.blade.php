@@ -1,17 +1,14 @@
 @extends('layouts.app', ['portal' => 'owner'])
-@section('title', 'Essential Workouts & GIFs — BodyMaxxing')
+@section('title', 'Essential Workouts — BodyMaxxing')
 @push('head')
 <script src="/js/exercise-demo.js" defer></script>
 @endpush
 
 @section('content')
-<div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-    <div>
-        <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full badge-lime mb-2">Auto-Coach Library</span>
-        <h1 class="text-3xl font-extrabold tracking-tight">Essential Gym Workouts</h1>
-        <p class="text-sm text-muted mt-1">Build your gym's 7-day essential splits from <strong>{{ $exercises->count() }}</strong> exercises with live motion demos &amp; custom GIFs — synced straight to every member's app.</p>
-    </div>
-    <button type="button" onclick="document.getElementById('custom-ex-modal').showModal()" class="btn-secondary text-sm">+ Custom Exercise / GIF</button>
+<div class="mb-6">
+    <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full badge-lime mb-2">Split Selector</span>
+    <h1 class="text-3xl font-extrabold tracking-tight">Essential Gym Workouts</h1>
+    <p class="text-sm text-muted mt-1">Choose which exercises from the <strong>{{ $exercises->count() }}</strong>-exercise library appear in each split &amp; day for your members. All GIF demos and form cues are managed automatically by BodyMaxxing Admin.</p>
 </div>
 
 <!-- One-Click Preset Split Loader -->
@@ -99,54 +96,15 @@
     </div>
 </div>
 
-<!-- Preview / Upload GIF Modal -->
+<!-- Read-only Preview Modal -->
 <dialog id="preview-modal" class="rounded-3xl p-6 max-w-lg w-full bg-[var(--card)] text-[var(--ink)] border border-[var(--line)] shadow-2xl">
     <div id="preview-body"></div>
-</dialog>
-
-<!-- Custom Exercise Modal -->
-<dialog id="custom-ex-modal" class="rounded-3xl p-6 max-w-lg w-full bg-[var(--card)] text-[var(--ink)] border border-[var(--line)] shadow-2xl">
-    <form method="POST" action="{{ route('owner.workouts.exercises.store') }}" enctype="multipart/form-data" class="space-y-3">
-        @csrf
-        <div class="flex items-center justify-between mb-1">
-            <h2 class="font-extrabold text-xl">Add Custom Exercise / GIF</h2>
-            <button type="button" onclick="this.closest('dialog').close()" class="btn-secondary py-1 px-3 min-h-0 text-sm">✕</button>
-        </div>
-        <div class="grid sm:grid-cols-2 gap-3">
-            <div><label class="text-xs text-muted">Exercise Name *</label><input name="name" required class="input-gb text-sm" placeholder="Cable Chest Squeeze"></div>
-            <div>
-                <label class="text-xs text-muted">Muscle Group *</label>
-                <select name="muscle_group" class="input-gb text-sm">
-                    @foreach($muscleGroups as $mg)<option value="{{ $mg }}">{{ $mg }}</option>@endforeach
-                </select>
-            </div>
-            <div><label class="text-xs text-muted">Equipment</label><input name="equipment" class="input-gb text-sm" value="Cable"></div>
-            <div>
-                <label class="text-xs text-muted">Difficulty</label>
-                <select name="difficulty" class="input-gb text-sm"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
-            </div>
-            <div>
-                <label class="text-xs text-muted">Motion Fallback Pattern</label>
-                <select name="movement_pattern" class="input-gb text-sm">
-                    @foreach(['press','incline_press','fly','pushup','dip','pull','row','hinge','squat','lunge','curl','extension','raise','shrug','calf','bridge','core','cardio','stretch'] as $pat)
-                        <option value="{{ $pat }}">{{ $pat }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div><label class="text-xs text-muted">Upload GIF / MP4 / WebP</label><input type="file" name="gif_file" accept=".gif,.webp,.mp4,.webm,image/*" class="input-gb text-xs"></div>
-        </div>
-        <div><label class="text-xs text-muted">Or Paste Direct GIF / Video URL</label><input type="url" name="gif_url" class="input-gb text-sm" placeholder="https://.../exercise.gif"></div>
-        <div><label class="text-xs text-muted">Form Cues (one per line)</label><textarea name="cues_text" rows="3" class="input-gb text-sm" placeholder="Keep chest tall&#10;Control the lowering phase"></textarea></div>
-        <div><label class="text-xs text-muted">Common Mistake to Avoid</label><input name="mistakes" class="input-gb text-sm" placeholder="Swinging hips or rushing reps"></div>
-        <button type="submit" class="btn-primary w-full py-3">Save to Library</button>
-    </form>
 </dialog>
 @endsection
 
 @push('scripts')
 <script>
 const CATALOG = @json($exercisesJson);
-const CSRF_TOKEN = '{{ csrf_token() }}';
 let selected = @json($activePlan?->exercises ?? []);
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -217,16 +175,9 @@ function previewExercise(id) {
             <ul class="space-y-1">${cues || '<li class="text-xs text-muted">No cues added.</li>'}</ul>
             ${ex.mistakes ? `<div class="rounded-xl p-2.5 badge-amber text-xs mt-2"><strong>Avoid:</strong> ${esc(ex.mistakes)}</div>` : ''}
         </div>
-        <form method="POST" action="/owner/workouts/exercises/${ex.id}/gif" enctype="multipart/form-data" class="mt-4 pt-4 border-t border-[var(--line)] space-y-2">
-            <input type="hidden" name="_token" value="${CSRF_TOKEN}">
-            <div class="text-xs font-bold">Upload Your Own GIF / Video for This Exercise</div>
-            <input type="file" name="gif_file" accept=".gif,.webp,.mp4,.webm,image/*" class="input-gb text-xs py-1.5 min-h-[38px]">
-            <input type="url" name="gif_url" value="${esc(ex.gifUrl || '')}" placeholder="Or paste direct GIF URL (https://...)" class="input-gb text-xs py-1.5 min-h-[38px]">
-            <div class="flex gap-2">
-                <button type="submit" class="btn-secondary text-xs py-2 flex-1 min-h-0">Save GIF</button>
-                <button type="button" onclick="addExercise('${ex.id}');document.getElementById('preview-modal').close()" class="btn-primary text-xs py-2 flex-1 min-h-0">+ Add to Day</button>
-            </div>
-        </form>`;
+        <div class="mt-4 pt-4 border-t border-[var(--line)]">
+            <button type="button" onclick="addExercise('${ex.id}');document.getElementById('preview-modal').close()" class="btn-primary text-sm py-2.5 w-full">+ Add to {{ $dayNames[$selectedDay] }}</button>
+        </div>`;
     document.getElementById('preview-modal').showModal();
 }
 

@@ -39,6 +39,10 @@ Route::prefix('admin')->name('admin.')->middleware('web.role:admin')->group(func
     Route::post('/owners/{owner}/renewal', [AdminWebController::class, 'handleRenewal'])->name('owners.renewal');
     Route::get('/codes', [AdminWebController::class, 'codes'])->name('codes');
     Route::post('/codes', [AdminWebController::class, 'generateCode'])->name('codes.generate');
+    Route::get('/exercises', [AdminWebController::class, 'exercises'])->name('exercises');
+    Route::post('/exercises', [AdminWebController::class, 'storeExercise'])->name('exercises.store');
+    Route::post('/exercises/{exercise}', [AdminWebController::class, 'updateExercise'])->name('exercises.update');
+    Route::delete('/exercises/{exercise}', [AdminWebController::class, 'deleteExercise'])->name('exercises.delete');
     Route::get('/settings', [AdminWebController::class, 'settings'])->name('settings');
     Route::post('/settings', [AdminWebController::class, 'updateSettings'])->name('settings.update');
 });
@@ -68,8 +72,6 @@ Route::prefix('owner')->name('owner.')->middleware('web.role:owner')->group(func
         Route::get('/workouts', [OwnerWebController::class, 'workouts'])->name('workouts');
         Route::post('/workouts/preset', [OwnerWebController::class, 'applyPresetSplit'])->name('workouts.preset');
         Route::post('/workouts/day', [OwnerWebController::class, 'saveDayWorkout'])->name('workouts.day');
-        Route::post('/workouts/exercises', [OwnerWebController::class, 'storeCustomExercise'])->name('workouts.exercises.store');
-        Route::post('/workouts/exercises/{exercise}/gif', [OwnerWebController::class, 'updateExerciseGif'])->name('workouts.exercises.gif');
     });
 });
 

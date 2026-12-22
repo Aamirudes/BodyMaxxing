@@ -75,20 +75,14 @@ class MemberWebController extends Controller
 
         $exerciseLibrary = [];
         if (Schema::hasTable('exercises')) {
-            $all = Exercise::query()
-                ->where(function ($q) use ($member) {
-                    $q->whereNull('created_by_gym_id')->orWhere('created_by_gym_id', $member->gym_id);
-                })
-                ->orderByRaw('CASE WHEN created_by_gym_id IS NULL THEN 0 ELSE 1 END')
+            $exerciseLibrary = Exercise::query()
+                ->whereNull('created_by_gym_id')
                 ->orderBy('muscle_group')
                 ->orderBy('name')
-                ->get();
-
-            $byName = [];
-            foreach ($all as $ex) {
-                $byName[strtolower($ex->name)] = $ex->toApiArray();
-            }
-            $exerciseLibrary = array_values($byName);
+                ->get()
+                ->map(fn (Exercise $ex) => $ex->toApiArray())
+                ->values()
+                ->all();
         }
 
         $gymPlan = [];

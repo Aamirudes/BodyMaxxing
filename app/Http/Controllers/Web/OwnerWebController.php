@@ -442,9 +442,7 @@ class OwnerWebController extends Controller
             ->keyBy('day_of_week');
 
         $exercises = Exercise::query()
-            ->where(function ($q) use ($owner) {
-                $q->whereNull('created_by_gym_id')->orWhere('created_by_gym_id', $owner->id);
-            })
+            ->whereNull('created_by_gym_id')
             ->orderBy('muscle_group')
             ->orderBy('name')
             ->get();
@@ -477,9 +475,7 @@ class OwnerWebController extends Controller
         }
 
         $catalog = Exercise::query()
-            ->where(function ($q) use ($owner) {
-                $q->whereNull('created_by_gym_id')->orWhere('created_by_gym_id', $owner->id);
-            })
+            ->whereNull('created_by_gym_id')
             ->get()
             ->keyBy('name');
 
@@ -551,86 +547,5 @@ class OwnerWebController extends Controller
 
         return redirect()->route('owner.workouts', ['day' => $day])
             ->with('success', 'Saved '.GymWorkoutPlan::DAY_NAMES[$day].'\'s essential workout! Synced to all members.');
-    }
-
-    public function storeCustomExercise(Request $request): RedirectResponse
-    {
-        $owner = $request->attributes->get('web_user');
-        $request->validate([
-            'name' => 'required|string|max:120',
-            'muscle_group' => 'required|string|max:40',
-            'equipment' => 'nullable|string|max:60',
-            'difficulty' => 'nullable|in:Beginner,Intermediate,Advanced',
-            'movement_pattern' => 'nullable|string|max:32',
-            'gif_url' => 'nullable|url|max:500',
-            'gif_file' => 'nullable|file|mimes:gif,webp,png,jpg,jpeg,mp4,webm|max:'.config('gymbuds.max_upload_kb', 5120),
-            'cues_text' => 'nullable|string|max:600',
-            'mistakes' => 'nullable|string|max:300',
-        ]);
-
-        $gifUrl = trim((string) $request->input('gif_url', '')) ?: null;
-        if ($request->hasFile('gif_file')) {
-            $gifUrl = $this->uploads->store($request->file('gif_file'), 'exercises');
-        }
-
-        $cues = collect(preg_split('/\r\n|\r|\n/', (string) $request->input('cues_text', '')))
-            ->map(fn ($l) => trim($l))
-            ->filter()
-            ->values()
-            ->all();
-
-        $slug = Str::slug($request->input('name')).'-g'.$owner->id.'-'.Str::lower(Str::random(4));
-
-        Exercise::query()->create([
-            'slug' => $slug,
-            'name' => trim((string) $request->input('name')),
-            'muscle_group' => trim((string) $request->input('muscle_group')),
-            'equipment' => trim((string) $request->input('equipment', 'Gym')) ?: 'Gym',
-            'difficulty' => $request->input('difficulty', 'Beginner'),
-            'movement_pattern' => $request->input('movement_pattern', 'press'),
-            'tempo' => '2-1-2-0',
-            'gif_url' => $gifUrl,
-            'form_cues' => $cues,
-            'mistakes' => trim((string) $request->input('mistakes', '')) ?: null,
-            'is_default' => false,
-            'created_by_gym_id' => $owner->id,
-        ]);
-
-        return back()->with('success', 'Custom exercise added to your library!');
-    }
-
-    public function updateExerciseGif(Request $request, Exercise $exercise): RedirectResponse
-    {
-        $owner = $request->attributes->get('web_user');
-        abort_unless($exercise->created_by_gym_id === null || $exercise->created_by_gym_id === $owner->id, 403);
-
-        $request->validate([
-            'gif_url' => 'nullable|url|max:500',
-            'gif_file' => 'nullable|file|mimes:gif,webp,png,jpg,jpeg,mp4,webm|max:'.config('gymbuds.max_upload_kb', 5120),
-        ]);
-
-        if ($exercise->created_by_gym_id === null) {
-            // Clone a gym-specific override so other gyms aren't affected
-            $slug = Str::slug($exercise->name).'-g'.$owner->id.'-'.Str::lower(Str::random(4));
-            $target = $exercise->replicate();
-            $target->slug = $slug;
-            $target->is_default = false;
-            $target->created_by_gym_id = $owner->id;
-        } else {
-            $target = $exercise;
-        }
-
-        if ($request->hasFile('gif_file')) {
-            if ($target->exists && $target->created_by_gym_id === $owner->id) {
-                $this->uploads->delete($target->gif_url);
-            }
-            $target->gif_url = $this->uploads->store($request->file('gif_file'), 'exercises');
-        } elseif ($request->filled('gif_url')) {
-            $target->gif_url = trim((string) $request->input('gif_url'));
-        }
-
-        $target->save();
-
-        return back()->with('success', "Demo GIF updated for {$target->name}!");
     }
 }

@@ -35,3 +35,4 @@ class MemberTrackerState extends Model
         return is_array($data) ? $data : null;
     }
 }
+

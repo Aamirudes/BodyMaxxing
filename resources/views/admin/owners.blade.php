@@ -27,19 +27,19 @@
                 <div class="text-sm text-muted">{{ $owner->owner_name }} • {{ $owner->mobile }} {{ $owner->email ? '• '.$owner->email : '' }}</div>
                 <div class="text-xs text-muted flex flex-wrap gap-4">
                     @if($owner->expiry_date)
-                        <span>Expiry: <strong class="text-white">{{ $owner->expiry_date->format('d M Y') }}</strong></span>
+                        <span>Expiry: <strong class="text-ink">{{ $owner->expiry_date->format('d M Y') }}</strong></span>
                     @endif
                     @if(isset($owner->members_count))
-                        <span>Members: <strong class="text-white">{{ $owner->members_count }}</strong></span>
+                        <span>Members: <strong class="text-ink">{{ $owner->members_count }}</strong></span>
                     @endif
                     @if($owner->successful_owner_referrals > 0)
-                        <span>Referrals: <strong class="text-primary">{{ $owner->successful_owner_referrals }} ({{ $owner->referralDiscountPercent() }}% off)</strong></span>
+                        <span>Referrals: <strong class="text-[var(--o)]">{{ $owner->successful_owner_referrals }} ({{ $owner->referralDiscountPercent() }}% off)</strong></span>
                     @endif
                     @if($owner->payment_proof_url)
-                        <a href="{{ url($owner->payment_proof_url) }}" target="_blank" class="text-primary underline">View Payment Proof</a>
+                        <a href="{{ url($owner->payment_proof_url) }}" target="_blank" class="text-[var(--o)] underline">View Payment Proof</a>
                     @endif
                     @if($owner->identity_proof_url)
-                        <a href="{{ url($owner->identity_proof_url) }}" target="_blank" class="text-primary underline">View ID Proof</a>
+                        <a href="{{ url($owner->identity_proof_url) }}" target="_blank" class="text-[var(--o)] underline">View ID Proof</a>
                     @endif
                 </div>
             </div>

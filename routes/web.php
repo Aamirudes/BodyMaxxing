@@ -68,9 +68,15 @@ Route::prefix('owner')->name('owner.')->middleware('web.role:owner')->group(func
     });
 });
 
-// Member Arena Portal
+// Member Arena Portal (Unified BodyMaxxing PWA + Cloud Sync)
 Route::prefix('member')->name('member.')->middleware('web.role:member')->group(function () {
     Route::get('/', [MemberWebController::class, 'dashboard'])->name('dashboard');
+    Route::get('/tracker/bootstrap', [MemberWebController::class, 'bootstrap'])->name('tracker.bootstrap');
+    Route::put('/tracker/sync', [MemberWebController::class, 'syncTracker'])->name('tracker.sync');
+    Route::post('/checkin/json', [MemberWebController::class, 'checkinJson'])->name('checkin.json');
+    Route::post('/ghost-mode/json', [MemberWebController::class, 'ghostModeJson'])->name('ghost-mode.json');
+    Route::post('/prs/json', [MemberWebController::class, 'savePrJson'])->name('prs.json');
+
     Route::post('/ghost-mode', [MemberWebController::class, 'toggleGhostMode'])->name('ghost-mode');
     Route::get('/checkin', [MemberWebController::class, 'checkinPage'])->name('checkin');
     Route::post('/checkin', [MemberWebController::class, 'submitCheckin'])->name('checkin.submit');

@@ -4,7 +4,7 @@
 @section('content')
 <div class="min-h-screen flex items-center justify-center px-5 py-12">
     <div class="max-w-md w-full card p-7">
-        <a href="{{ route('home') }}" class="text-sm text-muted hover:text-primary">&larr; Back</a>
+        <a href="{{ route('home') }}" class="text-sm text-muted hover:text-[var(--o)]">&larr; Back</a>
         <div class="mt-4 mb-6">
             <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full badge-lime mb-3">Member Arena</span>
             <h1 class="text-2xl font-extrabold">Enter Your Arena</h1>

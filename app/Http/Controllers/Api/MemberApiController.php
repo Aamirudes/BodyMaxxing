@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Member;
+use App\Models\MemberTrackerState;
 use App\Models\Product;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -220,6 +221,41 @@ class MemberApiController extends Controller
         return response()->json([
             'message' => 'Settings updated',
             'ghostMode' => (bool) $member->ghost_mode,
+        ]);
+    }
+
+    public function getTracker(Request $request): JsonResponse
+    {
+        $member = $request->attributes->get('auth_member');
+        $state = MemberTrackerState::query()->where('member_id', $member->id)->first();
+
+        return response()->json([
+            'data' => $state?->decodedData(),
+            'syncedAt' => $state?->synced_at?->toISOString(),
+        ]);
+    }
+
+    public function saveTracker(Request $request): JsonResponse
+    {
+        $member = $request->attributes->get('auth_member');
+        $data = $request->input('data');
+        if (! is_array($data)) {
+            return response()->json(['message' => 'Invalid tracker payload'], 400);
+        }
+
+        $encoded = json_encode($data);
+        if ($encoded === false || strlen($encoded) > 12 * 1024 * 1024) {
+            return response()->json(['message' => 'Tracker data too large or invalid'], 413);
+        }
+
+        $state = MemberTrackerState::query()->updateOrCreate(
+            ['member_id' => $member->id],
+            ['tracker_data' => $encoded, 'synced_at' => now()]
+        );
+
+        return response()->json([
+            'message' => 'Tracker synced',
+            'syncedAt' => $state->synced_at->toISOString(),
         ]);
     }
 }

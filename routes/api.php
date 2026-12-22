@@ -68,4 +68,6 @@ Route::prefix('member')->middleware('api.auth:member')->group(function () {
     Route::get('/products', [MemberApiController::class, 'products']);
     Route::post('/prs', [MemberApiController::class, 'savePr']);
     Route::put('/settings', [MemberApiController::class, 'updateSettings']);
+    Route::get('/tracker', [MemberApiController::class, 'getTracker']);
+    Route::put('/tracker', [MemberApiController::class, 'saveTracker']);
 });

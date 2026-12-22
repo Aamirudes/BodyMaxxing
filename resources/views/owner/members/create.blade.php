@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="max-w-xl">
-    <a href="{{ route('owner.members.index') }}" class="text-sm text-muted hover:text-primary">&larr; Back to Members</a>
+    <a href="{{ route('owner.members.index') }}" class="text-sm text-muted hover:text-[var(--o)]">&larr; Back to Members</a>
     <h1 class="text-3xl font-extrabold mt-3 mb-6">Add New Member</h1>
 
     <form method="POST" action="{{ route('owner.members.store') }}" class="card p-6 space-y-4">

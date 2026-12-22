@@ -14,10 +14,10 @@
                 <div class="font-bold text-lg">{{ $owner->gym_name }}</div>
                 <div class="text-sm text-muted">{{ $owner->owner_name }} • {{ $owner->mobile }}</div>
                 <div class="text-xs text-muted flex flex-wrap gap-4">
-                    <span>Expected Fee: <strong class="text-primary">₹{{ $owner->renewal_expected_fee ?? 0 }}</strong></span>
+                    <span>Expected Fee: <strong class="text-[var(--o)]">₹{{ $owner->renewal_expected_fee ?? 0 }}</strong></span>
                     <span>Requested: {{ $owner->renewal_requested_at?->diffForHumans() }}</span>
                     @if($owner->renewal_payment_proof_url)
-                        <a href="{{ url($owner->renewal_payment_proof_url) }}" target="_blank" class="text-primary underline">View Renewal Proof</a>
+                        <a href="{{ url($owner->renewal_payment_proof_url) }}" target="_blank" class="text-[var(--o)] underline">View Renewal Proof</a>
                     @endif
                 </div>
             </div>

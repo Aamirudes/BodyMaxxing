@@ -11,7 +11,7 @@
             @php $pr = collect($member->prs ?? [])->firstWhere('exercise', $ex); @endphp
             <div class="card p-5 text-center">
                 <div class="text-xs text-muted uppercase">{{ $ex }}</div>
-                <div class="text-3xl font-extrabold text-primary mt-2">{{ $pr ? $pr['weight'].' kg' : '—' }}</div>
+                <div class="text-3xl font-extrabold text-[var(--o)] mt-2">{{ $pr ? $pr['weight'].' kg' : '—' }}</div>
                 @if($pr && !empty($pr['date']))
                     <div class="text-xs text-muted mt-1">{{ \Carbon\Carbon::parse($pr['date'])->format('d M Y') }}</div>
                 @endif

@@ -22,7 +22,7 @@
 
 <div class="card overflow-x-auto">
     <table class="w-full text-sm text-left">
-        <thead class="text-xs uppercase text-muted border-b border-highlight">
+        <thead class="text-xs uppercase text-muted border-b border-[var(--line)]">
             <tr>
                 <th class="px-5 py-3.5">Member</th>
                 <th class="px-5 py-3.5">Token</th>
@@ -32,14 +32,14 @@
                 <th class="px-5 py-3.5 text-right">Action</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-highlight">
+        <tbody class="divide-y divide-[var(--line)]">
             @forelse($members as $m)
                 <tr class="hover:bg-highlight/30">
                     <td class="px-5 py-3.5">
                         <div class="font-semibold">{{ $m->name }}</div>
                         <div class="text-xs text-muted">{{ $m->whatsapp_number }}</div>
                     </td>
-                    <td class="px-5 py-3.5 font-mono text-primary font-bold">{{ $m->member_token }}</td>
+                    <td class="px-5 py-3.5 font-mono text-[var(--o)] font-bold">{{ $m->member_token }}</td>
                     <td class="px-5 py-3.5">{{ $m->expiry_date?->format('d M Y') }}</td>
                     <td class="px-5 py-3.5">{{ $m->pt_balance }}</td>
                     <td class="px-5 py-3.5">
@@ -48,7 +48,7 @@
                         </span>
                     </td>
                     <td class="px-5 py-3.5 text-right">
-                        <a href="{{ route('owner.members.show', $m) }}" class="text-primary font-semibold hover:underline">Manage &rarr;</a>
+                        <a href="{{ route('owner.members.show', $m) }}" class="text-[var(--o)] font-semibold hover:underline">Manage &rarr;</a>
                     </td>
                 </tr>
             @empty

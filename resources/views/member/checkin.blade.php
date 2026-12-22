@@ -10,7 +10,7 @@
     <p class="text-sm text-muted mb-6">Scan the QR code at {{ $gym?->gym_name ?? 'your gym' }} reception to log today's workout.</p>
 
     <div class="card p-5 mb-6">
-        <div id="qr-reader" class="rounded-xl overflow-hidden bg-bg"></div>
+        <div id="qr-reader" class="rounded-xl overflow-hidden bg-[var(--soft)]"></div>
         <p id="scan-status" class="text-xs text-muted mt-3">Camera scanner ready (or use quick check-in below).</p>
     </div>
 

@@ -178,6 +178,18 @@ class GymBudsFlowTest extends TestCase
             ->assertOk()
             ->assertJsonPath('activeCount', 1);
 
+        // Tracker cloud sync via JWT API
+        $this->putJson('/api/member/tracker', [
+            'data' => [
+                'settings' => [['id' => 'main', 'kcal' => 2400, 'protein' => 150, 'carbs' => 260, 'fat' => 70, 'water' => 3500, 'weekly' => 5]],
+                'foodEntries' => [['id' => 'f1', 'date' => now()->format('Y-m-d'), 'name' => 'Paneer', 'kcal' => 296]],
+            ],
+        ], $mHeaders)->assertOk();
+
+        $this->getJson('/api/member/tracker', $mHeaders)
+            ->assertOk()
+            ->assertJsonPath('data.settings.0.kcal', 2400);
+
         $this->deleteJson("/api/owner/products/{$prodId}", [], $ownerHeaders)->assertOk();
 
         // 9. Forgot password OTP flow
@@ -249,6 +261,52 @@ class GymBudsFlowTest extends TestCase
         $this->assertSame('ownerupi@okicici', $settings->admin_upi_id);
         $this->assertSame(599, $settings->monthly_fee);
         $this->get('/admin/settings')->assertOk()->assertSee('ownerupi@okicici');
+        $this->get('/admin')->assertOk()->assertSee('BodyMaxxing');
+
+        // Create owner + member and test unified Member PWA + web sync
+        $owner = User::query()->create([
+            'role' => 'owner',
+            'gym_name' => 'Cloud Gym',
+            'owner_name' => 'Owner',
+            'mobile' => '+918888777766',
+            'password' => Hash::make('pass1234'),
+            'status' => 'approved',
+            'expiry_date' => now()->addDays(30),
+        ]);
+        $member = \App\Models\Member::query()->create([
+            'gym_id' => $owner->id,
+            'name' => 'Kabir',
+            'whatsapp_number' => '+917777666655',
+            'joining_date' => now(),
+            'expiry_date' => now()->addDays(30),
+            'member_token' => 'SYNC1234',
+            'referral_code' => 'MEM-SYNC1234',
+            'history' => [],
+            'pt_history' => [],
+            'prs' => [],
+        ]);
+
+        $this->post('/member/login', ['member_token' => 'SYNC1234'])
+            ->assertRedirect(route('member.dashboard'));
+
+        $this->get('/member')->assertOk()->assertSee('BodyMaxxing')->assertSee('SYNC1234');
+        $this->putJson('/member/tracker/sync', ['data' => ['waterEntries' => [['id' => 'w1', 'ml' => 500]]]])
+            ->assertOk()
+            ->assertJsonPath('ok', true);
+        $this->getJson('/member/tracker/bootstrap')
+            ->assertOk()
+            ->assertJsonPath('tracker.waterEntries.0.ml', 500);
+        $this->postJson('/member/checkin/json', ['gym_id' => (string) $owner->id])
+            ->assertOk()
+            ->assertJsonPath('ok', true);
+        $this->postJson('/member/prs/json', ['exercise' => 'Squat', 'weight' => 120])
+            ->assertOk()
+            ->assertJsonPath('isNewRecord', true);
+        $this->postJson('/member/ghost-mode/json')
+            ->assertOk()
+            ->assertJsonPath('ghostMode', true);
+
         $this->assertNotNull($admin->id);
+        $this->assertNotNull($member->id);
     }
 }

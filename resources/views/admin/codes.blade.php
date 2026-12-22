@@ -15,7 +15,7 @@
 
 <div class="card overflow-x-auto">
     <table class="w-full text-sm text-left">
-        <thead class="text-xs uppercase text-muted border-b border-highlight">
+        <thead class="text-xs uppercase text-muted border-b border-[var(--line)]">
             <tr>
                 <th class="px-5 py-3.5">Code</th>
                 <th class="px-5 py-3.5">Status</th>
@@ -24,10 +24,10 @@
                 <th class="px-5 py-3.5 text-right">Action</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-highlight">
+        <tbody class="divide-y divide-[var(--line)]">
             @forelse($codes as $c)
                 <tr>
-                    <td class="px-5 py-3.5 font-mono font-bold text-primary">{{ $c->code }}</td>
+                    <td class="px-5 py-3.5 font-mono font-bold text-[var(--o)]">{{ $c->code }}</td>
                     <td class="px-5 py-3.5">
                         @if($c->is_used)
                             <span class="text-xs px-2.5 py-0.5 rounded-full badge-red">Used</span>
@@ -38,7 +38,7 @@
                     <td class="px-5 py-3.5 text-muted">{{ $c->usedBy?->gym_name ?? '—' }}</td>
                     <td class="px-5 py-3.5 text-muted">{{ $c->created_at?->format('d M Y') }}</td>
                     <td class="px-5 py-3.5 text-right">
-                        <button type="button" onclick="copyText('{{ $c->code }}', this)" class="text-xs text-primary underline">Copy</button>
+                        <button type="button" onclick="copyText('{{ $c->code }}', this)" class="text-xs text-[var(--o)] underline">Copy</button>
                     </td>
                 </tr>
             @empty

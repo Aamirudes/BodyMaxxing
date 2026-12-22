@@ -4,7 +4,7 @@
 @section('content')
 <div class="min-h-screen flex items-center justify-center px-5 py-12">
     <div class="max-w-md w-full card p-7">
-        <a href="{{ route('password.forgot') }}" class="text-sm text-muted hover:text-primary">&larr; Resend OTP</a>
+        <a href="{{ route('password.forgot') }}" class="text-sm text-muted hover:text-[var(--o)]">&larr; Resend OTP</a>
         <h1 class="text-2xl font-extrabold mt-4">Verify OTP</h1>
         <p class="text-sm text-muted mt-1 mb-6">Enter the 6-digit code sent to your email.</p>
 

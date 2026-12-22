@@ -214,11 +214,24 @@ CREATE TABLE IF NOT EXISTS `products` (
   CONSTRAINT `products_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `member_tracker_states` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `member_id` bigint unsigned NOT NULL,
+  `tracker_data` longtext DEFAULT NULL,
+  `synced_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `member_tracker_states_member_id_unique` (`member_id`),
+  CONSTRAINT `member_tracker_states_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT IGNORE INTO `migrations` (`migration`, `batch`) VALUES
   ('0001_01_01_000000_create_users_table', 1),
   ('0001_01_01_000001_create_cache_table', 1),
   ('0001_01_01_000002_create_jobs_table', 1),
-  ('2026_01_01_000001_create_gymbuds_tables', 1);
+  ('2026_01_01_000001_create_gymbuds_tables', 1),
+  ('2026_12_22_000001_create_member_tracker_sync_table', 2);
 
 INSERT INTO `settings` (`admin_upi_name`, `monthly_fee`, `latest_app_version`, `created_at`, `updated_at`)
 SELECT 'GymBuds', 499, '1.0.0', NOW(), NOW()

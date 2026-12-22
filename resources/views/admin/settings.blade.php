@@ -12,7 +12,7 @@
         @csrf
 
         <div class="card p-6 space-y-5">
-            <h2 class="font-bold text-lg text-primary">Your UPI Payment Settings</h2>
+            <h2 class="font-bold text-lg text-[var(--o)]">Your UPI Payment Settings</h2>
 
             <div class="grid sm:grid-cols-2 gap-4">
                 <div>
@@ -29,8 +29,8 @@
                 </div>
             </div>
 
-            <div class="pt-4 border-t border-highlight flex flex-col sm:flex-row items-center gap-6">
-                <div class="w-44 h-44 bg-bg border border-highlight rounded-2xl p-2 flex items-center justify-center flex-shrink-0 overflow-hidden">
+            <div class="pt-4 border-t border-[var(--line)] flex flex-col sm:flex-row items-center gap-6">
+                <div class="w-44 h-44 bg-[var(--soft)] border border-[var(--line)] rounded-2xl p-2 flex items-center justify-center flex-shrink-0 overflow-hidden">
                     @if($settings->qrPublicUrl())
                         <img src="{{ $settings->qrPublicUrl() }}" alt="Global UPI QR" class="w-full h-full object-contain bg-white rounded-xl">
                     @else
@@ -40,9 +40,9 @@
                 <div class="flex-1 w-full space-y-3">
                     <label class="block text-sm text-muted">Upload New UPI QR Code Image</label>
                     <input type="file" name="global_qr" accept="image/*" class="input-gb text-sm">
-                    <p class="text-xs text-muted">Stored locally inside <code class="text-white">public/uploads/settings/</code> — no Cloudinary needed.</p>
+                    <p class="text-xs text-muted">Stored locally inside <code class="text-ink">public/uploads/settings/</code> — no Cloudinary needed.</p>
                     @if($upiPreviewLink)
-                        <a href="{{ $upiPreviewLink }}" class="inline-block text-xs text-primary underline">Test UPI pay link ({{ $settings->admin_upi_id }})</a>
+                        <a href="{{ $upiPreviewLink }}" class="inline-block text-xs text-[var(--o)] underline">Test UPI pay link ({{ $settings->admin_upi_id }})</a>
                     @endif
                 </div>
             </div>

@@ -3,12 +3,12 @@
 
 @section('content')
 <div class="max-w-2xl mx-auto px-4 py-10">
-    <a href="{{ route('home') }}" class="text-sm text-muted hover:text-primary">&larr; Back to Home</a>
+    <a href="{{ route('home') }}" class="text-sm text-muted hover:text-[var(--o)]">&larr; Back to Home</a>
 
     <div class="mt-4 mb-8">
         <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full badge-lime mb-3">Gym Registration</span>
         <h1 class="text-3xl font-extrabold">Register Your Gym</h1>
-        <p class="text-sm text-muted mt-1">Subscription fee: <strong class="text-primary">₹{{ $settings->monthly_fee }}/month</strong> (or enter a free-trial Admin Code).</p>
+        <p class="text-sm text-muted mt-1">Subscription fee: <strong class="text-[var(--o)]">₹{{ $settings->monthly_fee }}/month</strong> (or enter a free-trial Admin Code).</p>
     </div>
 
     <form method="POST" action="{{ route('register.post') }}" enctype="multipart/form-data" class="space-y-6">
@@ -62,8 +62,8 @@
                 <p id="code-status" class="text-xs mt-1.5 text-muted"></p>
             </div>
 
-            <div id="payment-section" class="pt-4 border-t border-highlight space-y-5">
-                <div class="bg-bg border border-highlight rounded-xl p-5 flex flex-col sm:flex-row items-center gap-6">
+            <div id="payment-section" class="pt-4 border-t border-[var(--line)] space-y-5">
+                <div class="bg-[var(--soft)] border border-[var(--line)] rounded-xl p-5 flex flex-col sm:flex-row items-center gap-6">
                     @if($settings->qrPublicUrl())
                         <div class="w-44 h-44 bg-white rounded-xl p-2 flex-shrink-0">
                             <img src="{{ $settings->qrPublicUrl() }}" alt="Payment QR" class="w-full h-full object-contain">
@@ -71,12 +71,12 @@
                     @endif
                     <div class="space-y-2.5 text-center sm:text-left">
                         <div class="text-sm text-muted">Pay subscription amount:</div>
-                        <div class="text-3xl font-extrabold text-primary">₹{{ $settings->monthly_fee }}</div>
+                        <div class="text-3xl font-extrabold text-[var(--o)]">₹{{ $settings->monthly_fee }}</div>
                         @if($settings->admin_upi_id)
                             <div class="text-sm">
                                 <span class="text-muted">UPI ID:</span>
-                                <span class="font-mono font-semibold text-white">{{ $settings->admin_upi_id }}</span>
-                                <button type="button" onclick="copyText('{{ $settings->admin_upi_id }}', this)" class="ml-2 text-xs text-primary underline">Copy</button>
+                                <span class="font-mono font-semibold text-ink">{{ $settings->admin_upi_id }}</span>
+                                <button type="button" onclick="copyText('{{ $settings->admin_upi_id }}', this)" class="ml-2 text-xs text-[var(--o)] underline">Copy</button>
                             </div>
                         @endif
                         @if($upiLink)
@@ -100,7 +100,7 @@
         </div>
 
         <button type="submit" class="btn-primary w-full py-3.5 text-base">Submit Registration</button>
-        <p class="text-center text-sm text-muted">Already approved? <a href="{{ route('login') }}" class="text-primary font-semibold hover:underline">Sign In</a></p>
+        <p class="text-center text-sm text-muted">Already approved? <a href="{{ route('login') }}" class="text-[var(--o)] font-semibold hover:underline">Sign In</a></p>
     </form>
 </div>
 @endsection
@@ -125,10 +125,10 @@ document.getElementById('check-code-btn').addEventListener('click', async () => 
     const data = await res.json();
     statusEl.textContent = data.message;
     if (data.valid) {
-        statusEl.className = 'text-xs mt-1.5 text-green-400 font-semibold';
+        statusEl.className = 'text-xs mt-1.5 text-emerald-600 dark:text-emerald-400 font-semibold';
         paymentSection.classList.add('hidden');
     } else {
-        statusEl.className = 'text-xs mt-1.5 text-red-400';
+        statusEl.className = 'text-xs mt-1.5 text-red-600 dark:text-red-400';
         paymentSection.classList.remove('hidden');
     }
 });

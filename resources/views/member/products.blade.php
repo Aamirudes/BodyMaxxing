@@ -16,7 +16,7 @@
             <div class="text-sm">
                 <div class="text-xs text-muted">Pay gym via UPI</div>
                 @if($gym->upi_id)
-                    <div class="font-mono font-bold text-primary">{{ $gym->upi_id }}</div>
+                    <div class="font-mono font-bold text-[var(--o)]">{{ $gym->upi_id }}</div>
                     <button type="button" onclick="copyText('{{ $gym->upi_id }}', this)" class="text-xs underline text-muted">Copy UPI ID</button>
                 @endif
             </div>
@@ -31,7 +31,7 @@
             $waMsg = urlencode("Hi, I'm {$member->name} and I'd like to inquire/buy: {$p->name} (₹{$p->price}).");
         @endphp
         <div class="card overflow-hidden flex flex-col">
-            <div class="h-44 bg-bg flex items-center justify-center overflow-hidden">
+            <div class="h-44 bg-[var(--soft)] flex items-center justify-center overflow-hidden">
                 @if($p->imagePublicUrl())
                     <img src="{{ $p->imagePublicUrl() }}" alt="{{ $p->name }}" class="w-full h-full object-cover">
                 @else
@@ -39,9 +39,9 @@
                 @endif
             </div>
             <div class="p-4 flex-1 flex flex-col">
-                <span class="text-[11px] uppercase tracking-wider text-primary font-bold">{{ $p->type }}</span>
+                <span class="text-[11px] uppercase tracking-wider text-[var(--o)] font-bold">{{ $p->type }}</span>
                 <h2 class="font-bold text-lg mt-0.5">{{ $p->name }}</h2>
-                <div class="text-2xl font-extrabold text-primary mt-1">₹{{ number_format($p->price) }}</div>
+                <div class="text-2xl font-extrabold text-[var(--o)] mt-1">₹{{ number_format($p->price) }}</div>
                 @if($p->type === 'pt-package')
                     <div class="text-xs text-muted mt-1">{{ $p->pt_sessions }} personal training sessions</div>
                 @else

@@ -51,7 +51,7 @@
     <div class="lg:col-span-2 grid sm:grid-cols-2 gap-4 h-fit">
         @forelse($products as $p)
             <div class="card overflow-hidden flex flex-col">
-                <div class="h-40 bg-bg flex items-center justify-center overflow-hidden">
+                <div class="h-40 bg-[var(--soft)] flex items-center justify-center overflow-hidden">
                     @if($p->imagePublicUrl())
                         <img src="{{ $p->imagePublicUrl() }}" alt="{{ $p->name }}" class="w-full h-full object-cover">
                     @else
@@ -63,7 +63,7 @@
                         <div class="font-bold">{{ $p->name }}</div>
                         <span class="text-xs px-2 py-0.5 rounded-full badge-lime whitespace-nowrap">{{ $p->type }}</span>
                     </div>
-                    <div class="text-xl font-extrabold text-primary mt-1">₹{{ number_format($p->price) }}</div>
+                    <div class="text-xl font-extrabold text-[var(--o)] mt-1">₹{{ number_format($p->price) }}</div>
                     @if($p->type === 'pt-package')
                         <div class="text-xs text-muted mt-1">{{ $p->pt_sessions }} sessions</div>
                     @endif

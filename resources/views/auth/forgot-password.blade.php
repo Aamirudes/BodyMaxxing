@@ -4,7 +4,7 @@
 @section('content')
 <div class="min-h-screen flex items-center justify-center px-5 py-12">
     <div class="max-w-md w-full card p-7">
-        <a href="{{ route('login') }}" class="text-sm text-muted hover:text-primary">&larr; Back to Login</a>
+        <a href="{{ route('login') }}" class="text-sm text-muted hover:text-[var(--o)]">&larr; Back to Login</a>
         <h1 class="text-2xl font-extrabold mt-4">Forgot Password</h1>
         <p class="text-sm text-muted mt-1 mb-6">We will email a 6-digit OTP to your registered email address.</p>
 

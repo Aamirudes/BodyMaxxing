@@ -388,4 +388,109 @@ class GymBudsFlowTest extends TestCase
         $this->assertNotNull($admin->id);
         $this->assertNotNull($member->id);
     }
+
+    public function test_ai_food_plate_scanner_endpoint_and_rate_limit(): void
+    {
+        $owner = User::query()->create([
+            'role' => 'owner',
+            'gym_name' => 'Macro Gym',
+            'owner_name' => 'Owner',
+            'mobile' => '+919555444333',
+            'password' => Hash::make('pass1234'),
+            'status' => 'approved',
+            'expiry_date' => now()->addDays(30),
+        ]);
+        \App\Models\Member::query()->create([
+            'gym_id' => $owner->id,
+            'name' => 'Ananya',
+            'whatsapp_number' => '+919555444222',
+            'joining_date' => now(),
+            'expiry_date' => now()->addDays(30),
+            'member_token' => 'SCAN1234',
+            'referral_code' => 'MEM-SCAN1234',
+            'history' => [],
+            'pt_history' => [],
+            'prs' => [],
+        ]);
+
+        // Unauthenticated blocked
+        $this->postJson('/api/scan-food', ['image' => 'abc', 'mimeType' => 'image/jpeg'])->assertUnauthorized();
+
+        // Missing API key returns 503
+        config(['gymbuds.gemini.api_key' => '']);
+        $jwt = $this->postJson('/api/auth/member-login', ['memberToken' => 'SCAN1234'])->assertOk()->json('token');
+        $this->postJson('/api/scan-food', ['image' => base64_encode('img'), 'mimeType' => 'image/jpeg'], [
+            'Authorization' => "Bearer {$jwt}",
+        ])->assertStatus(503);
+
+        // Successful Gemini 2.5 Flash structured JSON response (followed by 429 rate-limit check)
+        config(['gymbuds.gemini.api_key' => 'test-secret-key', 'gymbuds.gemini.model' => 'gemini-2.5-flash']);
+        $okBody = [
+            'candidates' => [[
+                'content' => [
+                    'parts' => [[
+                        'text' => json_encode([
+                            'items' => [
+                                [
+                                    'name' => 'Wheat Roti',
+                                    'portion_label' => '2 medium rotis',
+                                    'estimated_grams' => 80,
+                                    'calories' => 240,
+                                    'protein_g' => 7.2,
+                                    'carbs_g' => 44,
+                                    'fat_g' => 3.5,
+                                    'fiber_g' => 6,
+                                ],
+                                [
+                                    'name' => 'Dal Tadka',
+                                    'portion_label' => '1 katori',
+                                    'estimated_grams' => 150,
+                                    'calories' => 190,
+                                    'protein_g' => 9.5,
+                                    'carbs_g' => 22,
+                                    'fat_g' => 6.8,
+                                    'fiber_g' => 5.5,
+                                ],
+                            ],
+                            'total_calories' => 430,
+                            'total_protein_g' => 16.7,
+                            'total_carbs_g' => 66,
+                            'total_fat_g' => 10.3,
+                        ]),
+                    ]],
+                ],
+            ]],
+        ];
+
+        \Illuminate\Support\Facades\Http::fake([
+            'generativelanguage.googleapis.com/*' => \Illuminate\Support\Facades\Http::sequence()
+                ->push($okBody, 200)
+                ->push($okBody, 200)
+                ->push(['error' => ['message' => 'Quota exceeded']], 429),
+        ]);
+
+        $res = $this->postJson('/api/scan-food', [
+            'image' => base64_encode('fake-jpeg-bytes'),
+            'mimeType' => 'image/jpeg',
+        ], ['Authorization' => "Bearer {$jwt}"])->assertOk();
+
+        $res->assertJsonPath('items.0.name', 'Wheat Roti')
+            ->assertJsonPath('items.1.portion_label', '1 katori')
+            ->assertJsonPath('total_calories', 430)
+            ->assertJsonPath('total_protein_g', 16.7);
+
+        // Verify web session route + UI markup
+        $this->post('/member/login', ['member_token' => 'SCAN1234'])->assertRedirect(route('member.dashboard'));
+        $this->get('/member')->assertOk()->assertSee('Scan Food Plate')->assertSee('capture="environment"', false);
+        $this->postJson('/member/scan-food', [
+            'image' => base64_encode('fake-jpeg-bytes'),
+            'mimeType' => 'image/jpeg',
+        ])->assertOk()->assertJsonPath('total_calories', 430);
+
+        // Verify 429 rate-limit message
+        $this->postJson('/member/scan-food', [
+            'image' => base64_encode('fake-jpeg-bytes'),
+            'mimeType' => 'image/jpeg',
+        ])->assertStatus(429)->assertJsonFragment(['message' => 'AI scanner free API rate limit reached (429). Please wait a minute and try again.']);
+    }
 }

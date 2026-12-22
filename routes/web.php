@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\FoodScanController;
 use App\Http\Controllers\Web\AdminWebController;
 use App\Http\Controllers\Web\AuthWebController;
 use App\Http\Controllers\Web\MemberWebController;
@@ -83,6 +84,7 @@ Route::prefix('member')->name('member.')->middleware('web.role:member')->group(f
     Route::post('/checkin/json', [MemberWebController::class, 'checkinJson'])->name('checkin.json');
     Route::post('/ghost-mode/json', [MemberWebController::class, 'ghostModeJson'])->name('ghost-mode.json');
     Route::post('/prs/json', [MemberWebController::class, 'savePrJson'])->name('prs.json');
+    Route::post('/scan-food', [FoodScanController::class, 'scan'])->name('scan-food');
 
     Route::post('/ghost-mode', [MemberWebController::class, 'toggleGhostMode'])->name('ghost-mode');
     Route::get('/checkin', [MemberWebController::class, 'checkinPage'])->name('checkin');

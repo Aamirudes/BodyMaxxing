@@ -24,4 +24,10 @@ return [
     'timezone' => env('GYMBUDS_TIMEZONE', 'Asia/Kolkata'),
     'upload_dir' => 'uploads',
     'max_upload_kb' => 5120,
+
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY', ''),
+        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+        'timeout' => (int) env('GEMINI_TIMEOUT', 45),
+    ],
 ];

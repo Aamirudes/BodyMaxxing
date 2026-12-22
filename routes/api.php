@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AdminApiController;
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\CronApiController;
+use App\Http\Controllers\Api\FoodScanController;
 use App\Http\Controllers\Api\MemberApiController;
 use App\Http\Controllers\Api\OwnerApiController;
 use Illuminate\Support\Facades\Route;
@@ -58,6 +59,9 @@ Route::prefix('owner')->middleware('api.auth:owner')->group(function () {
         Route::delete('/products/{id}', [OwnerApiController::class, 'deleteProduct']);
     });
 });
+
+// AI Food Plate Scanner (requires logged-in Bearer token so API quota stays protected)
+Route::post('/scan-food', [FoodScanController::class, 'scan'])->middleware('api.auth');
 
 // Member Protected Routes
 Route::prefix('member')->middleware('api.auth:member')->group(function () {

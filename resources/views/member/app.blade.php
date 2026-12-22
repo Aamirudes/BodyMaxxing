@@ -395,6 +395,7 @@ const V = {
       gymBanner +
       `<div class="days">${[6,5,4,3,2,1,0].map(n => { const d = back(n); return btn('dayview', `${d.toLocaleDateString('en',{weekday:'short'})}<b>${d.getDate()}</b>`, `data-v="${day(d)}"`, n ? '' : 'on'); }).join('')}</div>` +
       quickBar +
+      `<button data-a="scanFood" class="g" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0f2d4e,#1f6bff);color:#fff;border-color:#ffffff66;padding:14px 16px;margin-bottom:12px"><span style="text-align:left"><b style="display:block;font-size:16px">📸 AI Food Plate Scanner</b><small style="color:#dbeafe">Snap thali, roti, dal or meal → instant macros</small></span><span class="chip lime">AI</span></button>` +
       `<div class="bento">
         <button class="or tall" data-a="addFood"><small>Calories</small><div class="ring" style="--v:${Math.min(100, t.kcal / g.kcal * 100)}"><div><b>${R(Math.abs(g.kcal - t.kcal))}</b><small>${t.kcal > g.kcal ? 'over' : 'left'}</small></div></div><small>Tap to add food</small></button>
         ${tile('sleep', 'Sleep', sl ? (sl.min / 60).toFixed(1) + ' h' : 'Add')}
@@ -408,7 +409,7 @@ const V = {
   },
   Nutrition() {
     const t = totals(day());
-    return card('', btn('diet', '🍱 My Diet Plan', 'style="width:100%"', 'p')) + quick() + plate() +
+    return card('', `<div class="row" style="margin:0">${btn('scanFood', '📸 Scan Food Plate', 'style="flex:1"', 'p')}${btn('diet', '🍱 My Diet')}</div>`) + quick() + plate() +
       card('', btn('addFood', 'Add food', 'style="width:100%"', 'p') + `<div class="row">${btn('custom', 'New custom food')}<small>${R(t.kcal)} kcal today</small></div>`) +
       ['Breakfast','Lunch','Dinner','Snacks'].map(m => card(m, t.e.filter(x => x.meal === m).map(x => `<div class="row"><span>${esc(x.name)}<br><small>${x.g} g, ${R(x.kcal)} kcal, P ${R(x.p)} C ${R(x.c)} F ${R(x.f)}</small></span>${btn('editFood', 'Edit', `data-v="${x.id}"`)}</div>`).join('') || '<small>Nothing logged.</small>')).join('') +
       card('Last 7 days', [...Array(7)].map((_, i) => { const d = back(i), n = totals(day(d)); return `<div class="row"><small>${day(d)}</small><span>${R(n.kcal)} kcal, ${R(n.p)} g protein</span></div>`; }).join('')) +
@@ -566,6 +567,36 @@ const A = {
     await put('settings', { ...W, id: 'user' }); await put('settings', targets()); await put('bodyMeasurements', { id: day(), date: day(), kg: +W.w }); await makePlan(); await buildDiet(W.food); await put('settings', { id: 'seen' }); W = null; render(); toast('Your plan is ready ✓');
   },
   addFood: () => foodSheet(),
+  scanFood: () => openFoodScanner(),
+  scanPickCam: () => $('#scan-cam')?.click(),
+  scanPickFile: () => $('#scan-file')?.click(),
+  scanRemoveItem: d => { scanItems.splice(+d.i, 1); renderScanReview(); },
+  scanAddBlank: () => { scanItems.push({ name:'Custom item', portion_label:'1 serving', estimated_grams:100, base_g:100, base_cal:150, base_p:5, base_c:20, base_f:5, base_fib:2, calories:150, protein_g:5, carbs_g:20, fat_g:5, fiber_g:2 }); renderScanReview(); },
+  scanLogMeal: async () => {
+    const meal = $('#scan-meal')?.value || mealNow();
+    if (!scanItems.length) return toast('Add at least one food item to log.');
+    for (const it of scanItems) {
+      await put('foodEntries', {
+        id: uid(),
+        date: day(),
+        meal,
+        foodId: 'ai:' + uid(),
+        name: (it.name || 'Scanned food').trim(),
+        g: R(it.estimated_grams || 100),
+        kcal: +(+it.calories || 0).toFixed(1),
+        p: +(+it.protein_g || 0).toFixed(1),
+        c: +(+it.carbs_g || 0).toFixed(1),
+        f: +(+it.fat_g || 0).toFixed(1),
+        fiber: +(+it.fiber_g || 0).toFixed(1),
+        portion: it.portion_label || ''
+      });
+    }
+    const count = scanItems.length;
+    scanItems = []; scanPreviewUrl = '';
+    $('#dlg').close();
+    render();
+    toast(`Logged ${count} AI-scanned item${count === 1 ? '' : 's'} to ${meal} ✓`);
+  },
   editFood: d => foodSheet(S.foodEntries.find(x => x.id === d.v)),
   delFood: async d => { if (!confirm('Delete this entry?')) return; await del('foodEntries', d.v); $('#dlg').close(); render(); },
   custom: () => sheet('Custom food, per 100 g', [['name','Name','','text'],['kcal','Calories'],['p','Protein g'],['c','Carbs g'],['f','Fat g'],['piece','Grams per piece (0 if none)',0]], o => put('foods', { id: uid(), ...o })),
@@ -675,6 +706,183 @@ const A = {
   doRestore: async () => { try { const f = $('#file').files[0], j = JSON.parse(f ? await f.text() : $('#paste').value); if (j.app !== 'irontrack' || !STORES.every(s => Array.isArray(j.data?.[s]))) throw 0; if (!confirm('Replace all data with this backup?')) return; const t = db.transaction(STORES, 'readwrite'), ok = done(t); STORES.forEach(s => { const o = t.objectStore(s); o.clear(); j.data[s].forEach(x => o.put(x)); }); await ok; await load(); await pushCloudSync(true); $('#dlg').close(); render(); toast('Restored & synced ✓'); } catch { toast('Invalid backup file'); } },
   reset: () => sheet('Reset tracker', [['word','Type RESET to erase local & cloud tracker data','','text']], async o => { if (o.word !== 'RESET') { toast('Type RESET exactly'); return false; } const t = db.transaction(STORES, 'readwrite'), ok = done(t); STORES.forEach(s => t.objectStore(s).clear()); await ok; await load(); await pushCloudSync(true); })
 };
+
+let scanItems = [], scanPreviewUrl = '', scanCompressedInfo = '';
+
+function openFoodScanner() {
+  scanItems = [];
+  scanPreviewUrl = '';
+  scanCompressedInfo = '';
+  const d = $('#dlg');
+  d.innerHTML = `
+    <h2>📸 AI Food Plate Scanner</h2>
+    <p class="m" style="margin-bottom:12px">Take a photo of your plate (thali, roti, dal, sabzi, rice, or any meal) — Gemini 2.5 Flash estimates portions, calories &amp; macros including cooking oils.</p>
+    <input id="scan-cam" type="file" accept="image/*" capture="environment" hidden>
+    <input id="scan-file" type="file" accept="image/*" hidden>
+    <div id="scan-stage">
+      <div class="row">
+        <button type="button" class="p" data-a="scanPickCam" style="flex:1">📷 Take Photo</button>
+        <button type="button" data-a="scanPickFile" style="flex:1">🖼️ Upload Image</button>
+      </div>
+      <div class="g" style="margin-top:12px;text-align:center">
+        <small>Tip: Shoot from slightly above in good lighting so every dish/katori is visible. Images are automatically compressed to max 800px before upload.</small>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px"><button type="button" data-a="close" style="width:100%">Close</button></div>`;
+  $('#scan-cam').onchange = e => e.target.files[0] && handleScanFile(e.target.files[0]);
+  $('#scan-file').onchange = e => e.target.files[0] && handleScanFile(e.target.files[0]);
+  d.open || d.showModal();
+}
+
+function compressImageToJpeg(file, maxDim = 800, quality = 0.7) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        const base64 = dataUrl.split(',')[1];
+        const kb = Math.round((base64.length * 3) / 4 / 1024);
+        resolve({ base64, dataUrl, mimeType: 'image/jpeg', width, height, kb });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleScanFile(file) {
+  const stage = $('#scan-stage');
+  try {
+    stage.innerHTML = `<div class="g" style="text-align:center;padding:24px"><b>Compressing image…</b></div>`;
+    const c = await compressImageToJpeg(file, 800, 0.7);
+    scanPreviewUrl = c.dataUrl;
+    scanCompressedInfo = `${c.width}×${c.height} · ${c.kb} KB`;
+    stage.innerHTML = `
+      <div class="g" style="text-align:center;padding:14px">
+        <img src="${scanPreviewUrl}" alt="Meal preview" style="width:100%;max-height:200px;object-fit:cover;border-radius:14px;margin-bottom:10px">
+        <div style="font-weight:700">✨ Analyzing plate with AI…</div>
+        <small>Detecting dishes, katoris, rotis &amp; macros (${esc(scanCompressedInfo)})</small>
+        <div class="bar" style="margin-top:10px"><i style="width:72%"></i></div>
+      </div>`;
+
+    const res = await fetch('/member/scan-food', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
+      body: JSON.stringify({ image: c.base64, mimeType: c.mimeType })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.message || `Scan failed (${res.status}).`);
+    }
+
+    scanItems = (data.items || []).map(it => ({
+      ...it,
+      base_g: Math.max(1, +it.estimated_grams || 100),
+      base_cal: +it.calories || 0,
+      base_p: +it.protein_g || 0,
+      base_c: +it.carbs_g || 0,
+      base_f: +it.fat_g || 0,
+      base_fib: +it.fiber_g || 0,
+    }));
+    renderScanReview();
+  } catch (err) {
+    stage.innerHTML = `
+      <div class="g" style="border-color:#fca5a5;background:#fef2f2;color:#991b1b">
+        <b>Scan couldn't complete</b>
+        <p style="font-size:13px;margin-top:4px">${esc(err.message)}</p>
+      </div>
+      <div class="row">
+        <button type="button" class="p" data-a="scanPickCam" style="flex:1">Try Again (Camera)</button>
+        <button type="button" data-a="scanPickFile" style="flex:1">Upload Another</button>
+      </div>`;
+  }
+}
+
+function scanTotals() {
+  return {
+    kcal: R(sum(scanItems, x => +x.calories || 0)),
+    p: +sum(scanItems, x => +x.protein_g || 0).toFixed(1),
+    c: +sum(scanItems, x => +x.carbs_g || 0).toFixed(1),
+    f: +sum(scanItems, x => +x.fat_g || 0).toFixed(1),
+    fib: +sum(scanItems, x => +x.fiber_g || 0).toFixed(1),
+  };
+}
+
+function renderScanReview() {
+  const stage = $('#scan-stage');
+  if (!stage) return;
+  const tot = scanTotals();
+  const mealOpts = MEALS.map(m => `<option value="${m}" ${m === mealNow() ? 'selected' : ''}>${m}</option>`).join('');
+  stage.innerHTML = `
+    ${scanPreviewUrl ? `<div style="position:relative;margin-bottom:10px"><img src="${scanPreviewUrl}" style="width:100%;height:140px;object-fit:cover;border-radius:14px"><span class="chip" style="position:absolute;bottom:8px;right:8px">${esc(scanCompressedInfo)}</span></div>` : ''}
+    <div class="g macros" style="padding:12px;margin-bottom:10px">
+      <div>Calories<b>${tot.kcal}</b></div>
+      <div>Protein<b>${tot.p} g</b></div>
+      <div>Carbs<b>${tot.c} g</b></div>
+    </div>
+    <div class="row" style="margin:6px 0 10px">
+      <small>Fat: <b>${tot.f} g</b> · Fiber: <b>${tot.fib} g</b></small>
+      <select id="scan-meal" style="width:auto;min-height:38px;padding:4px 10px">${mealOpts}</select>
+    </div>
+    <div id="scan-items-list">
+      ${scanItems.length ? scanItems.map((it, i) => `
+        <div class="g" style="padding:12px;margin-bottom:8px">
+          <div class="row" style="margin:0 0 6px;flex-wrap:nowrap">
+            <input type="text" data-scan-name="${i}" value="${esc(it.name)}" style="min-height:36px;padding:5px 10px;font-weight:700;font-size:14px">
+            <button type="button" data-a="scanRemoveItem" data-i="${i}" style="min-height:36px;padding:4px 10px;color:#b91c1c;flex-shrink:0">×</button>
+          </div>
+          <div class="row" style="margin:0">
+            <div style="flex:1">
+              <small>${esc(it.portion_label || 'Custom serving')}</small><br>
+              <small id="scan-m-${i}"><b>${R(it.calories)} kcal</b> · P ${it.protein_g}g · C ${it.carbs_g}g · F ${it.fat_g}g · Fib ${it.fiber_g}g</small>
+            </div>
+            <label style="width:94px;margin:0;text-align:right;font-size:11px">Grams
+              <input type="number" min="1" max="5000" step="1" data-scan-g="${i}" value="${R(it.estimated_grams)}" style="min-height:36px;padding:4px 8px;text-align:center;font-weight:700">
+            </label>
+          </div>
+        </div>`).join('') : '<div class="g" style="text-align:center"><small>No dishes detected. Tap "+ Add Missing Item" below or try another photo.</small></div>'}
+    </div>
+    <div class="row">
+      <button type="button" data-a="scanAddBlank" style="flex:1">+ Add Missing Item</button>
+      <button type="button" data-a="scanLogMeal" class="p" style="flex:1">Log Meal ✓</button>
+    </div>`;
+
+  stage.querySelectorAll('[data-scan-name]').forEach(inp => {
+    inp.oninput = e => { scanItems[+e.target.dataset.scanName].name = e.target.value; };
+  });
+  stage.querySelectorAll('[data-scan-g]').forEach(inp => {
+    inp.oninput = e => {
+      const i = +e.target.dataset.scanG;
+      const g = Math.max(1, +e.target.value || 1);
+      const it = scanItems[i];
+      const ratio = g / (it.base_g || 1);
+      it.estimated_grams = g;
+      it.calories = +(it.base_cal * ratio).toFixed(1);
+      it.protein_g = +(it.base_p * ratio).toFixed(1);
+      it.carbs_g = +(it.base_c * ratio).toFixed(1);
+      it.fat_g = +(it.base_f * ratio).toFixed(1);
+      it.fiber_g = +(it.base_fib * ratio).toFixed(1);
+      const m = $(`#scan-m-${i}`);
+      if (m) m.innerHTML = `<b>${R(it.calories)} kcal</b> · P ${it.protein_g}g · C ${it.carbs_g}g · F ${it.fat_g}g · Fib ${it.fiber_g}g`;
+      const t = scanTotals();
+      const box = stage.querySelector('.macros');
+      if (box) box.innerHTML = `<div>Calories<b>${t.kcal}</b></div><div>Protein<b>${t.p} g</b></div><div>Carbs<b>${t.c} g</b></div>`;
+    };
+  });
+}
 
 document.addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b) return; try { await A[b.dataset.a](b.dataset); } catch (x) { toast('Error: ' + x.message); } });
 document.addEventListener('input', e => { const k = e.target.dataset.w; if (k && W) W[k] = e.target.value; });

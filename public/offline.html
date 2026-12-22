@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#38bdf8">
+<title>You're Offline — BodyMaxxing</title>
+<style>
+  *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+  :root{--bg:#38bdf8;--card:rgba(255,255,255,.94);--ink:#07131f;--mute:#456079;--line:rgba(7,19,31,.12);--btn:#07131f;--btn-ink:#fff}
+  body.dark{--bg:#000;--card:#0e0e10;--ink:#f5f5f7;--mute:#a1a1aa;--line:#27272a;--btn:#fff;--btn-ink:#000}
+  body[data-theme="solar"]:not(.dark){--bg:#f6eee0;--card:#fffaf0;--ink:#161310;--mute:#5a5043;--line:#161310;--btn:#ff5a1f;--btn-ink:#fff}
+  body[data-theme="velvet"].dark{--bg:#2c077a;--card:rgba(255,255,255,.16);--ink:#f8f4ff;--mute:rgba(235,222,255,.78);--line:rgba(255,255,255,.28);--btn:#c86bff;--btn-ink:#fff}
+  body{
+    min-height:100svh;display:grid;place-items:center;padding:24px;
+    background:radial-gradient(circle at 50% 24%,rgba(255,255,255,.46),transparent 56%),var(--bg);
+    color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif;text-align:center;overflow:hidden;
+  }
+  body.dark{background:#000}
+  .card{
+    width:100%;max-width:380px;background:var(--card);border:1.5px solid #fff;border-radius:28px;
+    padding:34px 24px 26px;box-shadow:0 20px 50px rgba(6,52,84,.22);position:relative;
+  }
+  body.dark .card{border-color:#27272a;box-shadow:0 12px 40px rgba(0,0,0,.65)}
+  body[data-theme="solar"]:not(.dark) .card{border:2.5px solid #161310;box-shadow:6px 6px 0 #161310}
+  .pulse-wrap{position:relative;width:88px;height:88px;margin:0 auto 20px;display:grid;place-items:center}
+  .ring{position:absolute;inset:0;border-radius:999px;border:2px solid var(--btn);opacity:.2;animation:pulse 2.2s ease-out infinite}
+  .ring:nth-child(2){animation-delay:-1.1s}
+  @keyframes pulse{from{transform:scale(.68);opacity:.45}to{transform:scale(1.38);opacity:0}}
+  .icon-box{
+    position:relative;z-index:1;width:68px;height:68px;border-radius:22px;background:var(--btn);color:var(--btn-ink);
+    display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.2);
+  }
+  h1{font-size:26px;font-weight:900;letter-spacing:-.03em;margin-bottom:8px}
+  p{font-size:14px;color:var(--mute);margin-bottom:22px}
+  .status{
+    display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;
+    padding:5px 12px;border-radius:999px;margin-bottom:18px;
+    background:rgba(239,68,68,.12);color:#dc2626;border:1px solid rgba(239,68,68,.28);
+  }
+  body.dark .status{color:#fca5a5}
+  .status.online{background:rgba(16,185,129,.14);color:#047857;border-color:rgba(16,185,129,.35)}
+  .dot{width:7px;height:7px;border-radius:999px;background:currentColor}
+  .btn{
+    display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:999px;
+    background:var(--btn);color:var(--btn-ink);font:800 15px system-ui,sans-serif;border:0;cursor:pointer;
+    text-decoration:none;transition:transform .14s;box-shadow:0 8px 20px rgba(0,0,0,.18);
+  }
+  .btn:active{transform:scale(.96)}
+  .btn.alt{
+    margin-top:10px;background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;font-weight:700;font-size:14px;
+  }
+  .brand{margin-top:22px;font-size:10px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;opacity:.5}
+  @media(prefers-reduced-motion:reduce){.ring{animation:none}}
+</style>
+</head>
+<body>
+<script>
+try {
+  if (localStorage.getItem('bm_dark') === '1') document.body.classList.add('dark');
+  const th = localStorage.getItem('bm_theme') || 'sky';
+  document.body.dataset.theme = th === 'cyber' ? 'velvet' : th;
+} catch (e) {}
+</script>
+<main class="card">
+  <div class="status" id="net-status"><span class="dot"></span> No Internet Connection</div>
+  <div class="pulse-wrap">
+    <span class="ring"></span>
+    <span class="ring"></span>
+    <div class="icon-box">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="1" y1="1" x2="23" y2="23"/>
+        <path d="M16.72 11.06A10.94 10.94 0 0119 12.55"/>
+        <path d="M5 12.55a10.94 10.94 0 015.17-2.39"/>
+        <path d="M10.71 5.05A16 16 0 0122.58 9"/>
+        <path d="M1.42 9a15.91 15.91 0 014.7-2.88"/>
+        <path d="M8.53 16.11a6 6 0 016.95 0"/>
+        <line x1="12" y1="20" x2="12.01" y2="20"/>
+      </svg>
+    </div>
+  </div>
+  <h1>You're Offline</h1>
+  <p>Check your Wi-Fi or mobile data and try again. Your saved workout &amp; calorie logs stay safe on this device.</p>
+  <button type="button" class="btn" onclick="location.reload()">Try Again</button>
+  <a href="/member" class="btn alt">Open Saved Member App</a>
+  <div class="brand">BODYMAXXING</div>
+</main>
+<script>
+window.addEventListener('online', () => {
+  const s = document.getElementById('net-status');
+  if (s) {
+    s.classList.add('online');
+    s.innerHTML = '<span class="dot"></span> Back Online · Redirecting…';
+  }
+  setTimeout(() => location.reload(), 650);
+});
+</script>
+</body>
+</html>

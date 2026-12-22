@@ -1,5 +1,5 @@
-const CACHE = 'bodymaxxing-v16';
-const SHELL = ['/manifest.json', '/icon.svg'];
+const CACHE = 'bodymaxxing-v17';
+const SHELL = ['/offline.html', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => {})));
@@ -29,6 +29,25 @@ self.addEventListener('fetch', (e) => {
   ) {
     return;
   }
+
+  // Navigation requests: network first -> cached page -> dedicated offline app page
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          if (res.ok && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(e.request).then((cached) => cached || caches.match('/offline.html'))
+        )
+    );
+    return;
+  }
+
   e.respondWith(
     fetch(e.request)
       .then((res) => {
@@ -38,6 +57,6 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(e.request).then((r) => r || caches.match('/member')))
+      .catch(() => caches.match(e.request))
   );
 });

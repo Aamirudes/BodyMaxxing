@@ -33,7 +33,20 @@ button{font-weight:800;transition:transform .16s,box-shadow .16s;cursor:pointer}
 .bento{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;grid-auto-flow:dense}
 .bento>*{border-radius:26px;padding:16px;text-align:left;background:rgba(255,255,255,.94);border:1.5px solid #fff;box-shadow:0 14px 32px rgba(6,52,84,.14)}.bento b{display:block;font-size:24px;font-weight:900}.bento small{color:inherit;font-weight:600}
 .tall{grid-row:span 2}.wide{grid-column:span 2}
-.bento .or,.macros{background:#ff6a1a;border-color:rgba(255,255,255,.5);color:#fff;box-shadow:0 14px 30px rgba(255,106,26,.28)}.bento .bl{background:linear-gradient(165deg,#0a5b8c,#063454);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:0 14px 30px rgba(6,52,84,.30)}.bento .gn{background:#c6f432;color:#07131f;border-color:rgba(255,255,255,.7);box-shadow:0 14px 30px rgba(154,205,22,.28)}
+.g.macros{background:rgba(255,255,255,.96)!important;color:#07131f!important;border:1.5px solid #fff;box-shadow:0 12px 30px rgba(6,52,84,.14);display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.g.macros>div{font-size:12px;font-weight:700;color:#456079}
+.g.macros b{display:block;font-size:22px;font-family:'Anybody',sans-serif;font-weight:900;color:#07131f;margin-top:2px}
+body.dark .g.macros{background:#0e0e10!important;border-color:#27272a!important;color:#f5f5f7!important}
+body.dark .g.macros>div{color:#a1a1aa}
+body.dark .g.macros b{color:#fff}
+body[data-theme="velvet"]:not(.dark) .g.macros{background:rgba(255,255,255,.65)!important;color:#220656!important}
+body[data-theme="velvet"]:not(.dark) .g.macros b{color:#220656}
+body[data-theme="velvet"].dark .g.macros{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.32)!important;color:#f8f4ff!important}
+body[data-theme="velvet"].dark .g.macros>div{color:rgba(235,222,255,.78)}
+body[data-theme="velvet"].dark .g.macros b{color:#fff}
+body[data-theme="solar"]:not(.dark) .g.macros{background:#fffaf0!important;border:2.5px solid #161310!important;box-shadow:4px 4px 0 #161310!important;color:#161310!important}
+body[data-theme="solar"]:not(.dark) .g.macros b{color:#161310}
+.bento .or{background:#ff6a1a;border-color:rgba(255,255,255,.5);color:#fff;box-shadow:0 14px 30px rgba(255,106,26,.28)}.bento .bl{background:linear-gradient(165deg,#0a5b8c,#063454);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:0 14px 30px rgba(6,52,84,.30)}.bento .gn{background:#c6f432;color:#07131f;border-color:rgba(255,255,255,.7);box-shadow:0 14px 30px rgba(154,205,22,.28)}
 .ring{width:112px;height:112px;border-radius:50%;margin:14px auto;display:grid;place-items:center;background:conic-gradient(#07131f calc(var(--v)*1%),rgba(255,255,255,.4) 0);animation:fill 1s ease-out}@keyframes fill{from{--v:0}}
 .ring div{width:92px;height:92px;border-radius:50%;background:#fff;color:#07131f;display:grid;place-content:center;text-align:center}
 .glass{width:74px;height:96px;margin:14px auto;border:3px solid #fff;border-top:0;border-radius:6px 6px 20px 20px;display:flex;align-items:flex-end;overflow:hidden;background:#ffffff26}.glass i{width:100%;background:var(--sky)}
@@ -485,9 +498,17 @@ body[data-theme="velvet"]:not(.dark) .bm-mega-sub{color:#5a3b8c}
 /* High-contrast plan card in Setup Wizard so text is sharp black on default blue theme */
 .wiz-plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:12px}
 .wiz-plan-box{background:#e7f6ff;border:1.5px solid rgba(7,19,31,.12);border-radius:18px;padding:12px 8px;color:#07131f!important}
-.wiz-plan-box b{display:block;font-size:20px;font-family:'Anybody',sans-serif;font-weight:900;color:#07131f!important;margin-top:2px}
-.wiz-plan-box small{display:block;font-size:11px;font-weight:700;color:#456079!important}
+.wiz-plan-box.active{background:#c6f432!important;border-color:#07131f!important;box-shadow:0 6px 16px rgba(154,205,22,.28)}
+.wiz-plan-box b{display:block;font-size:19px;font-family:'Anybody',sans-serif;font-weight:900;color:#07131f!important;margin-top:2px}
+.wiz-plan-box small{display:block;font-size:10.5px;font-weight:700;color:#456079!important}
+.wiz-tier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:8px 0 12px}
+.wiz-meta-row{display:flex;justify-content:space-between;align-items:center;background:#e7f6ff;border:1.5px solid rgba(7,19,31,.10);border-radius:14px;padding:10px 12px;margin-top:8px;color:#07131f!important;font-size:13px}
+body.dark .wiz-meta-row{background:#18181b;border-color:#27272a;color:#f5f5f7!important}
+.wiz-meta-row b{font-family:'Anybody',sans-serif;font-weight:900;color:#07131f!important}
+body.dark .wiz-meta-row b{color:#fff!important}
 body.dark .wiz-plan-box{background:#18181b;border-color:#27272a;color:#f5f5f7!important}
+body.dark .wiz-plan-box.active{background:#c6f432!important;color:#07131f!important}
+body.dark .wiz-plan-box.active b,body.dark .wiz-plan-box.active small{color:#07131f!important}
 body.dark .wiz-plan-box b{color:#fff!important}
 body.dark .wiz-plan-box small{color:#a1a1aa!important}
 /* Smooth 4-color swatch circles */
@@ -852,28 +873,28 @@ const PAIN = { Knee: swap('Squat>Glute bridge,Goblet squat>Glute bridge,Lunge>Gl
 function nums(u) {
   const w = +u.w, h = +u.h, age = +u.age, male = u.sex === 'Male';
   const days = +u.days || 4;
-  // Exact Calculator.net Mifflin-St Jeor BMR formula
+  // Exact Mifflin-St Jeor BMR (matches Calculator.net & Google AI Overview)
   const bmr = 10 * w + 6.25 * h - 5 * age + (male ? 5 : -161);
-  // Calculator.net activity multipliers
-  const actMap = { Low: 1.2, Medium: days >= 6 ? 1.725 : (days >= 4 ? 1.55 : 1.375), High: 1.725 };
-  const act = u.act || 'Medium';
-  const mult = actMap[act] || 1.55;
-  const keep = bmr * mult;
-  // Exact Calculator.net daily calorie goals
-  let extra = 0;
-  if (u.goal === 'Lose fat') extra = -500;
-  else if (u.goal === 'Build muscle') extra = 250;
-  else if (u.goal === 'Get stronger') extra = 150;
+  // Activity multipliers synced directly to workout days/week
+  const daysMult = days >= 6 ? 1.725 : (days >= 4 ? 1.55 : (days >= 2 ? 1.375 : 1.2));
+  const act = u.act || (days >= 6 ? 'High' : (days >= 4 ? 'Medium' : 'Low'));
+  const mult = act === 'High' ? Math.max(1.725, daysMult) : (act === 'Low' ? 1.2 : Math.max(1.55, daysMult));
+  const maintain = R(bmr * mult);
   const minSafe = male ? 1500 : 1200;
-  const kcal = Math.max(minSafe, R(keep + extra));
+  const fatLoss = Math.max(minSafe, maintain - 450);
+  const bulk = maintain + 300;
+  const kcal = u.goal === 'Lose fat' ? fatLoss : (u.goal === 'Build muscle' ? bulk : (u.goal === 'Get stronger' ? maintain + 150 : maintain));
   // Protein strictly 1.5x to 2.0x per kg body weight
+  const pMin = R(w * 1.5);
+  const pMax = R(w * 2.0);
   const perKg = u.goal === 'Lose fat' ? 2.0 : (u.goal === 'Stay fit' ? 1.5 : 1.8);
   const protein = R(w * perKg);
   const fat = R(kcal * 0.25 / 9);
   const carbs = Math.max(0, R((kcal - protein * 4 - fat * 9) / 4));
-  const water = Math.min(5000, Math.max(2000, R((w * 35 + (days >= 4 ? 500 : 300)) / 100) * 100));
-  const how = `Mifflin-St Jeor BMR ${R(bmr)} × ${mult}`;
-  return { teen: age < 18, act, how, extra: R(kcal - R(keep)), bmr: R(bmr), keep: R(keep), kcal, protein, perKg, fat, water, carbs, bmi: (w / (h / 100) ** 2).toFixed(1) };
+  // Water minimum ALWAYS 3.0 L/day!
+  const water = Math.min(5000, Math.max(3000, R((w * 38 + (days >= 5 ? 600 : 300)) / 100) * 100));
+  const how = `BMR ${R(bmr)} × ${mult} (${days} days/wk)`;
+  return { teen: age < 18, act, how, extra: kcal - maintain, bmr: R(bmr), keep: maintain, maintain, fatLoss, bulk, kcal, protein, pMin, pMax, perKg, fat, water, carbs, bmi: (w / (h / 100) ** 2).toFixed(1) };
 }
 const me = () => { const u = S.settings.find(x => x.id === 'user'); return u && { ...u, w: weights().pop()?.kg || u.w }; };
 const targets = () => { const n = nums(W); return { id: 'main', kcal: n.kcal, protein: n.protein, fat: n.fat, carbs: n.carbs, water: n.water, weekly: +W.days }; };
@@ -885,7 +906,7 @@ function wizard() {
     ['About you', field('name','Name','text') + field('age','Age (13+)') + chips('sex',['Male','Female'])],
     ['Your body', field('h','Height (cm)') + field('w','Weight (kg)')],
     ['Your goal', chips('goal',['Build muscle','Lose fat','Get stronger','Stay fit']) + '<label>Experience</label>' + chips('level',['Beginner','Intermediate','Advanced']) + '<label>Days per week</label>' + chips('days',['3','4','5','6'])],
-    ['Your plan', n && `<div class="wiz-plan-grid"><div class="wiz-plan-box"><small>Calories</small><b>${n.kcal}</b><small>kcal/day</small></div><div class="wiz-plan-box"><small>Protein</small><b>${n.protein} g</b><small>${n.perKg}× / kg</small></div><div class="wiz-plan-box"><small>Water</small><b>${(n.water / 1000).toFixed(1)} L</b><small>per day</small></div></div><p style="color:#07131f;font-weight:700;font-size:14px">${W.days} days a week · ${W.goal}</p><p style="color:#456079;font-size:12px;margin-top:4px">${n.how} (Calculator.net formula)</p>`]
+    ['Your plan', n && `<div class="wiz-tier-grid"><div class="wiz-plan-box ${W.goal==='Lose fat'?'active':''}"><small>Fat Loss</small><b>${n.fatLoss}</b><small>kcal/day</small></div><div class="wiz-plan-box ${W.goal==='Stay fit'?'active':''}"><small>Maintain</small><b>${n.maintain}</b><small>kcal/day</small></div><div class="wiz-plan-box ${W.goal==='Build muscle'||W.goal==='Get stronger'?'active':''}"><small>Bulk</small><b>${n.bulk}</b><small>kcal/day</small></div></div><div class="wiz-meta-row"><span>Your Goal (${W.goal})</span><b>${n.kcal} kcal</b></div><div class="wiz-meta-row"><span>Protein (${n.pMin}–${n.pMax} g)</span><b>${n.protein} g (${n.perKg}×/kg)</b></div><div class="wiz-meta-row"><span>Daily Water (min 3 L)</span><b>${(n.water / 1000).toFixed(1)} L</b></div><p style="color:#456079;font-size:11.5px;margin-top:8px;text-align:center">${n.how} · BMI ${n.bmi}</p>`]
   ];
   return `<div class="welcome" style="text-align:left;padding-top:3vh"><div class="bar"><i style="width:${(step + 1) * 25}%"></i></div><h1>${pages[step][0]}</h1><div class="g">${pages[step][1]}</div><div class="row">${btn('wback','Back')}${btn('wskip','Skip')}${btn('wnext', step === 3 ? 'Start 💪' : 'Next', '', 'p')}</div></div>`;
 }
@@ -1306,7 +1327,7 @@ const A = {
     }
     render();
   },
-  numbers: () => { const u = me(); if (!u) { $('#dlg').open && $('#dlg').close(); return A.begin(); } const n = nums(u), row = (a, b, c = '') => `<div class="row"><span>${a}${c ? `<br><small>${c}</small>` : ''}</span><b>${b}</b></div>`; panel('My Numbers', `<label>Activity outside gym<div class="tiles">${[['Low','Sitting'],['Medium','Walk/sport'],['High','Active']].map(([k, t]) => btn('act', `${k}<br>${t}`, `data-v="${k}"`, k === n.act ? 'p' : '')).join('')}</div></label><div class="g">${row('Maintenance', n.keep + ' kcal', n.how)}${row(u.goal, (n.extra > 0 ? '+' : '') + n.extra + ' kcal')}${row('Eat daily', n.kcal + ' kcal')}</div><div class="g">${row('Protein', n.protein + ' g')}${row('Fat', n.fat + ' g')}${row('Carbs', n.carbs + ' g')}${row('Water', (n.water / 1000).toFixed(1) + ' L')}${row('BMI', n.bmi)}</div>${btn('useNums','Use these targets','style="width:100%"','p')}`); },
+  numbers: () => { const u = me(); if (!u) { $('#dlg').open && $('#dlg').close(); return A.begin(); } const n = nums(u), row = (a, b, c = '') => `<div class="row"><span>${a}${c ? `<br><small>${c}</small>` : ''}</span><b>${b}</b></div>`; panel('My Numbers', `<label>Activity level<div class="tiles">${[['Low','Sedentary'],['Medium','Moderate'],['High','6+ days/wk']].map(([k, t]) => btn('act', `${k}<br>${t}`, `data-v="${k}"`, k === n.act ? 'p' : '')).join('')}</div></label><div class="wiz-tier-grid"><div class="wiz-plan-box ${u.goal==='Lose fat'?'active':''}"><small>Fat Loss</small><b>${n.fatLoss}</b><small>kcal</small></div><div class="wiz-plan-box ${u.goal==='Stay fit'?'active':''}"><small>Maintain</small><b>${n.maintain}</b><small>kcal</small></div><div class="wiz-plan-box ${u.goal==='Build muscle'||u.goal==='Get stronger'?'active':''}"><small>Bulk</small><b>${n.bulk}</b><small>kcal</small></div></div><div class="g">${row('Protein Target', `${n.protein} g`, `${n.pMin}–${n.pMax} g (1.5–2×/kg)`)}${row('Fat', n.fat + ' g')}${row('Carbs', n.carbs + ' g')}${row('Water (min 3 L)', (n.water / 1000).toFixed(1) + ' L')}${row('BMI', n.bmi, n.how)}</div>${btn('useNums','Use these targets','style="width:100%"','p')}`); },
   act: async d => { await put('settings', { ...S.settings.find(x => x.id === 'user'), act: d.v }); A.numbers(); },
   useNums: async () => { const u = me(), n = nums(u); await put('settings', { id: 'main', kcal: n.kcal, protein: n.protein, fat: n.fat, carbs: n.carbs, water: n.water, weekly: +u.days }); $('#dlg').close(); render(); toast('Targets updated ✓'); },
   diet: () => { const d = diet(); panel('My Diet', `<div class="row">${Object.keys(DIETS).map(k => btn('dietSet', k, `data-v="${k}"`)).join('')}</div>` + MEALS.map(m => { const it = d.meals[m] || [], tot = k => R(sum(it, x => (allFoods().find(f => f.id === x.foodId)?.[k] || 0) * x.g / 100)); return `<div class="g"><h2>${m} <small>${tot('kcal')} kcal, ${tot('p')}g P</small></h2>${it.map((x, i) => `<div class="row"><span>${esc(allFoods().find(f => f.id === x.foodId)?.name || 'Food')} <small>${x.g}g</small></span>${btn('dietDel','×',`data-m="${m}" data-i="${i}"`)}</div>`).join('')}<div class="row">${btn('dietAdd','+ Food',`data-m="${m}"`)}${it.length ? btn('dietEat','Ate it ✓',`data-m="${m}"`,'p') : ''}</div></div>`; }).join('')); },

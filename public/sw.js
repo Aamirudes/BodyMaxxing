@@ -1,4 +1,4 @@
-const CACHE = 'bodymaxxing-v18';
+const CACHE = 'bodymaxxing-v19';
 const SHELL = ['/offline.html', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (e) => {

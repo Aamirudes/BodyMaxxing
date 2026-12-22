@@ -142,163 +142,241 @@
         @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 
         /* =========================================================
-           THEME 2: LIQUID VELVET (Fluted Violet Glass & Liquid Pills)
+           THEME 2: LIQUID VELVET (True Liquid Glass — Light & Dark)
            ========================================================= */
         @keyframes bmVelvetDrift{
             0%{transform:translate3d(0,0,0) scale(1)}
-            50%{transform:translate3d(-3%,2%,0) scale(1.07)}
-            100%{transform:translate3d(3%,-2%,0) scale(1.04)}
+            50%{transform:translate3d(-3%,2.5%,0) scale(1.08)}
+            100%{transform:translate3d(3%,-2.5%,0) scale(1.04)}
         }
         @keyframes bmRibsShimmer{
             0%{background-position:0 0}
-            100%{background-position:96px 0}
+            100%{background-position:72px 0}
         }
+        /* --- LIGHT MODE (Pearl Lavender Liquid Glass) --- */
         body[data-theme="velvet"],
         body[data-theme="cyber"]{
-            --o:#c364ff;
-            --ink:#f8f4ff;
-            --mute:rgba(235,222,255,.74);
-            --soft:rgba(255,255,255,.10);
-            --card:rgba(255,255,255,.10);
-            --line:rgba(255,255,255,.22);
-            --bg:#3b0ca3;
-            background:linear-gradient(135deg,#2a0778 0%,#4f14bd 42%,#6d28e8 72%,#3e0ea3 100%) fixed;
-            color:#f8f4ff;
-            color-scheme:dark;
+            --o:#8a35f5;
+            --ink:#220656;
+            --mute:#5a3b8c;
+            --soft:rgba(255,255,255,.42);
+            --card:rgba(255,255,255,.48);
+            --line:rgba(255,255,255,.78);
+            --bg:#eee5ff;
+            background:linear-gradient(135deg,#f5efff 0%,#e3d2ff 36%,#cfb2ff 72%,#ede2ff 100%) fixed;
+            color:#220656;
+            color-scheme:light;
         }
         body[data-theme="velvet"]:before,
         body[data-theme="cyber"]:before{
             opacity:1;
             background:
-                radial-gradient(circle at 22% 18%,rgba(198,109,255,.42),transparent 42%),
-                radial-gradient(circle at 82% 28%,rgba(230,145,255,.32),transparent 40%),
-                radial-gradient(circle at 74% 84%,rgba(88,24,210,.55),transparent 44%),
-                radial-gradient(circle at 12% 86%,rgba(148,70,255,.34),transparent 40%);
+                radial-gradient(circle at 18% 18%,rgba(196,105,255,.52),transparent 36%),
+                radial-gradient(circle at 82% 20%,rgba(130,80,255,.44),transparent 38%),
+                radial-gradient(circle at 72% 84%,rgba(232,121,249,.42),transparent 38%),
+                radial-gradient(circle at 16% 82%,rgba(255,255,255,.85),transparent 36%);
             animation:bmVelvetDrift 14s ease-in-out infinite alternate;
         }
-        /* Signature vertical fluted/reeded glass texture */
         body[data-theme="velvet"]:after,
         body[data-theme="cyber"]:after{
             content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
             background-image:repeating-linear-gradient(
                 90deg,
-                rgba(255,255,255,.075) 0px,
-                rgba(255,255,255,.018) 3px,
-                rgba(24,4,72,.16) 6px,
-                rgba(255,255,255,.025) 9px,
-                transparent 12px
+                rgba(255,255,255,.42) 0px,
+                rgba(255,255,255,.06) 2px,
+                rgba(98,38,200,.10) 5px,
+                rgba(255,255,255,.12) 7px,
+                transparent 10px
             );
-            background-size:96px 100%;
-            animation:bmRibsShimmer 26s linear infinite;
-            opacity:.85;
-            mask-image:linear-gradient(90deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.95) 55%,rgba(0,0,0,.6) 100%);
-            -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.95) 55%,rgba(0,0,0,.6) 100%);
+            background-size:72px 100%;
+            animation:bmRibsShimmer 24s linear infinite;
+            opacity:.72;
         }
+        /* --- DARK MODE (Exact Screenshot Royal Indigo Fluted Glass) --- */
+        body[data-theme="velvet"].dark,
+        body[data-theme="cyber"].dark{
+            --o:#c86bff;
+            --ink:#f8f4ff;
+            --mute:rgba(235,222,255,.78);
+            --soft:rgba(255,255,255,.12);
+            --card:rgba(255,255,255,.13);
+            --line:rgba(255,255,255,.26);
+            --bg:#320892;
+            background:linear-gradient(135deg,#210465 0%,#4611b2 42%,#6821e0 72%,#31088a 100%) fixed;
+            color:#f8f4ff;
+            color-scheme:dark;
+        }
+        body[data-theme="velvet"].dark:before,
+        body[data-theme="cyber"].dark:before{
+            opacity:1;
+            background:
+                radial-gradient(circle at 22% 16%,rgba(220,126,255,.55),transparent 36%),
+                radial-gradient(circle at 80% 24%,rgba(160,78,255,.48),transparent 38%),
+                radial-gradient(circle at 68% 82%,rgba(238,140,255,.32),transparent 36%),
+                radial-gradient(circle at 12% 84%,rgba(54,8,150,.72),transparent 42%);
+        }
+        body[data-theme="velvet"].dark:after,
+        body[data-theme="cyber"].dark:after{
+            background-image:repeating-linear-gradient(
+                90deg,
+                rgba(255,255,255,.15) 0px,
+                rgba(255,255,255,.02) 2px,
+                rgba(18,2,58,.30) 5px,
+                rgba(255,255,255,.04) 7px,
+                transparent 10px
+            );
+            opacity:.95;
+        }
+        /* --- TRUE LIQUID GLASS CARDS (Specular Rim + Inner Sheen + Heavy Blur) --- */
         body[data-theme="velvet"] .card,
         body[data-theme="cyber"] .card{
-            background:linear-gradient(155deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.06) 58%,rgba(165,98,255,.11) 100%);
-            border:1px solid rgba(255,255,255,.24);
+            background:linear-gradient(145deg,rgba(255,255,255,.56) 0%,rgba(255,255,255,.22) 52%,rgba(220,185,255,.30) 100%);
+            border-top:1.5px solid rgba(255,255,255,.95);
+            border-left:1.5px solid rgba(255,255,255,.80);
+            border-right:1px solid rgba(255,255,255,.42);
+            border-bottom:1px solid rgba(155,95,255,.22);
             border-radius:26px;
-            box-shadow:inset 0 1px 1px rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.06),0 18px 42px rgba(24,4,72,.34);
-            backdrop-filter:blur(26px) saturate(1.45);
-            -webkit-backdrop-filter:blur(26px) saturate(1.45);
+            box-shadow:
+                inset 0 2px 2px rgba(255,255,255,.82),
+                inset 0 24px 36px -22px rgba(255,255,255,.65),
+                inset 0 -10px 24px -14px rgba(118,46,230,.18),
+                0 18px 42px rgba(68,18,160,.16);
+            backdrop-filter:blur(28px) saturate(1.9);
+            -webkit-backdrop-filter:blur(28px) saturate(1.9);
+        }
+        body[data-theme="velvet"].dark .card,
+        body[data-theme="cyber"].dark .card{
+            background:linear-gradient(145deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.07) 48%,rgba(198,118,255,.15) 100%);
+            border-top:1.5px solid rgba(255,255,255,.58);
+            border-left:1.5px solid rgba(255,255,255,.38);
+            border-right:1px solid rgba(255,255,255,.16);
+            border-bottom:1px solid rgba(255,255,255,.10);
+            box-shadow:
+                inset 0 2px 2px rgba(255,255,255,.44),
+                inset 0 22px 34px -20px rgba(255,255,255,.24),
+                inset 0 -12px 26px -14px rgba(32,4,90,.48),
+                0 20px 46px rgba(16,2,54,.44);
         }
         body[data-theme="velvet"] .glass-nav,
         body[data-theme="cyber"] .glass-nav{
-            background:linear-gradient(180deg,rgba(82,24,186,.62),rgba(52,12,132,.72));
-            border-color:rgba(255,255,255,.24);
-            box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 36px rgba(20,3,62,.42);
-            backdrop-filter:blur(28px) saturate(1.5);
-            -webkit-backdrop-filter:blur(28px) saturate(1.5);
+            background:linear-gradient(180deg,rgba(255,255,255,.58),rgba(235,220,255,.42));
+            border-color:rgba(255,255,255,.78);
+            box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85),0 14px 36px rgba(68,18,160,.16);
+            backdrop-filter:blur(30px) saturate(1.9);
+            -webkit-backdrop-filter:blur(30px) saturate(1.9);
+        }
+        body[data-theme="velvet"].dark .glass-nav,
+        body[data-theme="cyber"].dark .glass-nav{
+            background:linear-gradient(180deg,rgba(98,32,208,.56),rgba(48,10,124,.66));
+            border-color:rgba(255,255,255,.30);
+            box-shadow:inset 0 1.5px 1px rgba(255,255,255,.38),0 16px 38px rgba(16,2,54,.46);
         }
         body[data-theme="velvet"] .bento-orange,
         body[data-theme="cyber"] .bento-orange{
-            background:linear-gradient(180deg,#dc82ff 0%,#9b46f5 48%,#661fd4 100%);
-            border:1px solid rgba(255,255,255,.38);
-            border-radius:22px;
-            box-shadow:inset 0 2px 3px rgba(255,255,255,.52),inset 0 -3px 8px rgba(48,8,118,.42),0 12px 28px rgba(154,68,255,.42);
+            background:linear-gradient(180deg,#e492ff 0%,#a24af7 46%,#651cd3 100%);
+            border-top:1.5px solid rgba(255,255,255,.78);
+            border-left:1px solid rgba(255,255,255,.48);
+            border-right:1px solid rgba(255,255,255,.22);
+            border-bottom:1px solid rgba(64,12,150,.35);
+            border-radius:22px;color:#fff;
+            box-shadow:inset 0 3px 5px rgba(255,255,255,.65),inset 0 -4px 10px rgba(48,8,118,.42),0 14px 30px rgba(154,68,255,.44);
         }
         body[data-theme="velvet"] .bento-blue,
         body[data-theme="cyber"] .bento-blue{
-            background:linear-gradient(160deg,#7a8cff 0%,#4e3ef0 48%,#2f109f 100%);
-            border:1px solid rgba(255,255,255,.30);
-            border-radius:22px;
-            box-shadow:inset 0 2px 3px rgba(255,255,255,.40),0 12px 28px rgba(56,36,204,.38);
+            background:linear-gradient(180deg,#8c9dff 0%,#5242f2 48%,#2f10a1 100%);
+            border-top:1.5px solid rgba(255,255,255,.68);
+            border-left:1px solid rgba(255,255,255,.40);
+            border-radius:22px;color:#fff;
+            box-shadow:inset 0 3px 5px rgba(255,255,255,.52),inset 0 -4px 10px rgba(28,10,110,.4),0 14px 30px rgba(68,46,216,.38);
         }
         body[data-theme="velvet"] .bento-lime,
         body[data-theme="cyber"] .bento-lime{
-            background:linear-gradient(160deg,#f5e8ff 0%,#d7a8ff 52%,#a864f7 100%);
+            background:linear-gradient(180deg,#fff 0%,#e8ccff 48%,#be82ff 100%);
             color:#280860;
-            border:1px solid rgba(255,255,255,.65);
+            border-top:1.5px solid #fff;
+            border-left:1px solid rgba(255,255,255,.9);
             border-radius:22px;
-            box-shadow:inset 0 2px 3px rgba(255,255,255,.72),0 12px 28px rgba(168,100,247,.34);
+            box-shadow:inset 0 3px 5px rgba(255,255,255,.92),0 14px 30px rgba(156,92,248,.30);
         }
+        /* Signature glossy liquid droplet pill CTA */
         body[data-theme="velvet"] .btn-primary,
         body[data-theme="cyber"] .btn-primary{
-            background:linear-gradient(180deg,#e08aff 0%,#9d48f6 48%,#6b21d6 100%);
-            border:1px solid rgba(255,255,255,.36);
-            border-radius:999px;
-            color:#fff;
-            font-weight:600;
-            box-shadow:inset 0 2px 3px rgba(255,255,255,.58),inset 0 -3px 6px rgba(48,8,118,.42),0 10px 26px rgba(160,72,255,.46);
+            background:linear-gradient(180deg,#eba0ff 0%,#a64df8 44%,#6c20d8 100%);
+            border-top:1.5px solid rgba(255,255,255,.82);
+            border-left:1px solid rgba(255,255,255,.48);
+            border-right:1px solid rgba(255,255,255,.26);
+            border-bottom:1px solid rgba(58,10,136,.42);
+            border-radius:999px;color:#fff;font-weight:600;
+            box-shadow:inset 0 3px 5px rgba(255,255,255,.72),inset 0 -4px 8px rgba(48,8,118,.44),0 12px 28px rgba(162,72,255,.48);
         }
         body[data-theme="velvet"] .btn-primary:hover,
-        body[data-theme="cyber"] .btn-primary:hover{
-            filter:brightness(1.06);
-        }
+        body[data-theme="cyber"] .btn-primary:hover{filter:brightness(1.06)}
         body[data-theme="velvet"] .btn-secondary,
         body[data-theme="cyber"] .btn-secondary{
-            background:rgba(255,255,255,.12);
-            border:1px solid rgba(255,255,255,.22);
-            border-radius:14px;
-            color:#f8f4ff;
-            box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
-            backdrop-filter:blur(14px);
-            -webkit-backdrop-filter:blur(14px);
+            background:linear-gradient(180deg,rgba(255,255,255,.68),rgba(255,255,255,.32));
+            border-top:1px solid #fff;border-left:1px solid rgba(255,255,255,.85);
+            border-right:1px solid rgba(155,95,255,.22);border-bottom:1px solid rgba(155,95,255,.22);
+            border-radius:14px;color:#280860;
+            box-shadow:inset 0 1.5px 1px rgba(255,255,255,.88),0 6px 16px rgba(68,18,160,.10);
+            backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
         }
-        body[data-theme="velvet"] .btn-secondary:hover,
-        body[data-theme="cyber"] .btn-secondary:hover{
-            background:rgba(255,255,255,.20);
-            border-color:rgba(255,255,255,.40);
+        body[data-theme="velvet"].dark .btn-secondary,
+        body[data-theme="cyber"].dark .btn-secondary{
+            background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.08));
+            border-top:1px solid rgba(255,255,255,.52);border-left:1px solid rgba(255,255,255,.34);
+            border-right:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.10);
+            color:#f8f4ff;
+            box-shadow:inset 0 1.5px 1px rgba(255,255,255,.34),0 6px 18px rgba(16,2,54,.28);
         }
         body[data-theme="velvet"] .input-gb,
         body[data-theme="cyber"] .input-gb{
-            background:rgba(255,255,255,.11);
-            border:1px solid rgba(255,255,255,.20);
-            border-radius:14px;
+            background:rgba(255,255,255,.46);
+            border:1px solid rgba(255,255,255,.82);
+            border-radius:14px;color:#220656;
+            box-shadow:inset 0 1px 3px rgba(68,18,160,.10);
+            backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+        }
+        body[data-theme="velvet"].dark .input-gb,
+        body[data-theme="cyber"].dark .input-gb{
+            background:rgba(255,255,255,.12);
+            border:1px solid rgba(255,255,255,.24);
             color:#f8f4ff;
-            box-shadow:inset 0 1px 2px rgba(24,4,72,.14);
+            box-shadow:inset 0 1px 3px rgba(18,2,58,.24);
         }
-        body[data-theme="velvet"] .input-gb::placeholder,
-        body[data-theme="cyber"] .input-gb::placeholder{color:rgba(235,222,255,.55)}
+        body[data-theme="velvet"].dark .input-gb::placeholder,
+        body[data-theme="cyber"].dark .input-gb::placeholder{color:rgba(235,222,255,.60)}
         body[data-theme="velvet"] select.input-gb option,
-        body[data-theme="cyber"] select.input-gb option{background:#3b0ca3;color:#f8f4ff}
-        body[data-theme="velvet"] .input-gb:focus,
-        body[data-theme="cyber"] .input-gb:focus{
-            border-color:rgba(255,255,255,.58);
-            box-shadow:0 0 0 3px rgba(208,120,255,.32);
-        }
+        body[data-theme="cyber"] select.input-gb option{background:#f3eaff;color:#220656}
+        body[data-theme="velvet"].dark select.input-gb option,
+        body[data-theme="cyber"].dark select.input-gb option{background:#3b0ca3;color:#f8f4ff}
         body[data-theme="velvet"] .badge-lime,
         body[data-theme="cyber"] .badge-lime{
-            background:rgba(255,255,255,.14);
-            color:#f8f4ff;
-            border:1px solid rgba(255,255,255,.32);
-            border-radius:999px;
-            box-shadow:inset 0 1px 0 rgba(255,255,255,.28);
+            background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(232,208,255,.55));
+            color:#4a12b2;border:1px solid rgba(255,255,255,.92);border-radius:999px;
+            box-shadow:inset 0 1px 1px #fff,0 4px 12px rgba(98,38,200,.14);
         }
-        body[data-theme="velvet"] .badge-green,
-        body[data-theme="cyber"] .badge-green{
-            background:rgba(238,215,255,.18);
-            color:#f8f4ff;
-            border:1px solid rgba(255,255,255,.34);
+        body[data-theme="velvet"].dark .badge-lime,
+        body[data-theme="cyber"].dark .badge-lime{
+            background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.10));
+            color:#f8f4ff;border:1px solid rgba(255,255,255,.38);
+            box-shadow:inset 0 1px 1px rgba(255,255,255,.38);
+        }
+        body[data-theme="velvet"].dark .badge-green,
+        body[data-theme="cyber"].dark .badge-green{
+            background:rgba(238,215,255,.18);color:#f8f4ff;border:1px solid rgba(255,255,255,.34);
         }
         body[data-theme="velvet"] h1,
-        body[data-theme="cyber"] h1{letter-spacing:-.025em;color:#fff}
+        body[data-theme="cyber"] h1{letter-spacing:-.025em}
         body[data-theme="velvet"] dialog#bm-theme-modal,
         body[data-theme="cyber"] dialog#bm-theme-modal{
-            background:linear-gradient(155deg,#5a1fd0,#340b8d);
-            border:1px solid rgba(255,255,255,.28);
-            border-radius:28px;
+            background:linear-gradient(155deg,rgba(255,255,255,.88),rgba(232,214,255,.85));
+            border:1.5px solid #fff;border-radius:28px;
+            backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+        }
+        body[data-theme="velvet"].dark dialog#bm-theme-modal,
+        body[data-theme="cyber"].dark dialog#bm-theme-modal{
+            background:linear-gradient(155deg,rgba(98,32,212,.92),rgba(44,8,120,.94));
+            border:1.5px solid rgba(255,255,255,.34);
         }
 
         /* =========================================================

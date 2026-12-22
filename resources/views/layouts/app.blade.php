@@ -6,15 +6,16 @@
     <title>@yield('title', 'BodyMaxxing')</title>
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
-    <meta name="theme-color" content="#e8590c">
+    <meta name="theme-color" content="#38bdf8">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <link href="https://fonts.googleapis.com/css2?family=Anybody:wght@700;900&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'] },
+                    fontFamily: { sans: ['Figtree', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'] },
                     colors: {
                         bg: 'var(--bg)',
                         surface: 'var(--card)',
@@ -32,30 +33,33 @@
     <style>
         @property --v{syntax:'<number>';inherits:false;initial-value:0}
         :root{
-            --o:#e8590c;
-            --ink:#0f1f33;
-            --mute:#52657c;
-            --soft:#eef5fc;
+            --o:#0663a8;
+            --sky:#38bdf8;
+            --ink:#07131f;
+            --mute:#456079;
+            --soft:#e7f6ff;
             --card:#ffffff;
-            --line:rgba(15,31,51,.09);
-            --bg:#e6f4ff;
+            --line:rgba(7,19,31,.10);
+            --bg:#38bdf8;
             color-scheme:light;
         }
         *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
         body{
             min-height:100vh;
-            background:linear-gradient(180deg,#cfe9ff 0,#edf6ff 42%,#f8fbff 100%) fixed;
+            background:radial-gradient(circle at 50% 18%,rgba(255,255,255,.52),transparent 54%),#38bdf8 fixed;
             color:var(--ink);
-            font:14.5px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+            font:14.5px/1.5 'Figtree',system-ui,-apple-system,sans-serif;
             font-variant-numeric:tabular-nums;
             margin:0;
         }
+        h1,h2,h3{font-family:'Anybody',system-ui,sans-serif}
         body:before{
             content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
             background:
-                radial-gradient(circle at 92% 10%,#8fd4ff88,transparent 36%),
-                radial-gradient(circle at 4% 58%,#b3dfff77,transparent 40%),
-                radial-gradient(circle at 84% 92%,#c5e7ff66,transparent 38%);
+                linear-gradient(rgba(255,255,255,.26) 2px,transparent 2px) 0 0/100% 48px,
+                linear-gradient(90deg,rgba(255,255,255,.26) 2px,transparent 2px) 50% 0/72px 100%;
+            transform:perspective(420px) rotateX(60deg);transform-origin:bottom;
+            -webkit-mask:linear-gradient(transparent 52%,#000 90%);mask:linear-gradient(transparent 52%,#000 90%);
         }
         body.dark{
             --ink:#f5f5f7;--mute:#a1a1aa;--soft:#18181b;--card:#0e0e10;--line:rgba(255,255,255,.11);--bg:#000000;
@@ -63,12 +67,12 @@
         }
         body.dark:before{opacity:0}
         .card{
-            background:rgba(255,255,255,.72);
-            border:1px solid rgba(255,255,255,.95);
-            border-radius:18px;
-            box-shadow:0 1px 2px rgba(15,31,51,.04),0 8px 24px rgba(32,96,164,.08);
-            backdrop-filter:blur(16px) saturate(1.4);
-            -webkit-backdrop-filter:blur(16px) saturate(1.4);
+            background:rgba(255,255,255,.92);
+            border:1.5px solid #fff;
+            border-radius:26px;
+            box-shadow:0 14px 36px rgba(6,52,84,.14);
+            backdrop-filter:blur(18px) saturate(1.4);
+            -webkit-backdrop-filter:blur(18px) saturate(1.4);
         }
         body.dark .card{
             background:#0e0e10;
@@ -76,9 +80,9 @@
             box-shadow:0 4px 20px rgba(0,0,0,.55);
         }
         .glass-nav{
-            background:rgba(255,255,255,.78);
-            border-color:var(--line);
-            box-shadow:0 1px 3px rgba(15,31,51,.04),0 8px 24px rgba(32,96,164,.08);
+            background:rgba(255,255,255,.92);
+            border-color:#fff;
+            box-shadow:0 10px 30px rgba(6,52,84,.16);
             backdrop-filter:blur(20px) saturate(1.5);
             -webkit-backdrop-filter:blur(20px) saturate(1.5);
         }
@@ -88,37 +92,38 @@
             box-shadow:0 8px 28px rgba(0,0,0,.65);
         }
         .bento-orange{
-            background:linear-gradient(145deg,#f0671a,#df5209);color:#fff;
-            border:1px solid rgba(255,255,255,.28);border-radius:18px;
-            box-shadow:0 8px 22px rgba(232,89,12,.22);
+            background:#ff6a1a;color:#fff;
+            border:1.5px solid rgba(255,255,255,.45);border-radius:24px;
+            box-shadow:0 12px 28px rgba(255,106,26,.28);
         }
         .bento-blue{
-            background:linear-gradient(145deg,#2f86ff,#0b55e0);color:#fff;
-            border:1px solid rgba(255,255,255,.28);border-radius:18px;
-            box-shadow:0 8px 22px rgba(11,85,224,.20);
+            background:linear-gradient(165deg,#0a5b8c,#063454);color:#fff;
+            border:1.5px solid rgba(255,255,255,.35);border-radius:24px;
+            box-shadow:0 12px 28px rgba(6,52,84,.28);
         }
         .bento-lime{
-            background:linear-gradient(145deg,#b0f057,#97dd3f);color:#14200c;
-            border:1px solid rgba(255,255,255,.55);border-radius:18px;
-            box-shadow:0 8px 20px rgba(120,185,40,.18);
+            background:#c6f432;color:#07131f;
+            border:1.5px solid rgba(255,255,255,.65);border-radius:24px;
+            box-shadow:0 12px 26px rgba(154,205,22,.26);
         }
         .input-gb{
-            width:100%;min-height:44px;background:var(--card);border:1px solid var(--line);
-            color:var(--ink);border-radius:12px;padding:0.6rem 0.85rem;font-size:14px;outline:none;
+            width:100%;min-height:46px;background:var(--card);border:1.5px solid var(--line);
+            color:var(--ink);border-radius:16px;padding:0.65rem 0.9rem;font-size:14px;outline:none;font-weight:600;
             transition:border-color .15s,box-shadow .15s;
         }
-        .input-gb:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(232,89,12,.14)}
+        .input-gb:focus{border-color:#0663a8;box-shadow:0 0 0 3px rgba(6,99,168,.18)}
         .btn-primary{
-            display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;
-            background:var(--o);color:#fff;font-weight:600;font-size:14px;border-radius:12px;padding:.6rem 1.1rem;
-            border:1px solid rgba(255,255,255,.2);box-shadow:0 4px 14px rgba(232,89,12,.22);
-            transition:transform .12s,opacity .15s;cursor:pointer;white-space:nowrap;
+            display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:46px;
+            background:#07131f;color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:.65rem 1.25rem;
+            border:1.5px solid #07131f;box-shadow:0 8px 20px rgba(7,19,31,.22);
+            transition:transform .14s,opacity .15s;cursor:pointer;white-space:nowrap;
         }
-        .btn-primary:hover{opacity:.93}.btn-primary:active{transform:scale(.98)}
+        body.dark .btn-primary{background:#fff;color:#000;border-color:#fff}
+        .btn-primary:hover{transform:translateY(-1px)}.btn-primary:active{transform:scale(.97)}
         .btn-secondary{
-            display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;
-            background:rgba(255,255,255,.85);color:var(--ink);font-weight:600;font-size:14px;border-radius:12px;padding:.55rem .95rem;
-            border:1px solid var(--line);transition:transform .12s,background .15s,border-color .15s;cursor:pointer;white-space:nowrap;
+            display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:46px;
+            background:rgba(255,255,255,.92);color:var(--ink);font-weight:700;font-size:14px;border-radius:999px;padding:.55rem 1.05rem;
+            border:1.5px solid var(--line);transition:transform .12s,background .15s,border-color .15s;cursor:pointer;white-space:nowrap;
         }
         body.dark .btn-secondary{background:rgba(255,255,255,.06);color:var(--ink);border-color:var(--line)}
         .btn-secondary:hover{background:var(--soft);border-color:rgba(15,31,51,.18)}.btn-secondary:active{transform:scale(.98)}

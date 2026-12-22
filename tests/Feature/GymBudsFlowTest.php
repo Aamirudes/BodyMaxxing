@@ -568,7 +568,7 @@ class GymBudsFlowTest extends TestCase
 
         $this->post('/member/login', ['member_token' => 'QUOTA123'])->assertRedirect(route('member.dashboard'));
         $this->get('/member')->assertOk()
-            ->assertSee('Workout Library')
+            ->assertSee('ig-lib-fab', false)
             ->assertSee('ig-ring', false)
             ->assertSee('Curated Meals')
             ->assertDontSee('How to Perform');

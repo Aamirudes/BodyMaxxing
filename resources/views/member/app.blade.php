@@ -16,7 +16,7 @@
 @property --v{syntax:'<number>';inherits:false;initial-value:0}
 :root{--o:#0663a8;--sky:#38bdf8;--deep:#063454;--ink:#07131f;--mute:#456079;--soft:#e7f6ff;--card:#ffffff;--line:rgba(7,19,31,.10);color-scheme:light}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{min-height:100vh;background:radial-gradient(circle at 50% 18%,rgba(255,255,255,.55),transparent 54%),var(--sky) fixed;color:var(--ink);font:15px/1.45 'Figtree',system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 16px calc(108px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(circle at 50% 18%,rgba(255,255,255,.55),transparent 54%),var(--sky) fixed;color:var(--ink);font:15px/1.45 'Figtree',system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 16px calc(108px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums;overflow-x:hidden;transition:background .45s ease}
 main{max-width:480px;margin:auto}h1,h2,.bento b{font-family:'Anybody',system-ui,sans-serif;letter-spacing:-.025em}h1{font-size:30px;font-weight:900;margin:20px 2px 14px}h2{font-size:16px;font-weight:900;margin-bottom:10px}
 body:not(.dark):not([data-theme="velvet"]):not([data-theme="solar"]) #app>h1,
 body:not(.dark):not([data-theme="velvet"]):not([data-theme="solar"]) .head h1,
@@ -482,6 +482,19 @@ body[data-theme="velvet"]:not(.dark) .bm-mega-word{color:#280860;text-shadow:0 4
 body.dark .bm-mega-sub{color:#a1a1aa}
 body[data-theme="solar"]:not(.dark) .bm-mega-sub{color:#5a5043}
 body[data-theme="velvet"]:not(.dark) .bm-mega-sub{color:#5a3b8c}
+/* High-contrast plan card in Setup Wizard so text is sharp black on default blue theme */
+.wiz-plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:12px}
+.wiz-plan-box{background:#e7f6ff;border:1.5px solid rgba(7,19,31,.12);border-radius:18px;padding:12px 8px;color:#07131f!important}
+.wiz-plan-box b{display:block;font-size:20px;font-family:'Anybody',sans-serif;font-weight:900;color:#07131f!important;margin-top:2px}
+.wiz-plan-box small{display:block;font-size:11px;font-weight:700;color:#456079!important}
+body.dark .wiz-plan-box{background:#18181b;border-color:#27272a;color:#f5f5f7!important}
+body.dark .wiz-plan-box b{color:#fff!important}
+body.dark .wiz-plan-box small{color:#a1a1aa!important}
+/* Smooth 4-color swatch circles */
+.sky-sw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+.sky-sw-btn{height:58px!important;border-radius:18px!important;border:3px solid #fff!important;box-shadow:0 8px 20px rgba(6,52,84,.22)!important;color:#fff!important;font-size:11px!important;font-weight:900!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding-bottom:6px!important}
+.sky-sw-btn.on{outline:3px solid #07131f;transform:scale(1.06)}
+body.dark .sky-sw-btn.on{outline-color:#fff}
 /* Compact horizontal quick-tools pill bar on Home */
 .qtools{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin-bottom:8px}
 .qtools::-webkit-scrollbar{display:none}
@@ -826,7 +839,7 @@ function plate() {
 }
 
 const LIB = { Chest:'Bench press,Incline bench press,Decline bench press,Dumbbell bench press,Incline dumbbell press,Chest fly,Cable crossover,Pec deck,Push-up,Dips,Machine chest press',Back:'Deadlift,Pull-up,Chin-up,Lat pulldown,Barbell row,Dumbbell row,Seated row,T-bar row,Straight-arm pulldown,Back extension,Rack pull',Shoulders:'Overhead press,Dumbbell shoulder press,Arnold press,Lateral raise,Front raise,Rear delt fly,Face pull,Upright row,Shrug',Biceps:'Biceps curl,Barbell curl,Hammer curl,Preacher curl,Incline curl,Concentration curl,Cable curl',Triceps:'Triceps pushdown,Skull crusher,Overhead extension,Close-grip bench press,Triceps kickback,Bench dip',Legs:'Squat,Front squat,Goblet squat,Hack squat,Leg press,Lunge,Bulgarian split squat,Step-up,Leg extension,Leg curl,Romanian deadlift,Hip thrust,Glute bridge,Calf raise,Seated calf raise',Core:'Plank,Side plank,Crunch,Cable crunch,Hanging leg raise,Russian twist,Ab wheel,Dead bug,Mountain climber' };
-const TOOLS = [['themeStudio','✨','Themes'],['numbers','🧮','My Numbers'],['diet','🍱','My Diet'],['splits','🔁','Splits'],['reminders','⏰','Reminders'],['theme','🌙','Dark mode'],['lib','📚','Exercises'],['cardio','🏃','Cardio'],['sleep','😴','Sleep'],['measure','📏','Body'],['supps','💊','Supplements'],['notes','📝','Notes'],['cal','📅','Calendar'],['stopwatch','⏱️','Stopwatch'],['plates','🏋️','Plates'],['orm','💪','1RM'],['bmr','🔥','BMI, BMR'],['csv','📤','CSV export'],['photos','📸','Photos'],['records','🥇','Records'],['badges','🏆','Badges'],['hiit','⚡','HIIT'],['quickrest','⏳','Rest'],['warmup','🔥','Warm-up'],['copyday','📋','Copy yday'],['share','📣','Share'],['accent','🎨','Colour']];
+const TOOLS = [['numbers','🧮','My Numbers'],['diet','🍱','My Diet'],['splits','🔁','Splits'],['lib','📚','Library'],['cardio','🏃','Cardio'],['measure','📏','Body'],['supps','💊','Supplements'],['stopwatch','⏱️','Stopwatch'],['orm','💪','1RM'],['photos','📸','Photos'],['badges','🏆','Badges'],['accent','🎨','Colour']];
 
 const ART = '<svg viewBox="0 0 300 240" aria-hidden="true"><circle cx="70" cy="60" r="48" fill="#7dd3fc"/><circle cx="220" cy="130" r="86" fill="#cfe9ff"/><path d="M0 235q30-90 70 0zM225 235q40-110 75 0z" fill="#93c5fd"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M125 222l5-50 22-22 22 22 6 50" stroke="#1f6bff" stroke-width="18"/><path d="M152 150V102" stroke="#0b5cad" stroke-width="30"/><path d="M148 108l-38-8V58M158 108l38-8V58" stroke="#f2a67c" stroke-width="12"/><path d="M62 56h182" stroke="#171a21" stroke-width="7"/><path d="M68 34v44M82 40v32M238 34v44M224 40v32" stroke="#171a21" stroke-width="11"/><circle cx="153" cy="78" r="17" fill="#f2a67c"/></g></svg>';
 const DEF = { name: BOOT.member.name, age:'', h:'', w:'', sex:'Male', goal:'Build muscle', level:'Beginner', days:'4', gear:'Gym', food:'Veg', pain:'None' };
@@ -837,29 +850,44 @@ const swap = s => Object.fromEntries(s.split(',').map(x => x.split('>')));
 const GEAR = { Dumbbells: swap('Bench press>Dumbbell bench press,Overhead press>Dumbbell shoulder press,Triceps pushdown>Overhead extension,Lat pulldown>Dumbbell row,Barbell row>Dumbbell row,Seated row>Dumbbell row,Face pull>Rear delt fly,Squat>Goblet squat,Leg press>Bulgarian split squat,Leg curl>Glute bridge,Deadlift>Romanian deadlift'), 'No equipment': swap('Bench press>Push-up,Overhead press>Push-up,Incline dumbbell press>Push-up,Dumbbell bench press>Push-up,Lateral raise>Plank,Triceps pushdown>Bench dip,Lat pulldown>Back extension,Barbell row>Back extension,Seated row>Back extension,Face pull>Dead bug,Biceps curl>Side plank,Squat>Step-up,Romanian deadlift>Glute bridge,Leg press>Lunge,Leg curl>Glute bridge,Calf raise>Calf raise,Deadlift>Glute bridge') };
 const PAIN = { Knee: swap('Squat>Glute bridge,Goblet squat>Glute bridge,Lunge>Glute bridge,Step-up>Glute bridge,Leg press>Hip thrust,Bulgarian split squat>Hip thrust'), 'Lower back': swap('Deadlift>Hip thrust,Romanian deadlift>Glute bridge,Barbell row>Seated row,Squat>Leg press,Back extension>Dead bug'), Shoulder: swap('Overhead press>Face pull,Dumbbell shoulder press>Face pull,Bench press>Machine chest press,Dips>Triceps pushdown,Bench dip>Dead bug') };
 function nums(u) {
-  const w = +u.w, h = +u.h, age = +u.age, male = u.sex === 'Male', teen = age < 18, act = u.act || 'Medium', i = { Low: 0, Medium: 1, High: 2 }[act];
-  let bmr, keep, how;
-  if (teen) { const pa = (male ? [1.13,1.26,1.42] : [1.16,1.31,1.56])[i]; bmr = male ? 17.686 * w + 658.2 : 13.384 * w + 692.6; keep = male ? 88.5 - 61.9 * age + pa * (26.7 * w + 903 * h / 100) + 25 : 135.3 - 30.8 * age + pa * (10 * w + 934 * h / 100) + 25; how = `Teen formula (age ${age}, ${w} kg, ${h} cm).`; }
-  else { const m = [1.375,1.55,1.725][i]; bmr = 10 * w + 6.25 * h - 5 * age + (male ? 5 : -161); keep = bmr * m; how = `Mifflin-St Jeor BMR ${R(bmr)} × ${m}.`; }
-  const extra = u.goal === 'Build muscle' ? 250 : u.goal === 'Get stronger' ? 150 : u.goal === 'Lose fat' && !teen ? -Math.min(400, Math.max(0, keep - bmr)) : 0;
-  const perKg = u.goal === 'Stay fit' ? 1.4 : teen ? 1.8 : u.goal === 'Lose fat' ? 2 : 1.8, kcal = R(keep + extra), protein = Math.min(200, R(w * perKg)), fat = R(kcal * .28 / 9);
-  const water = Math.min(4500, R(((teen ? (male ? 2600 : 1800) : Math.max(w * 35, male ? 3000 : 2200)) + 500) / 100) * 100);
-  return { teen, act, how, extra: R(extra), bmr: R(bmr), keep: R(keep), kcal, protein, perKg, fat, water, carbs: R((kcal - protein * 4 - fat * 9) / 4), bmi: (w / (h / 100) ** 2).toFixed(1) };
+  const w = +u.w, h = +u.h, age = +u.age, male = u.sex === 'Male';
+  const days = +u.days || 4;
+  // Exact Calculator.net Mifflin-St Jeor BMR formula
+  const bmr = 10 * w + 6.25 * h - 5 * age + (male ? 5 : -161);
+  // Calculator.net activity multipliers
+  const actMap = { Low: 1.2, Medium: days >= 6 ? 1.725 : (days >= 4 ? 1.55 : 1.375), High: 1.725 };
+  const act = u.act || 'Medium';
+  const mult = actMap[act] || 1.55;
+  const keep = bmr * mult;
+  // Exact Calculator.net daily calorie goals
+  let extra = 0;
+  if (u.goal === 'Lose fat') extra = -500;
+  else if (u.goal === 'Build muscle') extra = 250;
+  else if (u.goal === 'Get stronger') extra = 150;
+  const minSafe = male ? 1500 : 1200;
+  const kcal = Math.max(minSafe, R(keep + extra));
+  // Protein strictly 1.5x to 2.0x per kg body weight
+  const perKg = u.goal === 'Lose fat' ? 2.0 : (u.goal === 'Stay fit' ? 1.5 : 1.8);
+  const protein = R(w * perKg);
+  const fat = R(kcal * 0.25 / 9);
+  const carbs = Math.max(0, R((kcal - protein * 4 - fat * 9) / 4));
+  const water = Math.min(5000, Math.max(2000, R((w * 35 + (days >= 4 ? 500 : 300)) / 100) * 100));
+  const how = `Mifflin-St Jeor BMR ${R(bmr)} × ${mult}`;
+  return { teen: age < 18, act, how, extra: R(kcal - R(keep)), bmr: R(bmr), keep: R(keep), kcal, protein, perKg, fat, water, carbs, bmi: (w / (h / 100) ** 2).toFixed(1) };
 }
 const me = () => { const u = S.settings.find(x => x.id === 'user'); return u && { ...u, w: weights().pop()?.kg || u.w }; };
 const targets = () => { const n = nums(W); return { id: 'main', kcal: n.kcal, protein: n.protein, fat: n.fat, carbs: n.carbs, water: n.water, weekly: +W.days }; };
 async function makePlan() { const names = WEEK[W.days].split(','), reps = { 'Build muscle':10,'Lose fat':12,'Get stronger':6,'Stay fit':12 }[W.goal], sets = W.level === 'Advanced' ? 4 : 3; for (let i = 0; i < 7; i++) { const list = DAYSET[names[i]] ? DAYSET[names[i]].split(',') : []; const ex = [...new Set(list.map(n => { n = GEAR[W.gear]?.[n] || n; return PAIN[W.pain]?.[n] || n; }))].slice(0, W.level === 'Beginner' ? 4 : 6); await put('workoutPlans', { id: 'd' + i, name: names[i], ex: ex.map(name => ({ name, sets, reps, rest: W.goal === 'Get stronger' ? 150 : 75 })) }); } }
 const buildDiet = k => { const meals = {}; DIETS[k].forEach((s, i) => meals[MEALS[i]] = s.split(/,(?=[A-Z])/).map(x => { const [n, g] = x.split(':'); return { foodId: food(n)?.id, g: +g }; }).filter(x => x.foodId)); return put('settings', { id: 'diet', meals }); };
 function wizard() {
-  const t = step === 4 ? targets() : 0;
+  const n = step === 3 ? nums(W) : 0;
   const pages = [
     ['About you', field('name','Name','text') + field('age','Age (13+)') + chips('sex',['Male','Female'])],
     ['Your body', field('h','Height (cm)') + field('w','Weight (kg)')],
     ['Your goal', chips('goal',['Build muscle','Lose fat','Get stronger','Stay fit']) + '<label>Experience</label>' + chips('level',['Beginner','Intermediate','Advanced']) + '<label>Days per week</label>' + chips('days',['3','4','5','6'])],
-    ['Your setup', '<label>Equipment</label>' + chips('gear',['Gym','Dumbbells','No equipment']) + '<label>Food</label>' + chips('food',['Veg','Egg','Non-veg']) + '<label>Any pain?</label>' + chips('pain',['None','Knee','Lower back','Shoulder'])],
-    ['Your plan', t && `<div class="g macros"><div>Calories<b>${t.kcal}</b></div><div>Protein<b>${t.protein} g</b></div><div>Water<b>${t.water / 1000} L</b></div></div><p>${W.days} days a week, ${W.goal.toLowerCase()}.</p><p class="m">Synced automatically to your ${esc(GYM.gym?.gymName || 'BodyMaxxing')} account.</p>`]
+    ['Your plan', n && `<div class="wiz-plan-grid"><div class="wiz-plan-box"><small>Calories</small><b>${n.kcal}</b><small>kcal/day</small></div><div class="wiz-plan-box"><small>Protein</small><b>${n.protein} g</b><small>${n.perKg}× / kg</small></div><div class="wiz-plan-box"><small>Water</small><b>${(n.water / 1000).toFixed(1)} L</b><small>per day</small></div></div><p style="color:#07131f;font-weight:700;font-size:14px">${W.days} days a week · ${W.goal}</p><p style="color:#456079;font-size:12px;margin-top:4px">${n.how} (Calculator.net formula)</p>`]
   ];
-  return `<div class="welcome" style="text-align:left;padding-top:3vh"><div class="bar"><i style="width:${(step + 1) * 20}%"></i></div><h1>${pages[step][0]}</h1><div class="g">${pages[step][1]}</div><div class="row">${btn('wback','Back')}${btn('wskip','Skip')}${btn('wnext', step === 4 ? 'Start 💪' : 'Next', '', 'p')}</div></div>`;
+  return `<div class="welcome" style="text-align:left;padding-top:3vh"><div class="bar"><i style="width:${(step + 1) * 25}%"></i></div><h1>${pages[step][0]}</h1><div class="g">${pages[step][1]}</div><div class="row">${btn('wback','Back')}${btn('wskip','Skip')}${btn('wnext', step === 3 ? 'Start 💪' : 'Next', '', 'p')}</div></div>`;
 }
 
 const TUNES = { Chime:[523,659,784,1047], Bell:[880,660,880,660], Beep:[1000,0,1000,0,1000] };
@@ -986,7 +1014,7 @@ const V = {
     const k = [...Array(14)].map((_, i) => R(totals(day(back(13 - i))).kcal));
     return card('Cloud Sync & Account', `<div class="row"><span>${esc(GYM.member.name)}<br><small>${esc(GYM.gym?.gymName || '')} · Token ${esc(GYM.member.memberToken)}</small></span><span class="chip ok">☁ ${syncState}</span></div><div class="row">${btn('syncNow', 'Sync Now', '', 'p')}${btn('logout', 'Sign Out')}</div>`) +
       card('My Trainer Plan', btn('begin', 'Run setup wizard', 'style="width:100%"', 'p') + `<div class="row">${btn('numbers','🧮 My Numbers')}${btn('targets','Daily targets')}</div>`) +
-      card('App', btn('themeStudio', '✨ Theme Studio (Sky · Velvet · Solar)', 'style="width:100%;margin-bottom:8px"', 'p') + `<div class="row">${btn('theme', isDark() ? '☀️ Light mode' : '🌙 Dark mode')}${btn('reminders','⏰ Reminders')}${btn('accent','🎨 Colour')}</div>`) +
+      card('App', btn('themeStudio', '✨ Theme Studio (Sky · Velvet · Solar)', 'style="width:100%;margin-bottom:8px"', 'p') + `<div class="row">${btn('theme', isDark() ? '☀️ Light mode' : '🌙 Dark mode')}${btn('enableNotif', (typeof Notification !== 'undefined' && Notification.permission === 'granted') ? '🔔 Alerts ON' : '🔔 Enable Alerts')}${btn('accent','🎨 Colour')}</div>`) +
       card('Calories, last 14 days', chart(k)) +
       card('Body weight (kg)', chart(weights().map(x => x.kg)) + btn('weight', 'Log weight', 'style="margin-top:8px"', 'p')) +
       card('Backup & Data', `<div class="row">${btn('backup','Back up','','p')}${btn('restore','Restore')}${btn('reset','Reset')}</div>`);
@@ -1012,9 +1040,12 @@ function render() {
   document.body.classList.toggle('dark', isDark());
   try { localStorage.setItem('bm_dark', isDark() ? '1' : '0'); } catch {}
   if (th === 'sky') {
-    const acc = get('accent', { c: '#e8590c' }).c;
-    document.documentElement.style.setProperty('--o', acc);
-    try { localStorage.setItem('bm_accent', acc); } catch {}
+    const savedSky = get('accent', { c: '' }).c || (() => { try { return localStorage.getItem('bm_hero_color') || '#38bdf8'; } catch { return '#38bdf8'; } })();
+    const skyColor = ['#38bdf8','#ff6a1a','#a3e635','#ff5d9e'].includes(savedSky) ? savedSky : '#38bdf8';
+    document.documentElement.style.setProperty('--sky', skyColor);
+    const meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.content = isDark() ? '#000000' : skyColor;
+    try { localStorage.setItem('bm_hero_color', skyColor); } catch {}
   } else {
     document.documentElement.style.removeProperty('--o');
   }
@@ -1112,8 +1143,8 @@ const A = {
   wnext: async () => {
     if (step === 0 && !(W.name.trim() && W.age >= 13 && W.age <= 90)) return toast('Enter name and age (13 to 90)');
     if (step === 1 && !(W.h >= 120 && W.h <= 230 && W.w >= 30 && W.w <= 250)) return toast('Check height and weight');
-    if (step < 4) { step++; return render(); }
-    await put('settings', { ...W, id: 'user' }); await put('settings', targets()); await put('bodyMeasurements', { id: day(), date: day(), kg: +W.w }); await makePlan(); await buildDiet(W.food); await put('settings', { id: 'seen' }); W = null; render(); toast('Your plan is ready ✓');
+    if (step < 3) { step++; return render(); }
+    await put('settings', { ...W, id: 'user' }); await put('settings', targets()); await put('bodyMeasurements', { id: day(), date: day(), kg: +W.w }); await makePlan(); await buildDiet(W.food || 'Veg'); await put('settings', { id: 'seen' }); W = null; render(); toast('Your plan is ready ✓'); sendAppNotification('Plan Ready!', 'Your daily calories, protein & water targets are synced.');
   },
   copyCode: d => navigator.clipboard?.writeText(d.v).then(() => toast('Pickup code copied ✓')),
   openProduct: d => openProductSheet(d.v),
@@ -1244,8 +1275,37 @@ const A = {
     A.themeStudio();
     toast((APP_THEMES.find(x => x.id === d.v)?.name || 'Theme') + ' activated ✨');
   },
-  accent: () => panel('App colour', `<div class="tiles">${['#e8590c','#1d4ed8','#0369a1','#6d28d9','#047857','#b91c1c'].map(c => btn('setAccent','●',`data-v="${c}" style="background:${c};color:#fff"`)).join('')}</div>`),
-  setAccent: async d => { await put('settings', { id: 'accent', c: d.v }); $('#dlg').close(); render(); },
+  accent: () => {
+    const cur = get('accent', { c: '' }).c || (() => { try { return localStorage.getItem('bm_hero_color') || '#38bdf8'; } catch { return '#38bdf8'; } })();
+    const cols = [['#38bdf8','Sky'],['#ff6a1a','Orange'],['#a3e635','Lime'],['#ff5d9e','Pink']];
+    panel('App Colour', `<small style="display:block;margin-bottom:6px">Blends smoothly across Home and every tab.</small><div class="sky-sw-grid">${cols.map(([c, lbl]) => `<button type="button" class="sky-sw-btn ${cur === c ? 'on' : ''}" data-a="setAccent" data-v="${c}" style="background:${c}">${lbl}</button>`).join('')}</div>`);
+  },
+  setAccent: async d => {
+    await put('settings', { id: 'accent', c: d.v });
+    await put('settings', { id: 'themeStyle', theme: 'sky' });
+    try { localStorage.setItem('bm_hero_color', d.v); localStorage.setItem('bm_theme', 'sky'); } catch {}
+    document.body.dataset.theme = 'sky';
+    document.documentElement.style.setProperty('--sky', d.v);
+    const meta = document.querySelector('meta[name=theme-color]');
+    if (meta && !isDark()) meta.content = d.v;
+    $('#dlg').close();
+    render();
+    toast('Colour updated ✓');
+  },
+  enableNotif: async () => {
+    if (typeof Notification === 'undefined') {
+      toast('Notifications enabled inside APK wrapper!');
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      sendAppNotification('BodyMaxxing Alerts Active 🔔', 'You will get workout, meal, streak & order alerts.');
+      toast('App notifications enabled ✓');
+    } else {
+      toast('Allow notifications in browser/app settings.');
+    }
+    render();
+  },
   numbers: () => { const u = me(); if (!u) { $('#dlg').open && $('#dlg').close(); return A.begin(); } const n = nums(u), row = (a, b, c = '') => `<div class="row"><span>${a}${c ? `<br><small>${c}</small>` : ''}</span><b>${b}</b></div>`; panel('My Numbers', `<label>Activity outside gym<div class="tiles">${[['Low','Sitting'],['Medium','Walk/sport'],['High','Active']].map(([k, t]) => btn('act', `${k}<br>${t}`, `data-v="${k}"`, k === n.act ? 'p' : '')).join('')}</div></label><div class="g">${row('Maintenance', n.keep + ' kcal', n.how)}${row(u.goal, (n.extra > 0 ? '+' : '') + n.extra + ' kcal')}${row('Eat daily', n.kcal + ' kcal')}</div><div class="g">${row('Protein', n.protein + ' g')}${row('Fat', n.fat + ' g')}${row('Carbs', n.carbs + ' g')}${row('Water', (n.water / 1000).toFixed(1) + ' L')}${row('BMI', n.bmi)}</div>${btn('useNums','Use these targets','style="width:100%"','p')}`); },
   act: async d => { await put('settings', { ...S.settings.find(x => x.id === 'user'), act: d.v }); A.numbers(); },
   useNums: async () => { const u = me(), n = nums(u); await put('settings', { id: 'main', kcal: n.kcal, protein: n.protein, fat: n.fat, carbs: n.carbs, water: n.water, weekly: +u.days }); $('#dlg').close(); render(); toast('Targets updated ✓'); },
@@ -1326,7 +1386,22 @@ const A = {
   remSave: async () => { const r = rem(), every = +$('#rev').value; if (every && every < 15) return toast('Minimum 15 minutes'); await put('settings', { ...r, on: !!$('#ron').value, every, from: $('#rf').value || r.from, to: $('#rt').value || r.to, tune: $('#rtu').value, list: r.list.map(([n, t], i) => [n, document.querySelector(`[data-r="${i}"]`).value || t]) }); $('#dlg').close(); toast('Reminders saved ✓'); },
   remAdd: () => sheet('New reminder', [['name','Name','','text'],['time','Time','07:00','time']], async o => { const r = rem(); await put('settings', { ...r, list: [...r.list, [o.name, o.time]] }); setTimeout(A.reminders); }),
   remDel: async d => { const r = rem(); r.list.splice(d.i, 1); await put('settings', r); A.reminders(); },
-  photos: () => panel('Progress photos', `<label class="g">+ Add photo<input type="file" id="pp" accept="image/*"></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${newest(S.progressPhotos).map(p => `<div><img src="${esc(p.img)}" alt="" style="width:100%;border-radius:14px"><small>${p.date}</small> ${btn('remove','Delete',`data-s="progressPhotos" data-v="${p.id}"`)}</div>`).join('')}</div>`),
+  photos: (d) => {
+    const mode = (d && d.mode) || 'mine';
+    const list = newest(S.progressPhotos);
+    const first = list.length >= 2 ? list[list.length - 1] : null;
+    const latest = list.length >= 2 ? list[0] : null;
+    const mineHtml = `<label class="g" style="text-align:center;cursor:pointer;display:block;font-weight:800">+ Add Progress Photo<input type="file" id="pp" accept="image/*" hidden></label>` +
+      (first && latest ? `<div class="g" style="padding:12px"><div class="row" style="margin:0 0 8px"><b style="font-size:13px">Before → Latest</b><span class="chip lime">${list.length} photos</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="text-align:center"><img src="${esc(first.img)}" style="width:100%;height:150px;object-fit:cover;border-radius:14px"><small>${first.date}</small></div><div style="text-align:center"><img src="${esc(latest.img)}" style="width:100%;height:150px;object-fit:cover;border-radius:14px"><small>${latest.date}</small></div></div></div>` : '') +
+      `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${list.map(p => `<div class="g" style="padding:8px;margin:0"><img src="${esc(p.img)}" alt="" style="width:100%;height:130px;object-fit:cover;border-radius:12px"><div class="row" style="margin:4px 0 0"><small>${p.date}</small>${btn('remove','×',`data-s="progressPhotos" data-v="${p.id}" style="min-height:28px;padding:2px 9px;font-size:12px"`)}</div></div>`).join('') || '<div class="g" style="grid-column:1/-1;text-align:center"><small>Upload your first transformation photo above!</small></div>'}</div>`;
+
+    const lb = (GYM.leaderboard || []).map((e, i) => ({ ...e, rank: i + 1 }));
+    const boardHtml = lb.length
+      ? lb.map(e => `<div class="g" style="padding:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="display:flex;align-items:center;gap:10px"><span class="chip ${e.rank === 1 ? 'lime' : ''}" style="min-width:34px;text-align:center">${e.rank === 1 ? '🥇' : (e.rank === 2 ? '🥈' : (e.rank === 3 ? '🥉' : '#' + e.rank))}</span><div><b style="font-size:14px">${esc(e.name)} ${e.isYou ? '<span class="chip ok">You</span>' : ''}</b><br><small>${e.count} check-in${e.count === 1 ? '' : 's'} this month</small></div></div><b style="color:var(--o);font-size:16px">${e.count * 10} pts</b></div>`).join('')
+      : '<div class="g" style="text-align:center"><small>Check in at your gym to climb the Best Progress Leaderboard!</small></div>';
+
+    panel('Progress Photos', `<div class="dlg-handle"></div><div class="row" style="margin:0 0 12px;gap:8px">${btn('photos','My Photos','data-mode="mine" style="flex:1;min-height:38px;font-size:12px"',mode === 'mine' ? 'p' : '')}${btn('photos','🏆 Best Progress','data-mode="board" style="flex:1;min-height:38px;font-size:12px"',mode === 'board' ? 'p' : '')}</div>` + (mode === 'board' ? boardHtml : mineHtml));
+  },
   badges: () => { const n = finished().length, v = sum(finished(), volume); panel('Badges', [['First workout',n>=1],['10 workouts',n>=10],['50 workouts',n>=50],['100 workouts',n>=100],['1,000 kg lifted',v>=1000],['50,000 kg lifted',v>=50000],['4 week streak',streak()>=4],['50 foods logged',S.foodEntries.length>=50]].map(([l, ok]) => `<div class="row"><span>${ok ? '🏆' : '🔒'} ${l}</span></div>`).join('')); },
   records: () => { const n = [...new Set(finished().flatMap(w => w.ex.map(e => e.name)))]; panel('Personal records', n.map(x => `<div class="row"><span><b>${esc(x)}</b><br><small>${records(x)}</small></span></div>`).join('') || '<small>Finish a workout first.</small>'); },
   share: async () => { const w = finished()[0]; if (!w) return toast('Finish a workout first'); const text = `${w.name} done on BodyMaxxing 💪 ${R((w.end - w.start) / 6e4)} min, ${R(volume(w))} kg lifted`; try { navigator.share ? await navigator.share({ text }) : (await navigator.clipboard.writeText(text), toast('Copied ✓')); } catch { panel('Share', `<textarea readonly>${esc(text)}</textarea>`); } },
@@ -1717,6 +1792,9 @@ async function submitPickupOrder() {
     renderProductSheetView();
     render();
 
+    // App-style notification on pickup order confirmation
+    sendAppNotification('Pickup Order Confirmed!', `${data.order.productName} · Code: ${data.order.orderCode}`, '/member');
+
     // Auto-redirect to UPI app on mobile if Pay Now was chosen; when user returns, Pickup Code is already on screen!
     if (psState.paymentMethod === 'upi' && data.upiLink) {
       setTimeout(() => { window.location.href = data.upiLink; }, 120);
@@ -1761,6 +1839,25 @@ $('#pSheet')?.addEventListener('click', e => { if (e.target === e.currentTarget)
     }
   });
 })();
+
+// App-style Notifications Helper (works in Chrome PWA & Android Web-to-APK wrappers)
+async function sendAppNotification(title, body, url = '/member') {
+  try {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration() : null;
+    if (reg && reg.showNotification) {
+      await reg.showNotification(title, {
+        body,
+        icon: '/icon.svg',
+        badge: '/icon.svg',
+        vibrate: [200, 100, 200],
+        data: { url },
+      });
+    } else {
+      new Notification(title, { body, icon: '/icon.svg' });
+    }
+  } catch {}
+}
 
 document.addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b) return; try { await A[b.dataset.a](b.dataset); } catch (x) { toast('Error: ' + x.message); } });
 document.addEventListener('input', e => { const k = e.target.dataset.w; if (k && W) W[k] = e.target.value; });

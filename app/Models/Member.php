@@ -12,6 +12,9 @@ class Member extends Model
         'gym_id',
         'name',
         'whatsapp_number',
+        'email',
+        'password',
+        'is_solo',
         'joining_date',
         'expiry_date',
         'member_token',
@@ -28,9 +31,15 @@ class Member extends Model
         'prs',
     ];
 
+    protected $hidden = [
+        'password',
+    ];
+
     protected function casts(): array
     {
         return [
+            'password' => 'hashed',
+            'is_solo' => 'boolean',
             'joining_date' => 'datetime',
             'expiry_date' => 'datetime',
             'streak_last_check_in' => 'datetime',
@@ -54,8 +63,17 @@ class Member extends Model
         return $this->hasMany(Attendance::class, 'member_id');
     }
 
+    public function isSolo(): bool
+    {
+        return (bool) $this->is_solo || $this->gym_id === null;
+    }
+
     public function isActive(): bool
     {
+        if ($this->isSolo()) {
+            return true;
+        }
+
         return $this->expiry_date && $this->expiry_date->isFuture();
     }
 
@@ -64,8 +82,10 @@ class Member extends Model
         $data = [
             '_id' => (string) $this->id,
             'id' => (string) $this->id,
-            'gymId' => (string) $this->gym_id,
+            'gymId' => $this->gym_id ? (string) $this->gym_id : null,
+            'isSolo' => $this->isSolo(),
             'name' => $this->name,
+            'email' => $this->email,
             'whatsappNumber' => $this->whatsapp_number,
             'joiningDate' => $this->joining_date?->toISOString(),
             'expiryDate' => $this->expiry_date?->toISOString(),

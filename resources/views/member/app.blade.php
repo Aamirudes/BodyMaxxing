@@ -933,7 +933,10 @@ const V = {
     const t = totals(day()), g = cfg(), p = plan(new Date().getDay()), a = active(), sl = S.sleepEntries.find(x => x.date === day()), cm = sum(S.cardioEntries.filter(x => x.date === day()), x => x.min), w = weights().pop();
     const tile = (act, label, val, cls = '', extra = '') => `<button class="${cls}" data-a="${act}" ${extra}><small>${label}</small><b>${val}</b></button>`;
     const displayName = esc(get('user', { name: GYM.member.name }).name);
-    const gymBanner = `<div class="g" style="padding:12px 14px"><div class="row" style="margin:0"><div><span class="chip ${GYM.member.isActive ? 'ok' : 'bad'}">${GYM.member.isActive ? 'Gym Active' : 'Expired'}</span> <span class="chip lime">🔥 ${GYM.member.streakCurrent}d</span><br><small>${esc(GYM.gym?.gymName || '')} · ${GYM.activeCount} training now</small></div>${btn('quickCheckin', GYM.checkedInToday ? 'Checked In ✓' : 'Check In', '', GYM.checkedInToday ? '' : 'p')}</div></div>`;
+    const isSolo = !!GYM.member.isSolo;
+    const gymBanner = isSolo
+      ? `<div class="g" style="padding:12px 14px"><div class="row" style="margin:0"><div><span class="chip ok">Home Mode</span> <span class="chip lime">🔥 ${GYM.member.streakCurrent}d</span><br><small>Free Personal Tracker · No gym required</small></div>${btn('quickCheckin', GYM.checkedInToday ? 'Done ✓' : 'Check In', '', GYM.checkedInToday ? '' : 'p')}</div></div>`
+      : `<div class="g" style="padding:12px 14px"><div class="row" style="margin:0"><div><span class="chip ${GYM.member.isActive ? 'ok' : 'bad'}">${GYM.member.isActive ? 'Gym Active' : 'Expired'}</span> <span class="chip lime">🔥 ${GYM.member.streakCurrent}d</span><br><small>${esc(GYM.gym?.gymName || '')} · ${GYM.activeCount} training now</small></div>${btn('quickCheckin', GYM.checkedInToday ? 'Checked In ✓' : 'Check In', '', GYM.checkedInToday ? '' : 'p')}</div></div>`;
     const thNow = curThemeStyle();
     const thIcon = thNow === 'solar' ? '🌅' : (thNow === 'velvet' ? '🌙' : '☀️');
     return `<div class="head"><h1 style="margin:0;font-size:28px;line-height:1.1">Hi ${displayName}!</h1><div style="display:flex;gap:8px;align-items:center"><button type="button" class="bm-sky-toggle" data-state="${thNow}" data-a="cycleTheme" aria-label="Switch theme (Day, Evening, Night)"><span class="bm-sky-track"><span>·</span><span>·</span><span>✦</span></span><span class="bm-sky-knob">${thIcon}</span></button><button type="button" class="bm-switch" data-a="theme" role="switch" aria-checked="${isDark() ? 'true' : 'false'}" aria-label="Toggle dark mode"><span class="bm-switch-knob">${isDark() ? '🌙' : '☀️'}</span></button></div></div><div style="height:12px"></div>` +
@@ -954,8 +957,8 @@ const V = {
       </div>` +
       card('Tools', `<div class="tiles">${TOOLS.map(([x, i, l]) => `<button data-a="${x}"><span class="pic">${i}</span>${l}</button>`).join('')}</div>`) +
       `<footer class="bm-mega-footer" aria-label="${esc(GYM.gym?.gymName || 'BodyMaxxing')}">
-        <div class="bm-mega-word" style="word-break:break-word">${esc(GYM.gym?.gymName || 'BodyMaxxing')}</div>
-        <div class="bm-mega-sub">POWERED BY BODYMAXXING</div>
+        <div class="bm-mega-word" style="word-break:break-word">${esc(isSolo ? 'BODYMAXXING' : (GYM.gym?.gymName || 'BodyMaxxing'))}</div>
+        <div class="bm-mega-sub">${isSolo ? 'FREE HOME WORKOUT ARENA' : 'POWERED BY BODYMAXXING'}</div>
       </footer>`;
   },
   Nutrition() {
@@ -1014,6 +1017,16 @@ const V = {
       const pr = (m.prs || []).find(p => p.exercise === ex);
       return `<button data-a="logPr" data-v="${ex}"><small>${ex}</small><b>${pr ? pr.weight + ' kg' : 'Set'}</b></button>`;
     }).join('');
+    if (m.isSolo) {
+      return `<div class="bento">
+          <button class="or wide" data-a="quickCheckin"><small>Home Workout Arena · Free</small><b>${GYM.checkedInToday ? 'Checked In Today ✓' : 'Tap to Log Home Check-In'}</b><small>Streak: ${m.streakCurrent}d (Best ${m.streakMax}d)</small></button>
+          <button class="bl" data-a="split" data-v="Home, No Gym"><small>Quick Plan</small><b>Home Split</b><small>no equipment</small></button>
+          <button class="gn" data-a="go" data-v="Library"><small>1,324 GIFs</small><b>Library</b><small>open demos</small></button>
+        </div>` +
+        card('Personal Records (Synced)', `<div class="tiles">${prCard}</div><small>Tap any lift to save your personal best.</small>`) +
+        card('Joined a BodyMaxxing Gym?', `<p class="m" style="margin-bottom:10px">Ask your gym owner for your 8-character Member Token to unlock QR check-in, live crowd, leaderboard &amp; store pickup.</p>${btn('logout', 'Switch to Gym Token Login', 'style="width:100%"', 'p')}`) +
+        card('My Account ID', `<div class="row"><span>Home ID</span><b style="font-family:monospace">${esc(m.memberToken)}</b></div>`);
+    }
     const typeLabel = t => ({ 'ready-to-sell': 'In Stock', 'prebooking': 'Prebook', 'pt-package': 'PT Plan' }[t] || t);
     const offer = +(g?.onlineDiscountFlat || 0);
     const storeHtml = GYM.products.length ? `<div class="store">${GYM.products.map(p => {

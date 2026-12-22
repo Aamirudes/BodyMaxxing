@@ -19,6 +19,8 @@ Route::post('/register/send-otp', [AuthWebController::class, 'sendRegistrationOt
 Route::post('/register/verify-otp', [AuthWebController::class, 'verifyRegistrationOtp'])->name('register.verify-otp');
 Route::get('/member/login', [AuthWebController::class, 'showMemberLogin'])->name('member.login');
 Route::post('/member/login', [AuthWebController::class, 'memberLogin'])->name('member.login.post');
+Route::get('/member/signup', [AuthWebController::class, 'showMemberSignup'])->name('member.signup');
+Route::post('/member/signup', [AuthWebController::class, 'memberSignup'])->name('member.signup.post');
 
 Route::get('/forgot-password', [AuthWebController::class, 'showForgotPassword'])->name('password.forgot');
 Route::post('/forgot-password', [AuthWebController::class, 'sendOtp'])->name('password.send-otp');

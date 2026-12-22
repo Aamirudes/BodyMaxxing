@@ -307,6 +307,10 @@
             Enter Member Arena <span>›››</span>
         </a>
 
+        <a href="{{ route('member.signup') }}" class="block text-xs font-bold underline underline-offset-4 opacity-95 hover:opacity-100">
+            No gym? Start free home workout →
+        </a>
+
         <div class="grid grid-cols-2 gap-2.5">
             <a href="{{ route('register') }}" class="bm-cta-ghost py-3 px-4 text-sm inline-flex items-center justify-center">Register Gym</a>
             <a href="{{ route('login') }}" class="bm-cta-ghost py-3 px-4 text-sm inline-flex items-center justify-center">Owner Sign In</a>

@@ -155,9 +155,12 @@ CREATE TABLE IF NOT EXISTS `admin_codes` (
 
 CREATE TABLE IF NOT EXISTS `members` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `gym_id` bigint unsigned NOT NULL,
+  `gym_id` bigint unsigned DEFAULT NULL,
   `name` varchar(255) NOT NULL,
   `whatsapp_number` varchar(255) NOT NULL,
+  `email` varchar(255) DEFAULT NULL,
+  `password` varchar(255) DEFAULT NULL,
+  `is_solo` tinyint(1) NOT NULL DEFAULT 0,
   `joining_date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `expiry_date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `member_token` varchar(255) NOT NULL,
@@ -175,6 +178,7 @@ CREATE TABLE IF NOT EXISTS `members` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `members_email_unique` (`email`),
   UNIQUE KEY `members_member_token_unique` (`member_token`),
   UNIQUE KEY `members_referral_code_unique` (`referral_code`),
   UNIQUE KEY `members_gym_id_whatsapp_number_unique` (`gym_id`,`whatsapp_number`),

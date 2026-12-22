@@ -245,14 +245,112 @@ class AuthWebController extends Controller
         return view('auth.member-login');
     }
 
+    public function showMemberSignup(): View
+    {
+        return view('auth.member-signup');
+    }
+
+    public function memberSignup(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:120',
+            'identifier' => 'required|string|max:160', // email or 10-digit mobile
+            'password' => 'required|string|min:6',
+        ]);
+
+        $raw = trim((string) $request->input('identifier'));
+        $isEmail = filter_var($raw, FILTER_VALIDATE_EMAIL) !== false;
+        $email = null;
+        $phone = '';
+
+        if ($isEmail) {
+            $email = strtolower($raw);
+            if (Member::query()->where('email', $email)->exists()) {
+                return back()->withInput()->with('error', 'An account with this email already exists. Please sign in.');
+            }
+            $phone = 'solo-'.substr(md5($email), 0, 10);
+        } else {
+            $normalized = $this->normalizeIndianMobile($raw);
+            if (! $normalized) {
+                return back()->withInput()->with('error', 'Enter a valid email address or 10-digit mobile number.');
+            }
+            $phone = $normalized;
+            if (Member::query()->where('is_solo', true)->where('whatsapp_number', $phone)->exists()) {
+                return back()->withInput()->with('error', 'An account with this mobile number already exists. Please sign in.');
+            }
+        }
+
+        do {
+            $memberToken = 'SOLO-'.strtoupper(bin2hex(random_bytes(3)));
+        } while (Member::query()->where('member_token', $memberToken)->exists());
+
+        do {
+            $referralCode = 'HOME-'.strtoupper(bin2hex(random_bytes(3)));
+        } while (Member::query()->where('referral_code', $referralCode)->exists());
+
+        $member = Member::query()->create([
+            'gym_id' => null,
+            'name' => trim((string) $request->input('name')),
+            'whatsapp_number' => $phone,
+            'email' => $email,
+            'password' => Hash::make((string) $request->input('password')),
+            'is_solo' => true,
+            'joining_date' => now(),
+            'expiry_date' => now()->addYears(10),
+            'member_token' => $memberToken,
+            'referral_code' => $referralCode,
+            'history' => [],
+            'pt_history' => [],
+            'prs' => [],
+        ]);
+
+        $request->session()->regenerate();
+        $request->session()->put('gymbuds_role', 'member');
+        $request->session()->put('gymbuds_entity_id', $member->id);
+
+        return redirect()->route('member.dashboard');
+    }
+
     public function memberLogin(Request $request): RedirectResponse
     {
+        // Free / Home workout user login via email or mobile + password
+        if ($request->boolean('solo_login')) {
+            $request->validate([
+                'identifier' => 'required|string|max:160',
+                'password' => 'required|string',
+            ]);
+
+            $raw = trim((string) $request->input('identifier'));
+            $isEmail = filter_var($raw, FILTER_VALIDATE_EMAIL) !== false;
+            $member = null;
+
+            if ($isEmail) {
+                $member = Member::query()->where('email', strtolower($raw))->first();
+            } else {
+                $normalized = $this->normalizeIndianMobile($raw);
+                if ($normalized) {
+                    $member = Member::query()->where('is_solo', true)->where('whatsapp_number', $normalized)->first();
+                }
+            }
+
+            if (! $member || ! $member->password || ! Hash::check((string) $request->input('password'), $member->password)) {
+                return back()->withInput()->with('error', 'Invalid email/mobile or password.');
+            }
+
+            $request->session()->regenerate();
+            $request->session()->put('gymbuds_role', 'member');
+            $request->session()->put('gymbuds_entity_id', $member->id);
+
+            return redirect()->route('member.dashboard');
+        }
+
+        // Standard Gym Member Token login
         $request->validate(['member_token' => 'required|string']);
         $token = strtoupper(trim($request->input('member_token')));
 
         $member = Member::query()->where('member_token', $token)->first();
         if (! $member) {
-            return back()->withInput()->with('error', 'Invalid Member Token. Ask your gym owner for your 8-character token.');
+            return back()->withInput()->with('error', 'Invalid Member Token. Ask your gym owner for your token, or sign up free for Home Workouts.');
         }
 
         $request->session()->regenerate();

@@ -725,4 +725,58 @@ class GymBudsFlowTest extends TestCase
         $this->patch("/owner/orders/{$ptOrderId}/status", ['status' => 'completed'])->assertRedirect();
         $this->assertSame(12, $member->fresh()->pt_balance);
     }
+
+    public function test_solo_home_workout_free_signup_and_arena(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Start free home workout');
+        $this->get('/member/login')->assertOk()->assertSee('Free / Home User')->assertSee('Create Free Home Account');
+        $this->get('/member/signup')->assertOk()->assertSee('Start Home Workout');
+
+        // Sign up free with email + password (no gym token!)
+        $this->post('/member/signup', [
+            'name' => 'Kabir Home',
+            'identifier' => 'kabir@home.test',
+            'password' => 'homepass12',
+        ])->assertRedirect(route('member.dashboard'));
+
+        $solo = \App\Models\Member::query()->where('email', 'kabir@home.test')->firstOrFail();
+        $this->assertTrue($solo->isSolo());
+        $this->assertNull($solo->gym_id);
+        $this->assertTrue($solo->isActive());
+
+        // Loads full Member Arena cleanly with Home Mode
+        $this->get('/member')->assertOk()
+            ->assertSee('Home Mode')
+            ->assertSee('FREE HOME WORKOUT ARENA');
+
+        // Home check-in increments streak without requiring gym QR or attendances row
+        $this->postJson('/member/checkin/json', [])
+            ->assertOk()
+            ->assertJsonPath('context.checkedInToday', true)
+            ->assertJsonPath('context.member.streakCurrent', 1);
+        $this->assertSame(0, \App\Models\Attendance::query()->where('member_id', $solo->id)->count());
+
+        // Cannot place store orders without a gym
+        $this->postJson('/member/orders', [
+            'product_id' => 999,
+            'payment_method' => 'pay_at_gym',
+        ])->assertStatus(422);
+
+        // Logout & sign back in with solo email + password
+        $this->post('/logout');
+        $this->post('/member/login', [
+            'solo_login' => 1,
+            'identifier' => 'kabir@home.test',
+            'password' => 'homepass12',
+        ])->assertRedirect(route('member.dashboard'));
+
+        // Can also sign up with flexible 10-digit mobile number
+        $this->post('/logout');
+        $this->post('/member/signup', [
+            'name' => 'Maya Home',
+            'identifier' => '98765 12345',
+            'password' => 'mayapass12',
+        ])->assertRedirect(route('member.dashboard'));
+        $this->assertTrue(\App\Models\Member::query()->where('whatsapp_number', '+919876512345')->where('is_solo', true)->exists());
+    }
 }

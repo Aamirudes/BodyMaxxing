@@ -29,61 +29,92 @@ class MemberWebController extends Controller
         $today = Carbon::now($tz)->format('Y-m-d');
         $monthString = Carbon::now($tz)->format('Y-m');
 
-        $checkedInToday = Attendance::query()
-            ->where('member_id', $member->id)
-            ->where('gym_id', $member->gym_id)
-            ->where('date_string', $today)
-            ->exists();
+        $isSolo = $member->isSolo();
 
-        $recent = Attendance::query()
-            ->with('member:id,name,ghost_mode')
-            ->where('gym_id', $member->gym_id)
-            ->where('created_at', '>=', now()->subMinutes(90))
-            ->get();
-
-        $socialFeed = $recent
-            ->map(fn (Attendance $a) => $a->member)
-            ->filter(fn (?Member $m) => $m && ! $m->ghost_mode && $m->id !== $member->id)
-            ->pluck('name')
-            ->unique()
-            ->values();
-
-        $rows = Attendance::query()
-            ->selectRaw('member_id, COUNT(*) as checkin_count')
-            ->where('gym_id', $member->gym_id)
-            ->where('date_string', 'like', "{$monthString}%")
-            ->groupBy('member_id')
-            ->orderByDesc('checkin_count')
-            ->limit(10)
-            ->get();
-
-        $names = Member::query()->whereIn('id', $rows->pluck('member_id'))->pluck('name', 'id');
-
-        $leaderboard = $rows->map(fn ($r) => [
-            'memberId' => (string) $r->member_id,
-            'name' => $names[$r->member_id] ?? 'Member',
-            'count' => (int) $r->checkin_count,
-            'isYou' => $r->member_id === $member->id,
-        ])->values();
-
-        $products = Product::query()
-            ->where('gym_id', $member->gym_id)
-            ->latest()
-            ->get()
-            ->map(fn (Product $p) => $p->toApiArray())
-            ->values();
-
-        $orders = Schema::hasTable('store_orders')
-            ? StoreOrder::query()
+        if ($isSolo) {
+            $checkedInToday = $member->streak_last_check_in
+                ? $member->streak_last_check_in->copy()->timezone($tz)->format('Y-m-d') === $today
+                : false;
+            $recent = collect();
+            $socialFeed = collect();
+            $leaderboard = collect();
+            $products = collect();
+            $orders = collect();
+            $gymPlan = [];
+        } else {
+            $checkedInToday = Attendance::query()
                 ->where('member_id', $member->id)
-                ->latest()
-                ->limit(30)
-                ->get()
-                ->map(fn (StoreOrder $o) => $o->toApiArray())
-                ->values()
-            : collect();
+                ->where('gym_id', $member->gym_id)
+                ->where('date_string', $today)
+                ->exists();
 
-        $gym = $member->gym;
+            $recent = Attendance::query()
+                ->with('member:id,name,ghost_mode')
+                ->where('gym_id', $member->gym_id)
+                ->where('created_at', '>=', now()->subMinutes(90))
+                ->get();
+
+            $socialFeed = $recent
+                ->map(fn (Attendance $a) => $a->member)
+                ->filter(fn (?Member $m) => $m && ! $m->ghost_mode && $m->id !== $member->id)
+                ->pluck('name')
+                ->unique()
+                ->values();
+
+            $rows = Attendance::query()
+                ->selectRaw('member_id, COUNT(*) as checkin_count')
+                ->where('gym_id', $member->gym_id)
+                ->where('date_string', 'like', "{$monthString}%")
+                ->groupBy('member_id')
+                ->orderByDesc('checkin_count')
+                ->limit(10)
+                ->get();
+
+            $names = Member::query()->whereIn('id', $rows->pluck('member_id'))->pluck('name', 'id');
+
+            $leaderboard = $rows->map(fn ($r) => [
+                'memberId' => (string) $r->member_id,
+                'name' => $names[$r->member_id] ?? 'Member',
+                'count' => (int) $r->checkin_count,
+                'isYou' => $r->member_id === $member->id,
+            ])->values();
+
+            $products = Product::query()
+                ->where('gym_id', $member->gym_id)
+                ->latest()
+                ->get()
+                ->map(fn (Product $p) => $p->toApiArray())
+                ->values();
+
+            $orders = Schema::hasTable('store_orders')
+                ? StoreOrder::query()
+                    ->where('member_id', $member->id)
+                    ->latest()
+                    ->limit(30)
+                    ->get()
+                    ->map(fn (StoreOrder $o) => $o->toApiArray())
+                    ->values()
+                : collect();
+
+            $gymPlan = [];
+            if (Schema::hasTable('gym_workout_plans')) {
+                $gymPlan = GymWorkoutPlan::query()
+                    ->where('gym_id', $member->gym_id)
+                    ->where('is_active', true)
+                    ->orderBy('day_of_week')
+                    ->get()
+                    ->map(fn (GymWorkoutPlan $p) => [
+                        'dayOfWeek' => $p->day_of_week,
+                        'splitName' => $p->split_name,
+                        'dayTitle' => $p->day_title,
+                        'exercises' => $p->exercises ?? [],
+                    ])
+                    ->values()
+                    ->all();
+            }
+        }
+
+        $gym = $isSolo ? null : $member->gym;
         $tracker = Schema::hasTable('member_tracker_states')
             ? MemberTrackerState::query()->where('member_id', $member->id)->first()
             : null;
@@ -96,23 +127,6 @@ class MemberWebController extends Controller
                 ->orderBy('name')
                 ->get()
                 ->map(fn (Exercise $ex) => $ex->toApiArray())
-                ->values()
-                ->all();
-        }
-
-        $gymPlan = [];
-        if (Schema::hasTable('gym_workout_plans')) {
-            $gymPlan = GymWorkoutPlan::query()
-                ->where('gym_id', $member->gym_id)
-                ->where('is_active', true)
-                ->orderBy('day_of_week')
-                ->get()
-                ->map(fn (GymWorkoutPlan $p) => [
-                    'dayOfWeek' => $p->day_of_week,
-                    'splitName' => $p->split_name,
-                    'dayTitle' => $p->day_title,
-                    'exercises' => $p->exercises ?? [],
-                ])
                 ->values()
                 ->all();
         }
@@ -131,7 +145,9 @@ class MemberWebController extends Controller
             'member' => [
                 'id' => (string) $member->id,
                 'name' => $member->name,
-                'gymId' => (string) $member->gym_id,
+                'gymId' => $member->gym_id ? (string) $member->gym_id : null,
+                'isSolo' => $isSolo,
+                'email' => $member->email,
                 'whatsappNumber' => $member->whatsapp_number,
                 'memberToken' => $member->member_token,
                 'referralCode' => $member->referral_code,
@@ -217,12 +233,35 @@ class MemberWebController extends Controller
 
     private function performCheckin(Member $member, string $scannedGymId = ''): array
     {
+        $tz = config('gymbuds.timezone', 'Asia/Kolkata');
+        $todayStr = Carbon::now($tz)->format('Y-m-d');
+
+        // Solo / Home workout users check in without needing a gym QR code
+        if ($member->isSolo()) {
+            $lastStr = $member->streak_last_check_in?->copy()->timezone($tz)->format('Y-m-d');
+            if ($lastStr === $todayStr) {
+                return ['ok' => true, 'already' => true, 'message' => 'Already checked in today!'];
+            }
+            $today = Carbon::now($tz)->startOfDay();
+            $currentStreak = (int) $member->streak_current;
+            if ($member->streak_last_check_in) {
+                $last = $member->streak_last_check_in->copy()->timezone($tz)->startOfDay();
+                $diff = (int) $last->diffInDays($today);
+                $currentStreak = $diff === 1 ? $currentStreak + 1 : ($diff > 1 ? 1 : max(1, $currentStreak));
+            } else {
+                $currentStreak = 1;
+            }
+            $member->streak_current = $currentStreak;
+            $member->streak_max = max((int) $member->streak_max, $currentStreak);
+            $member->streak_last_check_in = now();
+            $member->save();
+
+            return ['ok' => true, 'already' => false, 'message' => "Home workout checked in! Streak: {$currentStreak} day(s) 🔥"];
+        }
+
         if ($scannedGymId !== '' && (string) $member->gym_id !== $scannedGymId) {
             return ['ok' => false, 'message' => 'Invalid Gym QR Code for your membership.'];
         }
-
-        $tz = config('gymbuds.timezone', 'Asia/Kolkata');
-        $todayStr = Carbon::now($tz)->format('Y-m-d');
 
         $already = Attendance::query()
             ->where('member_id', $member->id)
@@ -423,6 +462,9 @@ class MemberWebController extends Controller
     public function placeOrder(Request $request): JsonResponse
     {
         $member = $request->attributes->get('web_member');
+        if ($member->isSolo()) {
+            return response()->json(['message' => 'Link a partner gym token to shop from a Gym Store.'], 422);
+        }
         $validated = $request->validate([
             'product_id' => 'required|integer',
             'quantity' => 'nullable|integer|min:1|max:50',

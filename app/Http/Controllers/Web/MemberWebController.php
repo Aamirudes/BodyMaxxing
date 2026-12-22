@@ -138,6 +138,7 @@ class MemberWebController extends Controller
                 'ownerName' => $gym->owner_name,
                 'upiId' => $gym->upi_id,
                 'upiQrUrl' => $gym->upi_qr_url ? url($gym->upi_qr_url) : null,
+                'onlineDiscountFlat' => (float) ($gym->online_discount_flat ?? 0),
                 'mobile' => $gym->mobile,
                 'waPhone' => preg_replace('/[^0-9]/', '', (string) $gym->mobile),
             ] : null,
@@ -405,7 +406,7 @@ class MemberWebController extends Controller
         $member = $request->attributes->get('web_member');
         $validated = $request->validate([
             'product_id' => 'required|integer',
-            'quantity' => 'required|integer|min:1|max:50',
+            'quantity' => 'nullable|integer|min:1|max:50',
             'variant_label' => 'nullable|string|max:80',
             'payment_method' => 'required|in:upi,pay_at_gym',
             'utr_number' => 'nullable|string|max:80',
@@ -424,7 +425,7 @@ class MemberWebController extends Controller
                     abort(response()->json(['message' => 'Product not found in your gym store.'], 404));
                 }
 
-                $qty = (int) $validated['quantity'];
+                $qty = max(1, (int) ($validated['quantity'] ?? 1));
                 if ($product->type === 'ready-to-sell') {
                     if ($product->quantity <= 0) {
                         abort(response()->json(['message' => 'This item is currently out of stock.'], 422));
@@ -450,9 +451,14 @@ class MemberWebController extends Controller
                     $variantLabel = '';
                 }
 
-                $utr = trim((string) ($validated['utr_number'] ?? ''));
                 $paymentMethod = $validated['payment_method'];
-                $paymentStatus = ($paymentMethod === 'upi' && $utr !== '') ? 'verification_pending' : 'unpaid';
+                $subtotal = round($unitPrice * $qty, 2);
+                $onlineOffer = max(0, (float) ($member->gym?->online_discount_flat ?? 0));
+                $discount = $paymentMethod === 'upi' ? round(min($subtotal, $onlineOffer), 2) : 0.0;
+                $totalAmount = round($subtotal - $discount, 2);
+
+                $utr = trim((string) ($validated['utr_number'] ?? ''));
+                $paymentStatus = ($paymentMethod === 'upi' && $utr !== '') ? 'verification_pending' : ($paymentMethod === 'upi' ? 'initiated' : 'unpaid');
 
                 do {
                     $code = 'PK-'.strtoupper(Str::random(6));
@@ -468,8 +474,9 @@ class MemberWebController extends Controller
                     'product_image_url' => $product->image_url,
                     'variant_label' => $variantLabel !== '' ? $variantLabel : null,
                     'unit_price' => $unitPrice,
+                    'discount_amount' => $discount,
                     'quantity' => $qty,
-                    'total_amount' => round($unitPrice * $qty, 2),
+                    'total_amount' => $totalAmount,
                     'fulfillment' => 'self_pickup',
                     'payment_method' => $paymentMethod,
                     'payment_status' => $paymentStatus,

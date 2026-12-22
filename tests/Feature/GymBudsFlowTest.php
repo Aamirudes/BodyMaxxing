@@ -519,8 +519,14 @@ class GymBudsFlowTest extends TestCase
             'referral_code' => 'MEM-SHOP',
         ]);
 
-        // 1. Owner adds supplement + PT package
+        // 1. Owner sets flat online discount & adds supplement + PT package
         $this->post('/login', ['identifier' => '+919876543210', 'password' => 'pass1234'])->assertRedirect(route('owner.dashboard'));
+
+        $this->post('/owner/payment-settings', [
+            'upi_id' => 'apex@ybl',
+            'online_discount_flat' => 250,
+        ])->assertRedirect();
+        $this->assertEquals(250.0, $owner->fresh()->online_discount_flat);
 
         $this->post('/owner/products', [
             'name' => 'Gold Whey 2kg',
@@ -541,25 +547,38 @@ class GymBudsFlowTest extends TestCase
         $pt = \App\Models\Product::query()->where('name', '12 PT Sessions')->firstOrFail();
         $this->post('/logout');
 
-        // 2. Member sees 70vh bottom sheet & places self-pickup order (ignores spoofed price)
+        // 2. Member sees clean 70vh bottom sheet (no UPI QR box above cards) & places discounted online UPI order
         $this->post('/member/login', ['member_token' => 'SHOP1234'])->assertRedirect(route('member.dashboard'));
-        $this->get('/member')->assertOk()->assertSee('id="pSheet"', false)->assertSee('70vh', false);
-        $this->get('/member/products')->assertOk()->assertSee('id="pSheet"', false)->assertSee('Gold Whey 2kg');
+        $this->get('/member')
+            ->assertOk()
+            ->assertSee('id="pSheet"', false)
+            ->assertSee('70vh', false)
+            ->assertSee('object-fit:contain', false)
+            ->assertDontSee('ps-utr', false)
+            ->assertDontSee('ps-notes', false);
+        $this->get('/member/products')
+            ->assertOk()
+            ->assertSee('id="pSheet"', false)
+            ->assertSee('Gold Whey 2kg')
+            ->assertDontSee('Gym UPI ID')
+            ->assertDontSee('st-utr', false)
+            ->assertDontSee('st-notes', false);
 
         $orderRes = $this->postJson('/member/orders', [
             'product_id' => $whey->id,
             'quantity' => 2,
             'unit_price' => 1, // spoofed — must be ignored
             'payment_method' => 'upi',
-            'utr_number' => '123456789012',
-            'notes' => 'Picking up after 7pm',
         ])->assertCreated();
 
         $orderId = $orderRes->json('order.id');
         $orderCode = $orderRes->json('order.orderCode');
         $this->assertStringStartsWith('PK-', $orderCode);
-        $this->assertEquals(8400.0, $orderRes->json('order.totalAmount'));
-        $this->assertSame('verification_pending', $orderRes->json('order.paymentStatus'));
+        // 2 * 4200 = 8400 minus flat ₹250 online discount = 8150
+        $this->assertEquals(250.0, $orderRes->json('order.discountAmount'));
+        $this->assertEquals(8150.0, $orderRes->json('order.totalAmount'));
+        $this->assertStringContainsString('am=8150.00', (string) $orderRes->json('upiLink'));
+        $this->assertSame('initiated', $orderRes->json('order.paymentStatus'));
         $this->assertSame(3, $whey->fresh()->quantity);
 
         // Cannot exceed remaining stock
@@ -569,12 +588,14 @@ class GymBudsFlowTest extends TestCase
             'payment_method' => 'pay_at_gym',
         ])->assertStatus(422);
 
-        // Place PT package order
-        $ptOrderId = $this->postJson('/member/orders', [
+        // Place PT package order with Pay at Reception (no online discount)
+        $ptRes = $this->postJson('/member/orders', [
             'product_id' => $pt->id,
-            'quantity' => 1,
             'payment_method' => 'pay_at_gym',
-        ])->assertCreated()->json('order.id');
+        ])->assertCreated();
+        $ptOrderId = $ptRes->json('order.id');
+        $this->assertEquals(0.0, $ptRes->json('order.discountAmount'));
+        $this->assertEquals(6000.0, $ptRes->json('order.totalAmount'));
 
         $this->post('/logout');
 

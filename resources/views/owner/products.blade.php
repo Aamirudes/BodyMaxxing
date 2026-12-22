@@ -35,6 +35,7 @@
             $payMeta = [
                 'paid' => ['Paid', 'badge-green'],
                 'verification_pending' => ['Verify UTR', 'badge-amber'],
+                'initiated' => ['UPI Opened', 'badge-amber'],
                 'unpaid' => ['Unpaid', 'bg-[var(--soft)] text-muted border border-[var(--line)]'],
             ];
         @endphp
@@ -59,6 +60,7 @@
                     </div>
                     <div class="text-xs text-muted flex flex-wrap gap-x-3 gap-y-0.5">
                         <span>Member: <strong class="text-[var(--ink)]">{{ $order->member?->name ?? 'Deleted Member' }}</strong></span>
+                        @if($order->discount_amount > 0)<span class="text-emerald-600 dark:text-emerald-400 font-semibold">Online Offer: −₹{{ number_format($order->discount_amount) }}</span>@endif
                         @if($order->utr_number)<span>UTR: <strong class="font-mono text-[var(--ink)]">{{ $order->utr_number }}</strong></span>@endif
                         <span>{{ $order->created_at?->format('d M Y, h:i A') }}</span>
                     </div>

@@ -25,6 +25,7 @@ class User extends Authenticatable
         'identity_proof_url',
         'upi_id',
         'upi_qr_url',
+        'online_discount_flat',
         'activation_date',
         'expiry_date',
         'is_locked',
@@ -59,6 +60,7 @@ class User extends Authenticatable
             'is_free_trial' => 'boolean',
             'successful_owner_referrals' => 'integer',
             'renewal_expected_fee' => 'integer',
+            'online_discount_flat' => 'float',
         ];
     }
 
@@ -118,6 +120,7 @@ class User extends Authenticatable
             'identityProofUrl' => $this->identity_proof_url ? url($this->identity_proof_url) : null,
             'upiId' => $this->upi_id,
             'upiQrUrl' => $this->upi_qr_url ? url($this->upi_qr_url) : null,
+            'onlineDiscountFlat' => (float) ($this->online_discount_flat ?? 0),
             'activationDate' => $this->activation_date?->toISOString(),
             'expiryDate' => $this->expiry_date?->toISOString(),
             'isLocked' => (bool) $this->is_locked,

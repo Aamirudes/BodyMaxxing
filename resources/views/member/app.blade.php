@@ -39,7 +39,7 @@ button{font-weight:600;transition:transform .15s;cursor:pointer}button:active{tr
 .pic{display:block;font-size:28px;height:38px}.pic img{width:38px;height:38px;border-radius:12px;object-fit:cover}
 .chip{display:inline-block;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:#e8f2fc;color:#0f1f33;border:1px solid var(--line)}
 .chip.ok{background:#dcfce7;color:#166534;border-color:#86efac}.chip.bad{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.chip.lime{background:#a5e94d;color:#171a21;border-color:#a5e94d}
-.store{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .14s,border-color .14s;text-align:left;padding:0;min-height:0}.pcard:active{transform:scale(.97)}.pcard:hover{border-color:var(--o)}.pcard img{width:100%;height:112px;object-fit:cover;background:var(--soft);display:block}.pcard .pb{padding:11px;flex:1;display:flex;flex-direction:column;gap:4px;width:100%}.pcard .pbtn{margin-top:auto;padding:8px 10px;border-radius:11px;font-size:12px;font-weight:700;text-align:center;background:var(--o);color:#fff}
+.store{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .14s,border-color .14s;text-align:left;padding:0;min-height:0}.pcard:active{transform:scale(.97)}.pcard:hover{border-color:var(--o)}.pcard .pimg{width:100%;height:142px;background:#fff;display:grid;place-items:center;padding:8px;border-bottom:1px solid var(--line)}.pcard .pimg img{width:100%;height:100%;object-fit:contain;display:block}body.dark .pcard .pimg{background:#182b43}.pcard .pb{padding:10px 11px 11px;flex:1;display:flex;flex-direction:column;gap:3px;width:100%}.pcard .pbtn{margin-top:auto;padding:8px 10px;border-radius:11px;font-size:12px;font-weight:700;text-align:center;background:var(--o);color:#fff}
 .pcard .pbtn.out{background:var(--soft);color:var(--mute)}
 .ord-card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
 .ord-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
@@ -57,8 +57,9 @@ button{font-weight:600;transition:transform .15s;cursor:pointer}button:active{tr
 .ps-close{min-height:36px;width:36px;padding:0;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--ink);font-size:18px;line-height:1;display:grid;place-items:center;flex-shrink:0}
 .ps-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 18px 18px}
 .ps-foot{padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card);display:flex;gap:8px;align-items:center;flex-shrink:0}
-.ps-hero{width:100%;height:190px;border-radius:18px;overflow:hidden;background:var(--soft);display:grid;place-items:center;margin-bottom:12px;border:1px solid var(--line)}
-.ps-hero img{width:100%;height:100%;object-fit:cover}
+.ps-hero{width:100%;height:210px;border-radius:18px;overflow:hidden;background:#fff;display:grid;place-items:center;padding:12px;margin-bottom:12px;border:1px solid var(--line)}
+.ps-hero img{width:100%;height:100%;object-fit:contain}
+body.dark .ps-hero{background:#182b43}
 .ps-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .ps-price{font-size:26px;font-weight:800;color:var(--o);letter-spacing:-.02em}
 .ps-desc{font-size:13.5px;color:var(--mute);line-height:1.5;margin-top:8px}
@@ -480,14 +481,14 @@ const V = {
       return `<button data-a="logPr" data-v="${ex}"><small>${ex}</small><b>${pr ? pr.weight + ' kg' : 'Set'}</b></button>`;
     }).join('');
     const typeLabel = t => ({ 'ready-to-sell': 'In Stock', 'prebooking': 'Prebook', 'pt-package': 'PT Plan' }[t] || t);
+    const offer = +(g?.onlineDiscountFlat || 0);
     const storeHtml = GYM.products.length ? `<div class="store">${GYM.products.map(p => {
       const out = p.type === 'ready-to-sell' && (+p.quantity || 0) <= 0;
-      const sub = p.type === 'pt-package' ? `${p.ptSessions || 0} sessions` : (out ? 'Out of stock' : (p.type === 'prebooking' ? 'Pre-order' : `${p.quantity} in stock`));
-      return `<button type="button" class="pcard" data-a="openProduct" data-v="${esc(p.id)}">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}">` : `<div style="height:112px;width:100%;background:var(--soft);display:grid;place-items:center;font-size:30px">🛍️</div>`}<div class="pb"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><small style="color:var(--o);font-weight:700;font-size:10px;text-transform:uppercase">${esc(typeLabel(p.type))}</small><small style="font-size:10px">${esc(sub)}</small></div><b style="font-size:13.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.name)}</b><div style="color:var(--o);font-weight:800;font-size:15px;margin:2px 0 4px">₹${R(p.price)}</div><span class="pbtn ${out ? 'out' : ''}">${out ? 'Sold Out' : 'Quick View · Buy'}</span></div></button>`;
+      return `<button type="button" class="pcard" data-a="openProduct" data-v="${esc(p.id)}"><div class="pimg">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}">` : `<span style="font-size:36px">🛍️</span>`}</div><div class="pb"><small style="color:var(--o);font-weight:700;font-size:10px;text-transform:uppercase">${esc(typeLabel(p.type))}</small><b style="font-size:13.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.name)}</b><div style="color:var(--o);font-weight:800;font-size:15px;margin:2px 0 4px">₹${R(p.price)}</div><span class="pbtn ${out ? 'out' : ''}">${out ? 'Sold Out' : 'Buy Now'}</span></div></button>`;
     }).join('')}</div>` : '<small>No products in gym store yet.</small>';
 
     const ordStatusCls = s => ({ pending: 'warn', ready: 'info', completed: 'ok', cancelled: 'bad' }[s] || '');
-    const ordersHtml = (GYM.orders && GYM.orders.length) ? GYM.orders.slice(0, 8).map(o => `<div class="ord-card"><div class="ord-top"><span class="ord-code">${esc(o.orderCode)}</span><span class="chip ${ordStatusCls(o.status)}">${esc(o.statusLabel)}</span></div><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><b style="font-size:13.5px">${esc(o.productName)}</b>${o.variantLabel ? ` <small>(${esc(o.variantLabel)})</small>` : ''}<br><small>Qty ${o.quantity} · Self-Pickup · ${o.paymentMethod === 'upi' ? 'UPI' : 'Pay at Gym'}</small></div><b style="color:var(--o);flex-shrink:0">₹${R(o.totalAmount)}</b></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><small>${esc(o.createdAt || '')}</small>${btn('copyCode', 'Copy Code', `data-v="${esc(o.orderCode)}" style="min-height:28px;padding:3px 9px;font-size:11px"`)}</div></div>`).join('') : '<small>No pickup orders yet. Tap any item above to order for self-pickup.</small>';
+    const ordersHtml = (GYM.orders && GYM.orders.length) ? GYM.orders.slice(0, 8).map(o => `<div class="ord-card"><div class="ord-top"><span class="ord-code">${esc(o.orderCode)}</span><span class="chip ${ordStatusCls(o.status)}">${esc(o.statusLabel)}</span></div><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><b style="font-size:13.5px">${esc(o.productName)}</b>${o.variantLabel ? ` <small>(${esc(o.variantLabel)})</small>` : ''}<br><small>Self-Pickup · ${o.paymentMethod === 'upi' ? 'Paid Online (UPI)' : 'Pay at Reception'}${o.discountAmount > 0 ? ` · Saved ₹${R(o.discountAmount)}` : ''}</small></div><b style="color:var(--o);flex-shrink:0">₹${R(o.totalAmount)}</b></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><small>${esc(o.createdAt || '')}</small>${btn('copyCode', 'Copy Code', `data-v="${esc(o.orderCode)}" style="min-height:28px;padding:3px 9px;font-size:11px"`)}</div></div>`).join('') : '<small>No pickup orders yet. Tap any item above to order.</small>';
 
     return `<div class="bento">
         <button class="or wide" data-a="scanQr"><small>${esc(g?.gymName || 'Your Gym')}</small><b>${GYM.checkedInToday ? 'Checked In Today ✓' : 'Tap to Scan Gym QR'}</b><small>Streak: ${m.streakCurrent}d (Best ${m.streakMax}d) · Expires ${esc(m.expiryDate || '—')}</small></button>
@@ -497,7 +498,7 @@ const V = {
       card('Live Social Feed', (GYM.socialFeed.length ? `<div class="row" style="justify-content:flex-start">${GYM.socialFeed.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div>` : '<small>Be the first visible member checked in right now!</small>') + `<div class="row" style="margin-top:12px"><span>Ghost Mode <br><small>Hide your name from feed</small></span>${btn('ghost', m.ghostMode ? 'ON' : 'OFF', '', m.ghostMode ? 'p' : '')}</div>`) +
       card('Official Gym PRs (Synced)', `<div class="tiles">${prCard}</div><small>Tap any lift to update your official gym record.</small>`) +
       card('Monthly Leaderboard · ' + esc(GYM.monthLabel), GYM.leaderboard.length ? GYM.leaderboard.map((e, i) => `<div class="row"><span><b>#${i + 1}</b> ${esc(e.name)} ${e.isYou ? '<span class="chip lime">You</span>' : ''}</span><b>${e.count}</b></div>`).join('') : '<small>No check-ins this month yet.</small>') +
-      card('Gym Store · Self-Pickup', `<small style="display:block;margin-bottom:10px">Order online &amp; collect directly from <b>${esc(g?.gymName || 'your gym')}</b> reception.</small>` + (g && (g.upiId || g.upiQrUrl) ? `<div class="row" style="background:var(--soft);padding:10px;border-radius:14px;margin-bottom:10px">${g.upiQrUrl ? `<img src="${esc(g.upiQrUrl)}" style="width:52px;height:52px;border-radius:10px;background:#fff;object-fit:contain">` : ''}<div style="flex:1;min-width:0"><small>Gym UPI ID</small><br><b style="font-family:monospace;font-size:13px">${esc(g.upiId || '')}</b></div>${g.upiId ? btn('copyUpi', 'Copy', `data-v="${esc(g.upiId)}" style="min-height:36px;padding:6px 12px;font-size:12px"`) : ''}</div>` : '') + storeHtml) +
+      card('Gym Store', (offer > 0 ? `<div style="margin-bottom:10px"><span class="chip ok">Flat ₹${R(offer)} OFF on Online UPI Payment</span></div>` : '') + storeHtml) +
       card('My Pickup Orders', ordersHtml) +
       card('My Gym Pass', `<div class="row"><span>Member Token</span><b style="font-family:monospace">${esc(m.memberToken)}</b></div><div class="row"><span>Referral Code</span><b style="font-family:monospace">${esc(m.referralCode || '')}</b></div>`);
   },
@@ -948,23 +949,20 @@ function renderScanReview() {
   });
 }
 
-let psState = { product: null, qty: 1, variantLabel: '', unitPrice: 0, step: 'view', paymentMethod: 'pay_at_gym', utr: '', notes: '', busy: false, lastOrder: null, lastUpiLink: null };
+let psState = { product: null, variantLabel: '', unitPrice: 0, step: 'view', paymentMethod: 'pay_at_gym', busy: false, lastOrder: null, lastUpiLink: null };
 const psTypeLabel = t => ({ 'ready-to-sell': 'In Stock', 'prebooking': 'Prebooking', 'pt-package': 'PT Package' }[t] || t);
 
 function openProductSheet(id) {
   const p = (GYM.products || []).find(x => String(x.id) === String(id));
   if (!p) return;
-  const g = GYM.gym;
+  const g = GYM.gym || {};
   const vars = Array.isArray(p.variants) ? p.variants : [];
   psState = {
     product: p,
-    qty: 1,
     variantLabel: vars[0]?.size || '',
     unitPrice: vars.length ? +vars[0].price : +p.price,
     step: 'view',
-    paymentMethod: (g && (g.upiId || g.upiQrUrl)) ? 'upi' : 'pay_at_gym',
-    utr: '',
-    notes: '',
+    paymentMethod: g.upiId ? 'upi' : 'pay_at_gym',
     busy: false,
     lastOrder: null,
     lastUpiLink: null,
@@ -980,124 +978,89 @@ function renderProductSheetView() {
   const g = GYM.gym || {};
   if (!dlg || !p) return;
 
-  const total = +(psState.unitPrice * psState.qty).toFixed(2);
+  const subtotal = +psState.unitPrice;
+  const offer = Math.max(0, +(g.onlineDiscountFlat || 0));
+  const upiDiscount = g.upiId ? Math.min(subtotal, offer) : 0;
+  const payable = psState.paymentMethod === 'upi' ? Math.max(0, +(subtotal - upiDiscount).toFixed(2)) : subtotal;
   const out = p.type === 'ready-to-sell' && (+p.quantity || 0) <= 0;
   const vars = Array.isArray(p.variants) ? p.variants : [];
-  const upiLink = g.upiId ? `upi://pay?pa=${encodeURIComponent(g.upiId)}&pn=${encodeURIComponent(g.gymName || 'Gym')}&am=${total.toFixed(2)}&cu=INR&tn=${encodeURIComponent('Pickup - ' + p.name)}` : '';
 
   if (psState.step === 'view') {
-    const stockBadge = p.type === 'pt-package'
-      ? `<span class="chip info">${p.ptSessions || 0} PT sessions</span>`
-      : (p.type === 'prebooking'
-        ? `<span class="chip warn">Pre-order</span>`
-        : (out ? `<span class="chip bad">Out of Stock</span>` : `<span class="chip ok">${p.quantity} left in gym</span>`));
-
     dlg.innerHTML = `
       <div class="ps-handle"></div>
       <div class="ps-head">
-        <b>Product Quick View</b>
+        <b>Quick View</b>
         <button type="button" class="ps-close" data-a="psClose" aria-label="Close">×</button>
       </div>
       <div class="ps-body">
         <div class="ps-hero">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}">` : `<div style="font-size:48px">🛍️</div>`}</div>
         <div class="ps-meta">
           <span class="chip lime">${esc(psTypeLabel(p.type))}</span>
-          ${stockBadge}
+          ${p.type === 'pt-package' ? `<span class="chip info">${p.ptSessions || 0} sessions</span>` : ''}
+          ${upiDiscount > 0 ? `<span class="chip ok">Pay online &amp; save ₹${R(upiDiscount)}</span>` : ''}
         </div>
         <h2 style="font-size:20px;line-height:1.2;margin:2px 0 4px">${esc(p.name)}</h2>
-        <div class="ps-price">₹${R(psState.unitPrice)}</div>
-        ${p.description ? `<p class="ps-desc">${esc(p.description)}</p>` : `<p class="ps-desc">Authentic gym supplement / package available for quick self-pickup at <b>${esc(g.gymName || 'your gym')}</b> reception.</p>`}
-        ${vars.length ? `<div style="margin-top:12px"><small style="font-weight:700">Select Size / Variant</small><div class="ps-vars">${vars.map((v, i) => `<button type="button" data-a="psVar" data-i="${i}" class="${psState.variantLabel === v.size ? 'on' : ''}">${esc(v.size)} · ₹${R(v.price)}</button>`).join('')}</div></div>` : ''}
-        <div class="ps-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-          <div>
-            <b style="font-size:13.5px">Quantity</b><br>
-            <small>${p.type === 'ready-to-sell' ? (out ? 'Currently unavailable' : `Max ${p.quantity} available`) : 'Choose quantity'}</small>
-          </div>
-          <div class="ps-qty">
-            <button type="button" data-a="psQty" data-v="-1" ${out || psState.qty <= 1 ? 'disabled' : ''}>−</button>
-            <span>${psState.qty}</span>
-            <button type="button" data-a="psQty" data-v="1" ${out || (p.type === 'ready-to-sell' && psState.qty >= +p.quantity) ? 'disabled' : ''}>+</button>
-          </div>
-        </div>
-        <div class="ps-box" style="display:flex;gap:10px;align-items:flex-start">
-          <div style="font-size:20px;line-height:1.2">🏪</div>
-          <div style="font-size:12.5px">
-            <b>Free Self-Pickup from Gym</b><br>
-            <small>Collect directly at <b>${esc(g.gymName || 'your gym')}</b> reception desk. You'll receive a pickup code after checkout.</small>
-          </div>
-        </div>
+        <div class="ps-price">₹${R(subtotal)}</div>
+        ${vars.length ? `<div style="margin-top:10px"><div class="ps-vars">${vars.map((v, i) => `<button type="button" data-a="psVar" data-i="${i}" class="${psState.variantLabel === v.size ? 'on' : ''}">${esc(v.size)} · ₹${R(v.price)}</button>`).join('')}</div></div>` : ''}
       </div>
       <div class="ps-foot">
-        <div style="min-width:80px">
-          <small style="display:block;font-size:11px">Total</small>
-          <b style="font-size:18px;color:var(--o)">₹${R(total)}</b>
+        <div style="min-width:74px">
+          <small style="display:block;font-size:11px">Price</small>
+          <b style="font-size:18px;color:var(--o)">₹${R(subtotal)}</b>
         </div>
-        <button type="button" class="p" data-a="psGoCheckout" style="flex:1" ${out ? 'disabled' : ''}>${out ? 'Out of Stock' : 'Checkout · Self-Pickup →'}</button>
+        <button type="button" class="p" data-a="psGoCheckout" style="flex:1" ${out ? 'disabled' : ''}>${out ? 'Sold Out' : 'Checkout →'}</button>
       </div>`;
     return;
   }
 
   if (psState.step === 'checkout') {
+    const upiFinal = Math.max(0, +(subtotal - upiDiscount).toFixed(2));
     dlg.innerHTML = `
       <div class="ps-handle"></div>
       <div class="ps-head">
-        <b>Self-Pickup Checkout</b>
+        <b>Select Payment</b>
         <button type="button" class="ps-close" data-a="psClose" aria-label="Close">×</button>
       </div>
       <div class="ps-body">
         <div class="ps-box" style="margin-top:0;display:flex;gap:10px;align-items:center">
-          ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" style="width:54px;height:54px;border-radius:12px;object-fit:cover;flex-shrink:0">` : `<div style="width:54px;height:54px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:22px;flex-shrink:0">🛍️</div>`}
+          ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" style="width:52px;height:52px;border-radius:12px;object-fit:contain;background:#fff;padding:4px;border:1px solid var(--line);flex-shrink:0">` : `<div style="width:52px;height:52px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:22px;flex-shrink:0">🛍️</div>`}
           <div style="flex:1;min-width:0">
             <b style="font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</b>
-            <small>${psState.variantLabel ? esc(psState.variantLabel) + ' · ' : ''}Qty ${psState.qty} × ₹${R(psState.unitPrice)}</small>
+            <small>Self-Pickup · ${esc(g.gymName || 'Gym Reception')}</small>
           </div>
-          <b style="color:var(--o);font-size:16px">₹${R(total)}</b>
-        </div>
-
-        <div class="ps-box" style="display:flex;gap:10px;align-items:center">
-          <span class="chip lime">Self-Pickup</span>
-          <small style="flex:1">Collect at <b>${esc(g.gymName || 'your gym')}</b> reception · <b>₹0 delivery fee</b></small>
+          <b style="color:var(--o);font-size:15px">₹${R(subtotal)}</b>
         </div>
 
         <div style="margin-top:14px">
-          <small style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">Payment Method</small>
-          ${(g.upiId || g.upiQrUrl) ? `
+          ${g.upiId ? `
           <button type="button" class="ps-pay ${psState.paymentMethod === 'upi' ? 'on' : ''}" data-a="psPayMethod" data-v="upi">
             <span class="ps-pay-dot"></span>
-            <div style="flex:1">
-              <b style="font-size:14px">Pay Now via Gym UPI</b><br>
-              <small>Scan QR or open GPay / PhonePe / Paytm</small>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                <b style="font-size:14.5px">Pay Now (UPI)</b>
+                <b style="color:var(--o);font-size:15px">₹${R(upiFinal)}</b>
+              </div>
+              <small>Opens your UPI app to pay directly</small>
+              ${upiDiscount > 0 ? `<div style="margin-top:5px"><span class="chip ok">Flat ₹${R(upiDiscount)} Online Discount</span></div>` : ''}
             </div>
           </button>` : ''}
+
           <button type="button" class="ps-pay ${psState.paymentMethod === 'pay_at_gym' ? 'on' : ''}" data-a="psPayMethod" data-v="pay_at_gym">
             <span class="ps-pay-dot"></span>
-            <div style="flex:1">
-              <b style="font-size:14px">Pay at Gym Reception</b><br>
-              <small>Reserve item now, pay cash/UPI during pickup</small>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                <b style="font-size:14.5px">Pay at Reception</b>
+                <b style="font-size:15px">₹${R(subtotal)}</b>
+              </div>
+              <small>Place order now &amp; pay when picking up</small>
             </div>
           </button>
         </div>
-
-        ${psState.paymentMethod === 'upi' && (g.upiId || g.upiQrUrl) ? `
-          <div class="ps-box" style="text-align:center">
-            ${g.upiQrUrl ? `<img src="${esc(g.upiQrUrl)}" alt="Gym UPI QR" style="width:130px;height:130px;object-fit:contain;background:#fff;border-radius:12px;padding:6px;margin:0 auto 8px;display:block">` : ''}
-            ${g.upiId ? `<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px"><b style="font-family:monospace;font-size:13px">${esc(g.upiId)}</b>${btn('copyUpi', 'Copy', `data-v="${esc(g.upiId)}" style="min-height:30px;padding:3px 10px;font-size:11px"`)}</div>` : ''}
-            ${upiLink ? `<a href="${upiLink}" class="p" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px;padding:9px 16px;font-size:13px;font-weight:700;margin-bottom:10px">Open UPI App · ₹${R(total)}</a>` : ''}
-            <label style="text-align:left;margin:6px 0 0;font-size:12px">UTR / Transaction Ref (optional)
-              <input id="ps-utr" type="text" maxlength="80" value="${esc(psState.utr)}" placeholder="Enter 12-digit UTR if already paid">
-            </label>
-          </div>` : ''}
-
-        <label style="margin-top:12px;font-size:12px">Pickup note (optional)
-          <input id="ps-notes" type="text" maxlength="200" value="${esc(psState.notes)}" placeholder="e.g. Will pick up after evening workout">
-        </label>
       </div>
       <div class="ps-foot">
         <button type="button" data-a="psBackView" style="min-width:74px">← Back</button>
-        <button type="button" class="p" data-a="psSubmit" style="flex:1" ${psState.busy ? 'disabled' : ''}>${psState.busy ? 'Placing order…' : `Confirm Order · ₹${R(total)}`}</button>
+        <button type="button" class="p" data-a="psSubmit" style="flex:1" ${psState.busy ? 'disabled' : ''}>${psState.busy ? 'Confirming…' : `Confirm Order · ₹${R(payable)}`}</button>
       </div>`;
-    $('#ps-utr')?.addEventListener('input', e => psState.utr = e.target.value);
-    $('#ps-notes')?.addEventListener('input', e => psState.notes = e.target.value);
     return;
   }
 
@@ -1106,29 +1069,28 @@ function renderProductSheetView() {
     dlg.innerHTML = `
       <div class="ps-handle"></div>
       <div class="ps-head">
-        <b>Order Confirmed</b>
+        <b>Pickup Code</b>
         <button type="button" class="ps-close" data-a="psClose" aria-label="Close">×</button>
       </div>
       <div class="ps-body" style="text-align:center">
-        <div style="width:60px;height:60px;border-radius:18px;background:#dcfce7;color:#166534;display:grid;place-items:center;font-size:30px;margin:8px auto 12px">✓</div>
-        <h2 style="font-size:21px;margin-bottom:4px">Pickup Order Placed!</h2>
-        <small>Show this code at <b>${esc(g.gymName || 'your gym')}</b> reception to collect your order.</small>
+        <div style="width:54px;height:54px;border-radius:16px;background:#dcfce7;color:#166534;display:grid;place-items:center;font-size:26px;margin:4px auto 10px">✓</div>
+        <h2 style="font-size:20px;margin-bottom:4px">Order Confirmed!</h2>
+        <small>Show this code at <b>${esc(g.gymName || 'your gym')}</b> reception to pick up.</small>
         <div class="ps-box" style="margin:14px 0">
           <small style="text-transform:uppercase;letter-spacing:.08em;font-weight:700">Your Pickup Code</small>
-          <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:28px;font-weight:800;letter-spacing:.08em;color:var(--o);margin:6px 0">${esc(o.orderCode)}</div>
+          <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:30px;font-weight:800;letter-spacing:.08em;color:var(--o);margin:6px 0">${esc(o.orderCode)}</div>
           ${btn('copyCode', 'Copy Code', `data-v="${esc(o.orderCode)}" style="min-height:36px;padding:6px 14px;font-size:12px"`)}
         </div>
         <div class="ps-box" style="text-align:left;font-size:13px">
           <div class="row" style="margin:2px 0"><span>Item</span><b>${esc(o.productName)}${o.variantLabel ? ' (' + esc(o.variantLabel) + ')' : ''}</b></div>
-          <div class="row" style="margin:2px 0"><span>Quantity</span><b>${o.quantity}</b></div>
+          ${o.discountAmount > 0 ? `<div class="row" style="margin:2px 0"><span>Online Discount</span><b style="color:#047857">− ₹${R(o.discountAmount)}</b></div>` : ''}
           <div class="row" style="margin:2px 0"><span>Total</span><b style="color:var(--o)">₹${R(o.totalAmount)}</b></div>
-          <div class="row" style="margin:2px 0"><span>Payment</span><b>${o.paymentMethod === 'upi' ? 'Gym UPI' : 'Pay at Reception'}</b></div>
-          <div class="row" style="margin:2px 0"><span>Status</span><span class="chip warn">${esc(o.statusLabel)}</span></div>
+          <div class="row" style="margin:2px 0"><span>Payment</span><b>${o.paymentMethod === 'upi' ? 'Pay Now (UPI)' : 'Pay at Reception'}</b></div>
         </div>
-        ${o.paymentMethod === 'upi' && psState.lastUpiLink ? `<a href="${psState.lastUpiLink}" class="p" style="display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:14px;min-height:44px;font-weight:700;margin-top:12px">Pay ₹${R(o.totalAmount)} via UPI App</a>` : ''}
+        ${o.paymentMethod === 'upi' && psState.lastUpiLink ? `<a href="${psState.lastUpiLink}" class="p" style="display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:14px;min-height:44px;font-weight:700;margin-top:12px">Retry UPI Payment · ₹${R(o.totalAmount)}</a>` : ''}
       </div>
       <div class="ps-foot">
-        <button type="button" class="p" data-a="psClose" style="width:100%">Done · Back to Store</button>
+        <button type="button" class="p" data-a="psClose" style="width:100%">Done</button>
       </div>`;
   }
 }
@@ -1143,11 +1105,9 @@ async function submitPickupOrder() {
       headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
       body: JSON.stringify({
         product_id: +psState.product.id,
-        quantity: psState.qty,
+        quantity: 1,
         variant_label: psState.variantLabel || null,
         payment_method: psState.paymentMethod,
-        utr_number: psState.utr || null,
-        notes: psState.notes || null,
       })
     });
     const data = await res.json();
@@ -1159,7 +1119,13 @@ async function submitPickupOrder() {
     psState.busy = false;
     renderProductSheetView();
     render();
-    toast(data.message || 'Order placed!');
+
+    // Auto-redirect to UPI app on mobile if Pay Now was chosen; when user returns, Pickup Code is already on screen!
+    if (psState.paymentMethod === 'upi' && data.upiLink) {
+      setTimeout(() => { window.location.href = data.upiLink; }, 120);
+    } else {
+      toast(data.message || 'Order placed!');
+    }
   } catch (err) {
     psState.busy = false;
     renderProductSheetView();

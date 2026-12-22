@@ -21,6 +21,7 @@ class StoreOrder extends Model
         'product_image_url',
         'variant_label',
         'unit_price',
+        'discount_amount',
         'quantity',
         'total_amount',
         'fulfillment',
@@ -37,6 +38,7 @@ class StoreOrder extends Model
     {
         return [
             'unit_price' => 'float',
+            'discount_amount' => 'float',
             'quantity' => 'integer',
             'total_amount' => 'float',
             'pt_credited' => 'boolean',
@@ -83,6 +85,7 @@ class StoreOrder extends Model
                 : null,
             'variantLabel' => $this->variant_label,
             'unitPrice' => (float) $this->unit_price,
+            'discountAmount' => (float) ($this->discount_amount ?? 0),
             'quantity' => (int) $this->quantity,
             'totalAmount' => (float) $this->total_amount,
             'fulfillment' => $this->fulfillment,

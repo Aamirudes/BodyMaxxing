@@ -342,7 +342,12 @@ INSERT IGNORE INTO `migrations` (`migration`, `batch`) VALUES
   ('0001_01_01_000002_create_jobs_table', 1),
   ('2026_01_01_000001_create_gymbuds_tables', 1),
   ('2026_12_22_000001_create_member_tracker_sync_table', 2),
-  ('2026_12_22_000002_create_exercise_library_and_gym_splits_tables', 3);
+  ('2026_12_22_000002_create_exercise_library_and_gym_splits_tables', 3),
+  ('2026_12_22_000003_add_thumb_url_to_exercises_table', 4),
+  ('2026_12_22_000004_create_store_orders_table', 5),
+  ('2026_12_22_000005_add_online_discount_to_store', 6),
+  ('2026_12_22_000006_create_admin_meals_and_scan_quota', 7),
+  ('2026_12_22_000007_allow_solo_members', 8);
 
 INSERT INTO `settings` (`admin_upi_name`, `monthly_fee`, `latest_app_version`, `created_at`, `updated_at`)
 SELECT 'GymBuds', 499, '1.0.0', NOW(), NOW()

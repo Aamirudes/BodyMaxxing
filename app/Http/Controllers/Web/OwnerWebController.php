@@ -341,11 +341,28 @@ class OwnerWebController extends Controller
             : collect();
 
         return view('owner.products', [
+            'owner' => $owner,
             'products' => Product::query()->where('gym_id', $owner->id)->latest()->get(),
             'orders' => $orders,
             'pendingOrdersCount' => $orders->whereIn('status', ['pending', 'ready'])->count(),
             'activeTab' => $request->query('tab', 'catalog') === 'orders' ? 'orders' : 'catalog',
         ]);
+    }
+
+    public function updateOnlineOffer(Request $request): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        $request->validate([
+            'online_discount_flat' => 'required|numeric|min:0|max:50000',
+        ]);
+
+        $owner->online_discount_flat = round((float) $request->input('online_discount_flat'), 2);
+        $owner->save();
+
+        return redirect()->route('owner.products.index', ['tab' => 'catalog'])
+            ->with('success', $owner->online_discount_flat > 0
+                ? 'Flat ₹'.number_format($owner->online_discount_flat).' online UPI discount activated!'
+                : 'Online payment discount turned off.');
     }
 
     public function storeProduct(Request $request): RedirectResponse
@@ -500,19 +517,17 @@ class OwnerWebController extends Controller
         $owner = $request->attributes->get('web_user');
         $request->validate([
             'upi_id' => 'nullable|string|max:120',
-            'online_discount_flat' => 'nullable|numeric|min:0|max:50000',
             'upi_qr' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:'.config('gymbuds.max_upload_kb', 5120),
         ]);
 
         $owner->upi_id = trim((string) $request->input('upi_id', ''));
-        $owner->online_discount_flat = round((float) ($request->input('online_discount_flat') ?: 0), 2);
         if ($request->hasFile('upi_qr')) {
             $this->uploads->delete($owner->upi_qr_url);
             $owner->upi_qr_url = $this->uploads->store($request->file('upi_qr'), 'owner_qr');
         }
         $owner->save();
 
-        return back()->with('success', 'Your gym UPI & online offer settings have been updated!');
+        return back()->with('success', 'Your gym UPI settings have been updated!');
     }
 
     public function workouts(Request $request): View

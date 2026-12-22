@@ -66,6 +66,7 @@ Route::prefix('owner')->name('owner.')->middleware('web.role:owner')->group(func
         Route::get('/qr', [OwnerWebController::class, 'qrPoster'])->name('qr');
         Route::get('/products', [OwnerWebController::class, 'products'])->name('products.index');
         Route::post('/products', [OwnerWebController::class, 'storeProduct'])->name('products.store');
+        Route::post('/products/offer', [OwnerWebController::class, 'updateOnlineOffer'])->name('products.offer');
         Route::patch('/products/{product}/stock', [OwnerWebController::class, 'updateProductStock'])->name('products.stock');
         Route::delete('/products/{product}', [OwnerWebController::class, 'deleteProduct'])->name('products.delete');
         Route::patch('/orders/{order}/status', [OwnerWebController::class, 'updateOrderStatus'])->name('orders.status');

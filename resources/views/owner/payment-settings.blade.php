@@ -16,12 +16,6 @@
             <p class="text-[11px] text-muted mt-1">Members are redirected to their UPI app to pay this ID directly during checkout.</p>
         </div>
 
-        <div class="rounded-2xl bg-[var(--soft)] border border-[var(--line)] p-4">
-            <label class="block text-xs font-bold text-[var(--ink)] mb-1">Online Payment Flat Discount (₹)</label>
-            <input type="number" name="online_discount_flat" min="0" step="1" value="{{ old('online_discount_flat', (float) ($owner->online_discount_flat ?? 0)) }}" class="input-gb" placeholder="e.g. 100">
-            <p class="text-[11px] text-muted mt-1.5">Offer a flat discount when members choose <strong>Pay Now (UPI)</strong> at the Gym Store. Set <strong>0</strong> for no discount.</p>
-        </div>
-
         @if($owner->upi_qr_url)
             <div class="rounded-2xl bg-[var(--soft)] border border-[var(--line)] p-4 flex flex-col items-center gap-2">
                 <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">Current UPI QR</div>

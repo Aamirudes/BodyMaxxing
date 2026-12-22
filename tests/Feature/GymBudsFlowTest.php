@@ -522,8 +522,13 @@ class GymBudsFlowTest extends TestCase
         // 1. Owner sets flat online discount & adds supplement + PT package
         $this->post('/login', ['identifier' => '+919876543210', 'password' => 'pass1234'])->assertRedirect(route('owner.dashboard'));
 
+        $this->get('/owner/payment-settings')->assertOk()->assertDontSee('online_discount_flat', false);
         $this->post('/owner/payment-settings', [
             'upi_id' => 'apex@ybl',
+        ])->assertRedirect();
+
+        $this->get('/owner/products')->assertOk()->assertSee('online_discount_flat', false);
+        $this->post('/owner/products/offer', [
             'online_discount_flat' => 250,
         ])->assertRedirect();
         $this->assertEquals(250.0, $owner->fresh()->online_discount_flat);

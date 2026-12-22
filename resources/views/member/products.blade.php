@@ -30,10 +30,10 @@
     @endphp
     @forelse($products as $p)
         @php $isOut = $p->type === 'ready-to-sell' && $p->quantity <= 0; @endphp
-        <button type="button" onclick="openStandaloneProduct('{{ $p->id }}')" class="card overflow-hidden flex flex-col text-left hover:border-[var(--o)] transition group">
-            <div class="h-40 sm:h-48 w-full bg-white dark:bg-[#182b43] flex items-center justify-center p-2.5 overflow-hidden border-b border-[var(--line)]">
+        <div role="button" tabindex="0" onclick="openStandaloneProduct('{{ $p->id }}')" class="card overflow-hidden flex flex-col text-left hover:border-[var(--o)] transition group cursor-pointer">
+            <div class="h-44 sm:h-52 w-full flex-shrink-0 bg-white dark:bg-[#182b43] flex items-center justify-center p-2.5 overflow-hidden border-b border-[var(--line)]">
                 @if($p->imagePublicUrl())
-                    <img src="{{ $p->imagePublicUrl() }}" alt="{{ $p->name }}" class="w-full h-full object-contain group-hover:scale-[1.03] transition">
+                    <img src="{{ $p->imagePublicUrl() }}" alt="{{ $p->name }}" class="max-w-full max-h-full w-auto h-auto object-contain group-hover:scale-[1.03] transition">
                 @else
                     <span class="text-4xl">🛍️</span>
                 @endif
@@ -46,7 +46,7 @@
                     {{ $isOut ? 'Sold Out' : 'Buy Now' }}
                 </span>
             </div>
-        </button>
+        </div>
     @empty
         <div class="col-span-2 lg:col-span-3 card p-10 text-center text-muted text-sm">No products available right now.</div>
     @endforelse
@@ -133,8 +133,8 @@ function renderSheet() {
                 <button type="button" onclick="document.getElementById('pSheet').close()" class="w-8 h-8 rounded-full bg-[var(--soft)] border border-[var(--line)] text-lg leading-none flex items-center justify-center">×</button>
             </div>
             <div class="flex-1 overflow-y-auto px-5 py-4 space-y-3">
-                <div class="h-52 w-full rounded-2xl overflow-hidden bg-white dark:bg-[#182b43] border border-[var(--line)] flex items-center justify-center p-3">
-                    ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" class="w-full h-full object-contain">` : '<span class="text-5xl">🛍️</span>'}
+                <div class="h-56 w-full flex-shrink-0 rounded-2xl overflow-hidden bg-white dark:bg-[#182b43] border border-[var(--line)] flex items-center justify-center p-3">
+                    ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" class="max-w-full max-h-full w-auto h-auto object-contain">` : '<span class="text-5xl">🛍️</span>'}
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
                     <span class="text-[11px] px-2.5 py-0.5 rounded-full badge-lime">${esc(typeLabel(p.type))}</span>

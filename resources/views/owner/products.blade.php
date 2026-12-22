@@ -117,6 +117,25 @@
         @endforelse
     </div>
 @else
+    <!-- Online Payment Flat Discount Offer Card (Right on Product Add page) -->
+    <div class="card p-4 sm:p-5 mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full badge-green mb-1.5">
+                Online Payment Offer
+            </div>
+            <h2 class="font-bold text-sm sm:text-base">Flat Discount for Pay Now (UPI)</h2>
+            <p class="text-xs text-muted mt-0.5">Members automatically get this flat discount when paying online instead of Pay at Reception. Set <strong>0</strong> to disable.</p>
+        </div>
+        <form method="POST" action="{{ route('owner.products.offer') }}" class="flex items-center gap-2 flex-shrink-0 w-full md:w-auto">
+            @csrf
+            <div class="relative flex-1 md:w-40">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-muted">₹</span>
+                <input type="number" name="online_discount_flat" min="0" step="1" value="{{ old('online_discount_flat', (float) ($owner->online_discount_flat ?? 0)) }}" class="input-gb pl-7 font-bold" placeholder="100" aria-label="Online payment flat discount">
+            </div>
+            <button type="submit" class="btn-primary px-5 flex-shrink-0">Save Offer</button>
+        </form>
+    </div>
+
     <div class="grid lg:grid-cols-3 gap-5">
         <!-- Add New Product Form -->
         <div class="card p-5 h-fit">
@@ -174,9 +193,9 @@
             @endphp
             @forelse($products as $p)
                 <div class="card overflow-hidden flex flex-col">
-                    <div class="aspect-[16/10] bg-[var(--soft)] flex items-center justify-center overflow-hidden border-b border-[var(--line)]">
+                    <div class="h-48 w-full bg-white dark:bg-[#182b43] flex items-center justify-center p-2.5 overflow-hidden border-b border-[var(--line)]">
                         @if($p->imagePublicUrl())
-                            <img src="{{ $p->imagePublicUrl() }}" alt="{{ $p->name }}" class="w-full h-full object-cover">
+                            <img src="{{ $p->imagePublicUrl() }}" alt="{{ $p->name }}" class="max-w-full max-h-full w-auto h-auto object-contain">
                         @else
                             <div class="flex flex-col items-center gap-1 text-muted/60">
                                 <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">

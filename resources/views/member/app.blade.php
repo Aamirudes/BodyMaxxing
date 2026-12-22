@@ -74,7 +74,80 @@ const DB_NAME = 'bodymaxxing_' + BOOT.member.id;
 const $ = s => document.querySelector(s), S = {};
 let db, tab = 'Home', restEnd = 0, audio, syncTimer = null, syncState = BOOT.syncedAt ? 'Synced ✓' : 'Local';
 let GYM = { member: BOOT.member, gym: BOOT.gym, checkedInToday: BOOT.checkedInToday, activeCount: BOOT.activeCount, socialFeed: BOOT.socialFeed || [], leaderboard: BOOT.leaderboard || [], monthLabel: BOOT.monthLabel, products: BOOT.products || [], exerciseLibrary: BOOT.exerciseLibrary || [], gymPlan: BOOT.gymPlan || [] };
-const findEx = name => (GYM.exerciseLibrary || []).find(e => e.name.toLowerCase() === String(name || '').toLowerCase());
+const EX_ALIAS = {
+  'bench press': 'barbell bench press',
+  'overhead press': 'barbell seated overhead press',
+  'incline dumbbell press': 'dumbbell incline bench press',
+  'triceps pushdown': 'cable triceps pushdown (v-bar)',
+  'lat pulldown': 'cable lat pulldown full range of motion',
+  'barbell row': 'barbell bent over row',
+  'seated row': 'cable seated row',
+  'face pull': 'cable kneeling rear delt row (with rope) (male)',
+  'biceps curl': 'dumbbell biceps curl',
+  'squat': 'barbell full squat',
+  'romanian deadlift': 'barbell romanian deadlift',
+  'leg press': 'sled 45° leg press (side pov)',
+  'calf raise': 'lever standing calf raise',
+  'skull crusher': 'barbell lying triceps extension skull crusher',
+  'hammer curl': 'dumbbell hammer curl',
+  'overhead extension': 'dumbbell standing triceps extension',
+  'dumbbell bench press': 'dumbbell bench press',
+  'lateral raise': 'dumbbell lateral raise',
+  'deadlift': 'barbell deadlift',
+  'lunge': 'walking lunge',
+  'leg curl': 'lever lying leg curl',
+  'leg extension': 'lever leg extension',
+  'chest fly': 'cable middle fly',
+  'dips': 'chest dip',
+  'rear delt fly': 'dumbbell rear fly',
+  'shrug': 'barbell shrug',
+  'plank': 'weighted front plank',
+  'crunch': 'crunch floor',
+  'hanging leg raise': 'hanging leg hip raise',
+  'goblet squat': 'dumbbell goblet squat',
+  'glute bridge': 'low glute bridge on floor',
+  'hip thrust': 'barbell glute bridge two legs on bench (male)',
+  'dumbbell shoulder press': 'dumbbell seated shoulder press',
+  'dumbbell row': 'dumbbell one arm bent-over row',
+  'back extension': 'lever back extension',
+  'step-up': 'dumbbell step-up',
+  'bulgarian split squat': 'barbell single leg split squat',
+  'bench dip': 'three bench dip',
+  'side plank': 'bodyweight incline side plank',
+  'machine chest press': 'lever chest press',
+  'pull-up': 'pull-up',
+  'push-up': 'push-up',
+  'barbell curl': 'barbell curl',
+  'russian twist': 'russian twist',
+  'dead bug': 'dead bug',
+};
+const findEx = name => {
+  const lib = GYM.exerciseLibrary || [];
+  if (!lib.length) return undefined;
+  const raw = String(name || '').trim().toLowerCase();
+  if (!raw) return undefined;
+  let hit = lib.find(e => e.name.toLowerCase() === raw);
+  if (hit) return hit;
+  const alias = EX_ALIAS[raw];
+  if (alias) {
+    hit = lib.find(e => e.name.toLowerCase() === alias);
+    if (hit) return hit;
+  }
+  const tokens = raw.replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(w => w.length > 2);
+  if (!tokens.length) return undefined;
+  let best = null, bestScore = 0;
+  for (const e of lib) {
+    const en = e.name.toLowerCase();
+    let score = 0;
+    for (const t of tokens) if (en.includes(t)) score += 2;
+    if (score > 0 && score >= tokens.length) {
+      if (en.includes(raw)) score += 3;
+      score -= Math.abs(en.length - raw.length) * 0.02;
+      if (score > bestScore) { bestScore = score; best = e; }
+    }
+  }
+  return best || undefined;
+};
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -188,7 +261,7 @@ Ghee,900,0,0,100`.split('\n').map((l, i) => {
   FOODS.push({ id: 'in' + i, name, kcal: +kcal, p: +p, c: +c, f: +f, piece: +piece });
 });
 const allFoods = () => [...S.foods, ...FOODS];
-const PLAN = [['Rest',''],['Push','Bench press,Overhead press,Incline dumbbell press,Triceps pushdown'],['Pull','Lat pulldown,Barbell row,Face pull,Biceps curl'],['Legs','Squat,Romanian deadlift,Leg press,Calf raise'],['Arms','Barbell curl,Skull crusher,Hammer curl,Overhead extension'],['Upper Body','Dumbbell bench press,Seated row,Lateral raise,Pull-up'],['Lower Body','Deadlift,Lunge,Leg curl,Leg extension']];
+const PLAN = [['Rest',''],['Push','Barbell Bench Press,Barbell Seated Overhead Press,Dumbbell Incline Bench Press,Cable Triceps Pushdown (V-Bar)'],['Pull','Cable Lat Pulldown Full Range Of Motion,Barbell Bent Over Row,Cable Kneeling Rear Delt Row (With Rope) (Male),Dumbbell Biceps Curl'],['Legs','Barbell Full Squat,Barbell Romanian Deadlift,Sled 45° Leg Press (Side Pov),Lever Standing Calf Raise'],['Arms','Barbell Curl,Barbell Lying Triceps Extension Skull Crusher,Dumbbell Hammer Curl,Dumbbell Standing Triceps Extension'],['Upper Body','Dumbbell Bench Press,Cable Seated Row,Dumbbell Lateral Raise,Pull-Up'],['Lower Body','Barbell Deadlift,Walking Lunge,Lever Lying Leg Curl,Lever Leg Extension']];
 const plan = d => S.workoutPlans.find(x => x.id === 'd' + d) || { id: 'd' + d, name: PLAN[d][0], ex: PLAN[d][1] ? PLAN[d][1].split(',').map(name => ({ name, sets: 3, reps: 10, rest: 90 })) : [] };
 const active = () => S.workoutSessions.find(x => !x.end);
 const finished = () => S.workoutSessions.filter(x => x.end).sort((a, b) => b.start - a.start);
@@ -214,7 +287,7 @@ const DIETS = { Veg: ['Oats:50,Milk:250,Banana:110','Rice:200,Toor dal:200,Curd:
 const diet = () => get('diet', { meals: {} });
 const logItem = (x, meal) => { const f = allFoods().find(f => f.id === x.foodId); if (!f) return; const k = x.g / 100; return put('foodEntries', { id: uid(), date: day(), meal, foodId: f.id, name: f.name, g: x.g, kcal: f.kcal * k, p: f.p * k, c: f.c * k, f: f.f * k }); };
 const SPLITS = { 'Push Pull Legs': ['Rest','Push','Pull','Legs','Push','Pull','Legs'], 'Bro Split': ['Rest','Chest','Back','Shoulders','Legs','Arms','Core'], 'Upper Lower': ['Rest','Upper','Lower','Rest','Upper','Lower','Rest'], 'Full Body 3 Day': ['Rest','Full','Rest','Full','Rest','Full','Rest'], 'Home, No Gym': ['Rest','Home','Rest','Home','Rest','Home','Rest'] };
-const DAYSET = { Push: 'Bench press,Overhead press,Incline dumbbell press,Lateral raise,Triceps pushdown', Pull: 'Lat pulldown,Barbell row,Seated row,Face pull,Biceps curl', Legs: 'Squat,Romanian deadlift,Leg press,Leg curl,Calf raise', Chest: 'Bench press,Incline dumbbell press,Chest fly,Dips', Back: 'Deadlift,Lat pulldown,Barbell row,Seated row', Shoulders: 'Overhead press,Lateral raise,Rear delt fly,Shrug', Arms: 'Barbell curl,Skull crusher,Hammer curl,Overhead extension', Core: 'Plank,Crunch,Hanging leg raise,Russian twist', Upper: 'Bench press,Barbell row,Overhead press,Lat pulldown,Biceps curl', Lower: 'Squat,Romanian deadlift,Lunge,Leg curl,Calf raise', Full: 'Squat,Bench press,Barbell row,Overhead press,Plank', Home: 'Push-up,Goblet squat,Lunge,Glute bridge,Plank', Rest: '' };
+const DAYSET = { Push: 'Barbell Bench Press,Barbell Seated Overhead Press,Dumbbell Incline Bench Press,Dumbbell Lateral Raise,Cable Triceps Pushdown (V-Bar)', Pull: 'Cable Lat Pulldown Full Range Of Motion,Barbell Bent Over Row,Cable Seated Row,Cable Kneeling Rear Delt Row (With Rope) (Male),Dumbbell Biceps Curl', Legs: 'Barbell Full Squat,Barbell Romanian Deadlift,Sled 45° Leg Press (Side Pov),Lever Lying Leg Curl,Lever Standing Calf Raise', Chest: 'Barbell Bench Press,Dumbbell Incline Bench Press,Cable Middle Fly,Chest Dip', Back: 'Barbell Deadlift,Cable Lat Pulldown Full Range Of Motion,Barbell Bent Over Row,Cable Seated Row', Shoulders: 'Barbell Seated Overhead Press,Dumbbell Lateral Raise,Dumbbell Rear Fly,Barbell Shrug', Arms: 'Barbell Curl,Barbell Lying Triceps Extension Skull Crusher,Dumbbell Hammer Curl,Dumbbell Standing Triceps Extension', Core: 'Weighted Front Plank,Crunch Floor,Hanging Leg Hip Raise,Russian Twist', Upper: 'Barbell Bench Press,Barbell Bent Over Row,Barbell Seated Overhead Press,Cable Lat Pulldown Full Range Of Motion,Dumbbell Biceps Curl', Lower: 'Barbell Full Squat,Barbell Romanian Deadlift,Walking Lunge,Lever Lying Leg Curl,Lever Standing Calf Raise', Full: 'Barbell Full Squat,Barbell Bench Press,Barbell Bent Over Row,Barbell Seated Overhead Press,Weighted Front Plank', Home: 'Push-Up,Dumbbell Goblet Squat,Walking Lunge,Low Glute Bridge On Floor,Weighted Front Plank', Rest: '' };
 const ICONS = [[/egg/i,'🥚'],[/roti|paratha|dosa/i,'🫓'],[/rice|upma|poha/i,'🍚'],[/dal|rajma|chole|soya/i,'🍲'],[/paneer/i,'🧀'],[/chicken/i,'🍗'],[/fish/i,'🐟'],[/milk|curd|whey/i,'🥛'],[/banana/i,'🍌'],[/apple/i,'🍎'],[/oats|idli/i,'🥣'],[/veg/i,'🥗'],[/potato/i,'🥔'],[/peanut|almond/i,'🥜'],[/ghee/i,'🧈']];
 const pic = (id, name) => { const i = S.settings.find(x => x.id === 'img:' + id); return `<span class="pic">${i ? `<img src="${esc(i.img)}" alt="">` : (ICONS.find(x => x[0].test(name)) || [0, '🍽️'])[1]}</span>`; };
 const portion = f => f.piece ? f.piece * (/egg|roti|idli/i.test(f.name) ? 2 : 1) : /milk/i.test(f.name) ? 250 : /rice|dal|rajma|chole|curd|poha|upma|chicken|fish|veg/i.test(f.name) ? 150 : /oats|soya/i.test(f.name) ? 40 : /peanut/i.test(f.name) ? 30 : /ghee/i.test(f.name) ? 5 : 100;

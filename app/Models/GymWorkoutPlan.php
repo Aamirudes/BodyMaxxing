@@ -38,7 +38,7 @@ class GymWorkoutPlan extends Model
             0 => ['Rest', []],
             1 => ['Push Day', ['Barbell Bench Press', 'Barbell Seated Overhead Press', 'Dumbbell Incline Bench Press', 'Dumbbell Lateral Raise', 'Cable Triceps Pushdown (V-Bar)', 'Cable Middle Fly']],
             2 => ['Pull Day', ['Cable Lat Pulldown Full Range Of Motion', 'Barbell Bent Over Row', 'Cable Seated Row', 'Barbell Curl', 'Dumbbell Hammer Curl']],
-            3 => ['Leg Day', ['Barbell Full Squat', 'Barbell Romanian Deadlift', 'Sled 45° Leg Press', 'Walking Lunge', 'Lever Lying Leg Curl', 'Lever Standing Calf Raise']],
+            3 => ['Leg Day', ['Barbell Full Squat', 'Barbell Romanian Deadlift', 'Sled 45° Leg Press (Side Pov)', 'Walking Lunge', 'Lever Lying Leg Curl', 'Lever Standing Calf Raise']],
             4 => ['Push Day B', ['Barbell Incline Bench Press', 'Dumbbell Seated Shoulder Press', 'Lever Seated Fly', 'Cable Lateral Raise', 'Dumbbell Standing Triceps Extension', 'Chest Dip']],
             5 => ['Pull Day B', ['Barbell Deadlift', 'Pull-Up', 'Dumbbell One Arm Bent-Over Row', 'Dumbbell Rear Fly', 'Dumbbell Incline Curl', 'Barbell Shrug']],
             6 => ['Leg Day B', ['Barbell Front Squat', 'Barbell Single Leg Split Squat', 'Lever Leg Extension', 'Lever Seated Leg Curl', 'Lever Seated Calf Raise', 'Weighted Front Plank']],

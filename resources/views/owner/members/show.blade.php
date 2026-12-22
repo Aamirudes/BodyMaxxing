@@ -4,7 +4,7 @@
 @section('content')
 @php
     $waNum = preg_replace('/[^0-9]/', '', $member->whatsapp_number);
-    $welcomeMsg = urlencode("Welcome to {$owner->gym_name}, {$member->name}! Your Member Arena token is: {$member->member_token}. Login at: ".route('member.login'));
+    $welcomeMsg = urlencode("Welcome to {$owner->gym_name}, {$member->name}! Your Member Arena token is: {$member->member_token}. Download the app: https://bodymaxing.vercel.app/");
     $renewMsg = urlencode("Hi {$member->name}, your membership at {$owner->gym_name} expires on ".$member->expiry_date?->format('d M Y').". Please renew soon via UPI or front desk!");
     $initials = collect(explode(' ', trim($member->name)))->map(fn($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('');
 @endphp

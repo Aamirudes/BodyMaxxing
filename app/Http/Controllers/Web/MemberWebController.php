@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class MemberWebController extends Controller
@@ -66,7 +67,9 @@ class MemberWebController extends Controller
             ->values();
 
         $gym = $member->gym;
-        $tracker = MemberTrackerState::query()->where('member_id', $member->id)->first();
+        $tracker = Schema::hasTable('member_tracker_states')
+            ? MemberTrackerState::query()->where('member_id', $member->id)->first()
+            : null;
 
         return [
             'member' => [
@@ -132,6 +135,13 @@ class MemberWebController extends Controller
         $encoded = json_encode($data);
         if ($encoded === false || strlen($encoded) > 12 * 1024 * 1024) {
             return response()->json(['message' => 'Tracker data too large'], 413);
+        }
+
+        if (! Schema::hasTable('member_tracker_states')) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Cloud sync table pending migration. Run: php artisan migrate --force',
+            ], 503);
         }
 
         $state = MemberTrackerState::query()->updateOrCreate(

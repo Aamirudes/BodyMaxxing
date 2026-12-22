@@ -182,6 +182,17 @@
     }
     .bm-cta-main:hover { transform: translateY(-2px); }
     .bm-cta-main:active { transform: scale(.97); }
+    .bm-cta-free {
+        background: #c6f432;
+        color: #07131f;
+        border: 2px solid #c6f432;
+        border-radius: 999px;
+        font-weight: 800;
+        box-shadow: 0 10px 26px rgba(4,40,86,.22);
+        transition: transform .18s, filter .18s;
+    }
+    .bm-cta-free:hover { transform: translateY(-2px); filter: brightness(1.04); }
+    .bm-cta-free:active { transform: scale(.97); }
     body.dark .bm-cta-main {
         background: #fff;
         color: #000;
@@ -307,8 +318,8 @@
             Enter Member Arena <span>›››</span>
         </a>
 
-        <a href="{{ route('member.signup') }}" class="block text-xs font-bold underline underline-offset-4 opacity-95 hover:opacity-100">
-            No gym? Start free home workout →
+        <a href="{{ route('member.signup') }}" class="bm-cta-free w-full py-3.5 px-6 text-base inline-flex items-center justify-center gap-2">
+            No gym? Start free home workout <span>→</span>
         </a>
 
         <div class="grid grid-cols-2 gap-2.5">

@@ -95,99 +95,202 @@ body.dark:before{opacity:.16}body.dark .g,body.dark .days button:not(.on),body.d
 dialog .g,.tiles button{backdrop-filter:none;-webkit-backdrop-filter:none}
 
 /* =========================================================
-   MEMBER THEME 2: CYBER OBSIDIAN (Animated Neon HUD)
+   MEMBER THEME 2: LIQUID VELVET (Fluted Violet Glass & Liquid Pills)
    ========================================================= */
-@keyframes bmAurora{
+@keyframes bmVelvetDrift{
   0%{transform:translate3d(0,0,0) scale(1)}
-  50%{transform:translate3d(-4%,3%,0) scale(1.09)}
-  100%{transform:translate3d(3%,-3%,0) scale(1.04)}
+  50%{transform:translate3d(-3%,2%,0) scale(1.08)}
+  100%{transform:translate3d(3%,-2%,0) scale(1.04)}
 }
-@keyframes bmGridDrift{
-  0%{background-position:0 0,0 0}
-  100%{background-position:36px 36px,36px 36px}
+@keyframes bmRibsShimmer{
+  0%{background-position:0 0}
+  100%{background-position:96px 0}
 }
-@keyframes bmNeonPulse{
-  0%,100%{box-shadow:0 0 18px rgba(0,245,212,.22),inset 0 0 12px rgba(255,46,147,.12)}
-  50%{box-shadow:0 0 30px rgba(0,245,212,.42),inset 0 0 16px rgba(255,46,147,.25)}
-}
+body[data-theme="velvet"],
 body[data-theme="cyber"]{
-  --o:#ff2e93;--ink:#eef8ff;--mute:#8aa6c9;--soft:#111a2e;--card:#0b1222;--line:rgba(0,245,212,.26);
-  background:#06070d;color:#eef8ff;color-scheme:dark;
+  --o:#c364ff;--ink:#f8f4ff;--mute:rgba(235,222,255,.76);--soft:rgba(255,255,255,.11);--card:rgba(255,255,255,.10);--line:rgba(255,255,255,.22);
+  background:linear-gradient(145deg,#2a0778 0%,#4f14bd 42%,#6e28e8 74%,#3c0da2 100%) fixed;
+  color:#f8f4ff;color-scheme:dark;
 }
+body[data-theme="velvet"]:before,
 body[data-theme="cyber"]:before{
   opacity:1;
   background:
-    radial-gradient(circle at 12% 16%,rgba(0,245,212,.30),transparent 38%),
-    radial-gradient(circle at 88% 10%,rgba(255,46,147,.32),transparent 36%),
-    radial-gradient(circle at 80% 90%,rgba(124,58,237,.30),transparent 42%);
-  animation:bmAurora 13s ease-in-out infinite alternate;
+    radial-gradient(circle at 20% 16%,rgba(206,118,255,.46),transparent 42%),
+    radial-gradient(circle at 84% 26%,rgba(232,148,255,.34),transparent 40%),
+    radial-gradient(circle at 72% 84%,rgba(84,22,204,.58),transparent 45%),
+    radial-gradient(circle at 12% 88%,rgba(148,70,255,.36),transparent 40%);
+  animation:bmVelvetDrift 13s ease-in-out infinite alternate;
 }
+/* Fluted vertical glass ribs matching reference screenshot */
+body[data-theme="velvet"]:after,
 body[data-theme="cyber"]:after{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background-image:
-    linear-gradient(rgba(0,245,212,.06) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(0,245,212,.06) 1px,transparent 1px);
-  background-size:36px 36px;
-  animation:bmGridDrift 20s linear infinite;
+  background-image:repeating-linear-gradient(
+    90deg,
+    rgba(255,255,255,.085) 0px,
+    rgba(255,255,255,.02) 3px,
+    rgba(24,4,72,.17) 6px,
+    rgba(255,255,255,.025) 9px,
+    transparent 12px
+  );
+  background-size:96px 100%;
+  animation:bmRibsShimmer 24s linear infinite;
+  opacity:.9;
 }
+body[data-theme="velvet"] .g,
+body[data-theme="velvet"] .days button:not(.on),
+body[data-theme="velvet"] .tiles button:not(.p),
+body[data-theme="velvet"] .bento>*:not(.or):not(.bl):not(.gn),
+body[data-theme="velvet"] .pcard,
 body[data-theme="cyber"] .g,
 body[data-theme="cyber"] .days button:not(.on),
 body[data-theme="cyber"] .tiles button:not(.p),
 body[data-theme="cyber"] .bento>*:not(.or):not(.bl):not(.gn),
 body[data-theme="cyber"] .pcard{
-  background:rgba(10,16,32,.80);
-  border:1px solid rgba(0,245,212,.26);
-  border-radius:12px;
-  box-shadow:inset 0 1px 0 rgba(0,245,212,.22),0 10px 28px rgba(0,0,0,.48);
+  background:linear-gradient(155deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.07) 58%,rgba(176,102,255,.12) 100%);
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:26px;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.06),0 16px 38px rgba(24,4,72,.34);
+  backdrop-filter:blur(26px) saturate(1.45);
+  -webkit-backdrop-filter:blur(26px) saturate(1.45);
 }
+body[data-theme="velvet"] .tiles button:not(.p),
+body[data-theme="cyber"] .tiles button:not(.p){
+  border-radius:16px;
+}
+body[data-theme="velvet"] .days button:not(.on),
+body[data-theme="cyber"] .days button:not(.on){
+  border-radius:16px;
+}
+body[data-theme="velvet"] input,
+body[data-theme="velvet"] select,
+body[data-theme="velvet"] textarea,
+body[data-theme="cyber"] input,
+body[data-theme="cyber"] select,
+body[data-theme="cyber"] textarea{
+  background:rgba(255,255,255,.11);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:14px;
+  color:#f8f4ff;
+}
+body[data-theme="velvet"] input::placeholder,
+body[data-theme="velvet"] textarea::placeholder{color:rgba(235,222,255,.58)}
+body[data-theme="velvet"] select option{background:#3b0ca3;color:#f8f4ff}
+body[data-theme="velvet"] nav,
 body[data-theme="cyber"] nav{
-  background:rgba(7,10,20,.90);
-  border:1px solid rgba(0,245,212,.34);
-  border-radius:18px;
-  box-shadow:0 0 28px rgba(0,245,212,.16),0 12px 32px rgba(0,0,0,.6);
+  background:linear-gradient(180deg,rgba(84,24,188,.60),rgba(48,10,126,.72));
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:999px;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.34),0 16px 36px rgba(20,3,62,.46);
+  backdrop-filter:blur(28px) saturate(1.55);
+  -webkit-backdrop-filter:blur(28px) saturate(1.55);
 }
+body[data-theme="velvet"] nav .on,
 body[data-theme="cyber"] nav .on{
-  background:linear-gradient(135deg,#ff2e93,#9333ea);
-  box-shadow:0 0 18px rgba(255,46,147,.5);
-  border-radius:12px;
+  background:linear-gradient(180deg,#e08aff 0%,#9d48f6 50%,#6b21d6 100%);
+  color:#fff;
+  border-radius:999px;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.55),0 6px 20px rgba(168,76,255,.48);
 }
+body[data-theme="velvet"] .bento .or,
+body[data-theme="velvet"] .macros,
 body[data-theme="cyber"] .bento .or,
 body[data-theme="cyber"] .macros{
-  background:linear-gradient(145deg,#ff2e93,#7c3aed);
-  border:1px solid rgba(255,140,200,.5);
-  border-radius:12px;
-  box-shadow:0 0 28px rgba(255,46,147,.34),inset 0 1px 0 rgba(255,255,255,.32);
+  background:linear-gradient(170deg,#dc82ff 0%,#9a45f5 46%,#5c19c8 100%);
+  border:1px solid rgba(255,255,255,.38);
+  border-radius:26px;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.52),inset 0 -3px 8px rgba(48,8,118,.40),0 16px 36px rgba(154,68,255,.40);
 }
+body[data-theme="velvet"] .bento .bl,
 body[data-theme="cyber"] .bento .bl{
-  background:linear-gradient(145deg,#00d4ff,#004cff);
-  border:1px solid rgba(0,245,212,.5);
-  border-radius:12px;
-  box-shadow:0 0 26px rgba(0,212,255,.30),inset 0 1px 0 rgba(255,255,255,.32);
+  background:linear-gradient(170deg,#7c8dff 0%,#4f3ef0 48%,#2f109e 100%);
+  border:1px solid rgba(255,255,255,.30);
+  border-radius:26px;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.42),0 16px 34px rgba(56,36,204,.38);
 }
+body[data-theme="velvet"] .bento .gn,
 body[data-theme="cyber"] .bento .gn{
-  background:linear-gradient(145deg,#39ff14,#00f5a0);
-  color:#05140b;border:1px solid rgba(255,255,255,.55);
-  border-radius:12px;box-shadow:0 0 24px rgba(0,245,160,.30);
+  background:linear-gradient(160deg,#f5e8ff 0%,#d8a9ff 52%,#a864f7 100%);
+  color:#280860;
+  border:1px solid rgba(255,255,255,.68);
+  border-radius:26px;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.72),0 14px 30px rgba(168,100,247,.34);
 }
+body[data-theme="velvet"] .ring,
 body[data-theme="cyber"] .ring{
-  background:conic-gradient(#00f5d4 calc(var(--v)*1%),rgba(255,255,255,.16) 0);
-  animation:fill 1s ease-out,bmNeonPulse 3s ease-in-out infinite;
+  background:conic-gradient(#f8f4ff calc(var(--v)*1%),rgba(255,255,255,.22) 0);
+  box-shadow:0 0 24px rgba(255,255,255,.25);
 }
-body[data-theme="cyber"] .ring div{background:#090f1f;color:#eef8ff;border:1px solid rgba(0,245,212,.3)}
+body[data-theme="velvet"] .ring div,
+body[data-theme="cyber"] .ring div{
+  background:linear-gradient(160deg,rgba(78,20,174,.88),rgba(48,10,122,.92));
+  color:#f8f4ff;
+  border:1px solid rgba(255,255,255,.28);
+}
+body[data-theme="velvet"] .p,
+body[data-theme="velvet"] [data-a=start],
+body[data-theme="velvet"] .pcard .pbtn,
 body[data-theme="cyber"] .p,
-body[data-theme="cyber"] [data-a=start]{
-  background:linear-gradient(135deg,#ff2e93,#9333ea);
-  border-color:rgba(255,255,255,.28);color:#fff;
-  box-shadow:0 0 18px rgba(255,46,147,.32);
+body[data-theme="cyber"] [data-a=start],
+body[data-theme="cyber"] .pcard .pbtn{
+  background:linear-gradient(180deg,#e08aff 0%,#9d48f6 48%,#6b21d6 100%);
+  border:1px solid rgba(255,255,255,.36);
+  border-radius:999px;
+  color:#fff;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.58),inset 0 -3px 6px rgba(48,8,118,.40),0 10px 26px rgba(160,72,255,.46);
 }
-body[data-theme="cyber"] .days .on{background:linear-gradient(135deg,#00d4ff,#0066ff);box-shadow:0 0 16px rgba(0,212,255,.4)}
-body[data-theme="cyber"] .chip{background:rgba(0,245,212,.12);color:#70ffea;border-color:rgba(0,245,212,.35)}
-body[data-theme="cyber"] .chip.lime{background:#39ff14;color:#05140b;border-color:#39ff14}
-body[data-theme="cyber"] .syncpill{background:rgba(0,245,212,.12);border-color:rgba(0,245,212,.4);color:#70ffea}
-body[data-theme="cyber"] .bar i{background:linear-gradient(90deg,#00f5d4,#ff2e93)}
-body[data-theme="cyber"] .pcard .pimg,body[data-theme="cyber"] .ps-hero{background:#111a2e}
-body[data-theme="cyber"] dialog,body[data-theme="cyber"] #pSheet,body[data-theme="cyber"] .ps-foot{background:#0a1020;border-top:1px solid rgba(0,245,212,.32)}
-body[data-theme="cyber"] .ai-banner{background:linear-gradient(135deg,#00f5d430,#7c3aed66,#ff2e9355)!important;border:1px solid rgba(0,245,212,.5)!important}
+body[data-theme="velvet"] .days .on,
+body[data-theme="cyber"] .days .on{
+  background:linear-gradient(180deg,#e08aff,#8c3df5);
+  border:1px solid rgba(255,255,255,.42);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.55),0 6px 18px rgba(160,72,255,.4);
+}
+body[data-theme="velvet"] .chip,
+body[data-theme="cyber"] .chip{
+  background:rgba(255,255,255,.12);
+  color:#f8f4ff;
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28);
+}
+body[data-theme="velvet"] .chip.lime,
+body[data-theme="cyber"] .chip.lime{
+  background:rgba(255,255,255,.92);
+  color:#4c14b5;
+  border-color:#fff;
+}
+body[data-theme="velvet"] .syncpill,
+body[data-theme="cyber"] .syncpill{
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.30);
+  color:#f8f4ff;
+}
+body[data-theme="velvet"] .bar i,
+body[data-theme="cyber"] .bar i{
+  background:linear-gradient(90deg,#e08aff,#f8f4ff);
+}
+body[data-theme="velvet"] .pcard .pimg,
+body[data-theme="velvet"] .ps-hero,
+body[data-theme="cyber"] .pcard .pimg,
+body[data-theme="cyber"] .ps-hero{
+  background:rgba(255,255,255,.92);
+  border-bottom-color:rgba(255,255,255,.25);
+}
+body[data-theme="velvet"] dialog,
+body[data-theme="velvet"] #pSheet,
+body[data-theme="velvet"] .ps-foot,
+body[data-theme="cyber"] dialog,
+body[data-theme="cyber"] #pSheet,
+body[data-theme="cyber"] .ps-foot{
+  background:linear-gradient(160deg,#5b1fd1 0%,#330a8a 100%);
+  border-top:1px solid rgba(255,255,255,.30);
+}
+body[data-theme="velvet"] .ai-banner,
+body[data-theme="cyber"] .ai-banner{
+  background:linear-gradient(135deg,rgba(220,130,255,.34),rgba(104,32,216,.65))!important;
+  border:1px solid rgba(255,255,255,.36)!important;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.34),0 14px 32px rgba(24,4,72,.36)!important;
+}
 
 /* =========================================================
    MEMBER THEME 3: SOLAR BRUTAL (Editorial Neo-Brutalist Pop)
@@ -262,7 +365,7 @@ body[data-theme="solar"] .ai-banner{background:#161310!important;color:#fffaf0!i
 </style>
 </head>
 <body>
-<script>try{const th=localStorage.getItem('bm_theme')||'sky';document.body.dataset.theme=th;if(localStorage.getItem('bm_dark')==='1')document.body.classList.add('dark');}catch(e){}</script>
+<script>try{const raw=localStorage.getItem('bm_theme')||'sky';const th=raw==='cyber'?'velvet':raw;document.body.dataset.theme=th;if(localStorage.getItem('bm_dark')==='1')document.body.classList.add('dark');}catch(e){}</script>
 <main id="app">Loading…</main>
 <nav id="nav"></nav>
 <button id="rest" class="p" data-a="stopRest" hidden></button>
@@ -672,7 +775,7 @@ const V = {
     const k = [...Array(14)].map((_, i) => R(totals(day(back(13 - i))).kcal));
     return card('Cloud Sync & Account', `<div class="row"><span>${esc(GYM.member.name)}<br><small>${esc(GYM.gym?.gymName || '')} · Token ${esc(GYM.member.memberToken)}</small></span><span class="chip ok">☁ ${syncState}</span></div><div class="row">${btn('syncNow', 'Sync Now', '', 'p')}${btn('logout', 'Sign Out')}</div>`) +
       card('My Trainer Plan', btn('begin', 'Run setup wizard', 'style="width:100%"', 'p') + `<div class="row">${btn('numbers','🧮 My Numbers')}${btn('targets','Daily targets')}</div>`) +
-      card('App', btn('themeStudio', '✨ Theme Studio (Sky · Cyber · Solar)', 'style="width:100%;margin-bottom:8px"', 'p') + `<div class="row">${btn('theme', isDark() ? '☀️ Light mode' : '🌙 Dark mode')}${btn('reminders','⏰ Reminders')}${btn('accent','🎨 Colour')}</div>`) +
+      card('App', btn('themeStudio', '✨ Theme Studio (Sky · Velvet · Solar)', 'style="width:100%;margin-bottom:8px"', 'p') + `<div class="row">${btn('theme', isDark() ? '☀️ Light mode' : '🌙 Dark mode')}${btn('reminders','⏰ Reminders')}${btn('accent','🎨 Colour')}</div>`) +
       card('Calories, last 14 days', chart(k)) +
       card('Body weight (kg)', chart(weights().map(x => x.kg)) + btn('weight', 'Log weight', 'style="margin-top:8px"', 'p')) +
       card('Backup & Data', `<div class="row">${btn('backup','Back up','','p')}${btn('restore','Restore')}${btn('reset','Reset')}</div>`);
@@ -683,12 +786,12 @@ const NAV = { Home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z', Nutrition:'M7 3v18M4 3v5a3 3
 let shown;
 function curThemeStyle() {
   const saved = get('themeStyle', null)?.theme;
-  if (saved) return saved;
-  try { return localStorage.getItem('bm_theme') || 'sky'; } catch { return 'sky'; }
+  if (saved) return saved === 'cyber' ? 'velvet' : saved;
+  try { const t = localStorage.getItem('bm_theme') || 'sky'; return t === 'cyber' ? 'velvet' : t; } catch { return 'sky'; }
 }
 const APP_THEMES = [
   { id:'sky', name:'Sky Glass', tag:'Default', desc:'Frosted sky-blue bento glass, cobalt & orange.', pv:'background:linear-gradient(135deg,#bfe3ff,#edf6ff);border:1.5px solid #fff;', dots:['#e8590c','#2f86ff','#a5e94d'] },
-  { id:'cyber', name:'Cyber Obsidian', tag:'Animated HUD', desc:'Drifting neon aurora, cyber grid, magenta & volt mint.', pv:'background:radial-gradient(circle at 20% 20%,rgba(0,245,212,.6),transparent 55%),radial-gradient(circle at 85% 80%,rgba(255,46,147,.7),#06070d 65%);border:1.5px solid #00f5d4;', dots:['#ff2e93','#00f5d4','#39ff14'] },
+  { id:'velvet', name:'Liquid Velvet', tag:'Liquid Glass', desc:'Fluted violet glass, royal indigo gradients & glossy orchid pills.', pv:'background:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 2px,transparent 2px 5px),radial-gradient(circle at 25% 25%,#d880ff,#5a1bd0 60%,#2c077a);border:1.5px solid rgba(255,255,255,.45);', dots:['#df88ff','#8b3bf5','#f3e4ff'] },
   { id:'solar', name:'Solar Brutal', tag:'Editorial Pop', desc:'Warm paper grain, bold ink borders & tactile offset shadows.', pv:'background:#f6eee0;border:2.5px solid #161310;box-shadow:3px 3px 0 #161310;', dots:['#ff5a1f','#1b4dff','#c7f464'] },
 ];
 function render() {

@@ -93,10 +93,176 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .g,.bento>*,nav{backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
 body.dark:before{opacity:.16}body.dark .g,body.dark .days button:not(.on),body.dark .tiles button:not(.p),body.dark .bento>*:not(.or):not(.bl):not(.gn),body.dark nav{background:#ffffff12;border-color:#ffffff24;box-shadow:none}body.dark nav{background:#122339ee}body.dark .bento .or,body.dark .macros{background:var(--o)}body.dark .bento .bl{background:linear-gradient(160deg,#2f86ff,#0b55e0)}
 dialog .g,.tiles button{backdrop-filter:none;-webkit-backdrop-filter:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* =========================================================
+   MEMBER THEME 2: CYBER OBSIDIAN (Animated Neon HUD)
+   ========================================================= */
+@keyframes bmAurora{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(-4%,3%,0) scale(1.09)}
+  100%{transform:translate3d(3%,-3%,0) scale(1.04)}
+}
+@keyframes bmGridDrift{
+  0%{background-position:0 0,0 0}
+  100%{background-position:36px 36px,36px 36px}
+}
+@keyframes bmNeonPulse{
+  0%,100%{box-shadow:0 0 18px rgba(0,245,212,.22),inset 0 0 12px rgba(255,46,147,.12)}
+  50%{box-shadow:0 0 30px rgba(0,245,212,.42),inset 0 0 16px rgba(255,46,147,.25)}
+}
+body[data-theme="cyber"]{
+  --o:#ff2e93;--ink:#eef8ff;--mute:#8aa6c9;--soft:#111a2e;--card:#0b1222;--line:rgba(0,245,212,.26);
+  background:#06070d;color:#eef8ff;color-scheme:dark;
+}
+body[data-theme="cyber"]:before{
+  opacity:1;
+  background:
+    radial-gradient(circle at 12% 16%,rgba(0,245,212,.30),transparent 38%),
+    radial-gradient(circle at 88% 10%,rgba(255,46,147,.32),transparent 36%),
+    radial-gradient(circle at 80% 90%,rgba(124,58,237,.30),transparent 42%);
+  animation:bmAurora 13s ease-in-out infinite alternate;
+}
+body[data-theme="cyber"]:after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,245,212,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,245,212,.06) 1px,transparent 1px);
+  background-size:36px 36px;
+  animation:bmGridDrift 20s linear infinite;
+}
+body[data-theme="cyber"] .g,
+body[data-theme="cyber"] .days button:not(.on),
+body[data-theme="cyber"] .tiles button:not(.p),
+body[data-theme="cyber"] .bento>*:not(.or):not(.bl):not(.gn),
+body[data-theme="cyber"] .pcard{
+  background:rgba(10,16,32,.80);
+  border:1px solid rgba(0,245,212,.26);
+  border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(0,245,212,.22),0 10px 28px rgba(0,0,0,.48);
+}
+body[data-theme="cyber"] nav{
+  background:rgba(7,10,20,.90);
+  border:1px solid rgba(0,245,212,.34);
+  border-radius:18px;
+  box-shadow:0 0 28px rgba(0,245,212,.16),0 12px 32px rgba(0,0,0,.6);
+}
+body[data-theme="cyber"] nav .on{
+  background:linear-gradient(135deg,#ff2e93,#9333ea);
+  box-shadow:0 0 18px rgba(255,46,147,.5);
+  border-radius:12px;
+}
+body[data-theme="cyber"] .bento .or,
+body[data-theme="cyber"] .macros{
+  background:linear-gradient(145deg,#ff2e93,#7c3aed);
+  border:1px solid rgba(255,140,200,.5);
+  border-radius:12px;
+  box-shadow:0 0 28px rgba(255,46,147,.34),inset 0 1px 0 rgba(255,255,255,.32);
+}
+body[data-theme="cyber"] .bento .bl{
+  background:linear-gradient(145deg,#00d4ff,#004cff);
+  border:1px solid rgba(0,245,212,.5);
+  border-radius:12px;
+  box-shadow:0 0 26px rgba(0,212,255,.30),inset 0 1px 0 rgba(255,255,255,.32);
+}
+body[data-theme="cyber"] .bento .gn{
+  background:linear-gradient(145deg,#39ff14,#00f5a0);
+  color:#05140b;border:1px solid rgba(255,255,255,.55);
+  border-radius:12px;box-shadow:0 0 24px rgba(0,245,160,.30);
+}
+body[data-theme="cyber"] .ring{
+  background:conic-gradient(#00f5d4 calc(var(--v)*1%),rgba(255,255,255,.16) 0);
+  animation:fill 1s ease-out,bmNeonPulse 3s ease-in-out infinite;
+}
+body[data-theme="cyber"] .ring div{background:#090f1f;color:#eef8ff;border:1px solid rgba(0,245,212,.3)}
+body[data-theme="cyber"] .p,
+body[data-theme="cyber"] [data-a=start]{
+  background:linear-gradient(135deg,#ff2e93,#9333ea);
+  border-color:rgba(255,255,255,.28);color:#fff;
+  box-shadow:0 0 18px rgba(255,46,147,.32);
+}
+body[data-theme="cyber"] .days .on{background:linear-gradient(135deg,#00d4ff,#0066ff);box-shadow:0 0 16px rgba(0,212,255,.4)}
+body[data-theme="cyber"] .chip{background:rgba(0,245,212,.12);color:#70ffea;border-color:rgba(0,245,212,.35)}
+body[data-theme="cyber"] .chip.lime{background:#39ff14;color:#05140b;border-color:#39ff14}
+body[data-theme="cyber"] .syncpill{background:rgba(0,245,212,.12);border-color:rgba(0,245,212,.4);color:#70ffea}
+body[data-theme="cyber"] .bar i{background:linear-gradient(90deg,#00f5d4,#ff2e93)}
+body[data-theme="cyber"] .pcard .pimg,body[data-theme="cyber"] .ps-hero{background:#111a2e}
+body[data-theme="cyber"] dialog,body[data-theme="cyber"] #pSheet,body[data-theme="cyber"] .ps-foot{background:#0a1020;border-top:1px solid rgba(0,245,212,.32)}
+body[data-theme="cyber"] .ai-banner{background:linear-gradient(135deg,#00f5d430,#7c3aed66,#ff2e9355)!important;border:1px solid rgba(0,245,212,.5)!important}
+
+/* =========================================================
+   MEMBER THEME 3: SOLAR BRUTAL (Editorial Neo-Brutalist Pop)
+   ========================================================= */
+@keyframes bmSunFloat{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  100%{transform:translate3d(3%,-2%,0) scale(1.07)}
+}
+body[data-theme="solar"]{
+  --o:#ff5a1f;--ink:#161310;--mute:#5a5043;--soft:#ede2cf;--card:#fffaf0;--line:#161310;
+  background:#f6eee0;color:#161310;color-scheme:light;
+}
+body[data-theme="solar"]:before{
+  opacity:.95;
+  background:
+    radial-gradient(circle at 88% 12%,rgba(255,174,66,.46),transparent 36%),
+    radial-gradient(circle at 6% 62%,rgba(255,90,31,.24),transparent 38%),
+    radial-gradient(circle at 84% 88%,rgba(199,244,100,.42),transparent 34%);
+  animation:bmSunFloat 11s ease-in-out infinite alternate;
+}
+body[data-theme="solar"]:after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(22,19,16,.13) 1px,transparent 1px);
+  background-size:16px 16px;
+}
+body[data-theme="solar"].dark{
+  --ink:#fbf3e4;--mute:#c9bba4;--soft:#2a241d;--card:#1f1a15;--line:#f4a261;
+  background:#14110e;color:#fbf3e4;color-scheme:dark;
+}
+body[data-theme="solar"].dark:after{background-image:radial-gradient(rgba(251,243,228,.09) 1px,transparent 1px)}
+body[data-theme="solar"] h1{font-weight:900;letter-spacing:-.035em}
+body[data-theme="solar"] .g,
+body[data-theme="solar"] .days button:not(.on),
+body[data-theme="solar"] .tiles button:not(.p),
+body[data-theme="solar"] .bento>*:not(.or):not(.bl):not(.gn),
+body[data-theme="solar"] .pcard{
+  background:var(--card);
+  border:2.5px solid var(--line);
+  border-radius:16px;
+  box-shadow:4px 4px 0 var(--line);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+body[data-theme="solar"] nav{
+  background:var(--card);
+  border:2.5px solid var(--line);
+  border-radius:20px;
+  box-shadow:4px 4px 0 var(--line);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+body[data-theme="solar"] nav .on{background:#ff5a1f;color:#fff;border:2px solid #161310;box-shadow:2px 2px 0 #161310;border-radius:13px}
+body[data-theme="solar"] .bento .or,
+body[data-theme="solar"] .macros{background:#ff5a1f;color:#fff;border:2.5px solid #161310;box-shadow:4px 4px 0 #161310}
+body[data-theme="solar"] .bento .bl{background:#1b4dff;color:#fff;border:2.5px solid #161310;box-shadow:4px 4px 0 #161310}
+body[data-theme="solar"] .bento .gn{background:#c7f464;color:#161310;border:2.5px solid #161310;box-shadow:4px 4px 0 #161310}
+body[data-theme="solar"] .ring{border:2.5px solid #161310;background:conic-gradient(#161310 calc(var(--v)*1%),#ffffffaa 0)}
+body[data-theme="solar"] .ring div{border:2px solid #161310;background:#fffaf0;color:#161310}
+body[data-theme="solar"] button:active{transform:translate(2px,2px) scale(1)}
+body[data-theme="solar"] .p,
+body[data-theme="solar"] [data-a=start]{background:#ff5a1f;border:2px solid #161310;color:#fff;box-shadow:3px 3px 0 #161310;font-weight:800}
+body[data-theme="solar"] .days .on{background:#161310;color:#c7f464;border:2px solid #161310;box-shadow:2px 2px 0 #ff5a1f}
+body[data-theme="solar"] .chip{border:1.5px solid var(--line);box-shadow:2px 2px 0 var(--line);transform:rotate(-1deg);font-weight:800}
+body[data-theme="solar"] .syncpill{background:#c7f464;border:1.5px solid #161310;color:#161310;box-shadow:2px 2px 0 #161310}
+body[data-theme="solar"] .bar{border:1.5px solid var(--line)}
+body[data-theme="solar"] .bar i{background:#ff5a1f}
+body[data-theme="solar"] dialog,body[data-theme="solar"] #pSheet,body[data-theme="solar"] .ps-foot{background:var(--card);border-top:3px solid var(--line)}
+body[data-theme="solar"] .ai-banner{background:#161310!important;color:#fffaf0!important;border:2.5px solid #161310!important;box-shadow:4px 4px 0 #ff5a1f!important}
+
+/* Visual Theme Picker Cards */
+.ts-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:16px;border:2px solid var(--line);background:var(--soft);margin-bottom:9px;min-height:0}
+.ts-card.on{border-color:var(--o);box-shadow:0 0 0 3px rgba(232,89,12,.18)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}body:before,body:after{animation:none!important}}
 </style>
 </head>
 <body>
+<script>try{const th=localStorage.getItem('bm_theme')||'sky';document.body.dataset.theme=th;if(localStorage.getItem('bm_dark')==='1')document.body.classList.add('dark');}catch(e){}</script>
 <main id="app">Loading…</main>
 <nav id="nav"></nav>
 <button id="rest" class="p" data-a="stopRest" hidden></button>
@@ -376,7 +542,7 @@ function plate() {
 }
 
 const LIB = { Chest:'Bench press,Incline bench press,Decline bench press,Dumbbell bench press,Incline dumbbell press,Chest fly,Cable crossover,Pec deck,Push-up,Dips,Machine chest press',Back:'Deadlift,Pull-up,Chin-up,Lat pulldown,Barbell row,Dumbbell row,Seated row,T-bar row,Straight-arm pulldown,Back extension,Rack pull',Shoulders:'Overhead press,Dumbbell shoulder press,Arnold press,Lateral raise,Front raise,Rear delt fly,Face pull,Upright row,Shrug',Biceps:'Biceps curl,Barbell curl,Hammer curl,Preacher curl,Incline curl,Concentration curl,Cable curl',Triceps:'Triceps pushdown,Skull crusher,Overhead extension,Close-grip bench press,Triceps kickback,Bench dip',Legs:'Squat,Front squat,Goblet squat,Hack squat,Leg press,Lunge,Bulgarian split squat,Step-up,Leg extension,Leg curl,Romanian deadlift,Hip thrust,Glute bridge,Calf raise,Seated calf raise',Core:'Plank,Side plank,Crunch,Cable crunch,Hanging leg raise,Russian twist,Ab wheel,Dead bug,Mountain climber' };
-const TOOLS = [['numbers','🧮','My Numbers'],['diet','🍱','My Diet'],['splits','🔁','Splits'],['reminders','⏰','Reminders'],['theme','🌙','Dark mode'],['lib','📚','Exercises'],['cardio','🏃','Cardio'],['sleep','😴','Sleep'],['measure','📏','Body'],['supps','💊','Supplements'],['notes','📝','Notes'],['cal','📅','Calendar'],['stopwatch','⏱️','Stopwatch'],['plates','🏋️','Plates'],['orm','💪','1RM'],['bmr','🔥','BMI, BMR'],['csv','📤','CSV export'],['photos','📸','Photos'],['records','🥇','Records'],['badges','🏆','Badges'],['hiit','⚡','HIIT'],['quickrest','⏳','Rest'],['warmup','🔥','Warm-up'],['copyday','📋','Copy yday'],['share','📣','Share'],['accent','🎨','Colour']];
+const TOOLS = [['themeStudio','✨','Themes'],['numbers','🧮','My Numbers'],['diet','🍱','My Diet'],['splits','🔁','Splits'],['reminders','⏰','Reminders'],['theme','🌙','Dark mode'],['lib','📚','Exercises'],['cardio','🏃','Cardio'],['sleep','😴','Sleep'],['measure','📏','Body'],['supps','💊','Supplements'],['notes','📝','Notes'],['cal','📅','Calendar'],['stopwatch','⏱️','Stopwatch'],['plates','🏋️','Plates'],['orm','💪','1RM'],['bmr','🔥','BMI, BMR'],['csv','📤','CSV export'],['photos','📸','Photos'],['records','🥇','Records'],['badges','🏆','Badges'],['hiit','⚡','HIIT'],['quickrest','⏳','Rest'],['warmup','🔥','Warm-up'],['copyday','📋','Copy yday'],['share','📣','Share'],['accent','🎨','Colour']];
 
 const ART = '<svg viewBox="0 0 300 240" aria-hidden="true"><circle cx="70" cy="60" r="48" fill="#7dd3fc"/><circle cx="220" cy="130" r="86" fill="#cfe9ff"/><path d="M0 235q30-90 70 0zM225 235q40-110 75 0z" fill="#93c5fd"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M125 222l5-50 22-22 22 22 6 50" stroke="#1f6bff" stroke-width="18"/><path d="M152 150V102" stroke="#0b5cad" stroke-width="30"/><path d="M148 108l-38-8V58M158 108l38-8V58" stroke="#f2a67c" stroke-width="12"/><path d="M62 56h182" stroke="#171a21" stroke-width="7"/><path d="M68 34v44M82 40v32M238 34v44M224 40v32" stroke="#171a21" stroke-width="11"/><circle cx="153" cy="78" r="17" fill="#f2a67c"/></g></svg>';
 const DEF = { name: BOOT.member.name, age:'', h:'', w:'', sex:'Male', goal:'Build muscle', level:'Beginner', days:'4', gear:'Gym', food:'Veg', pain:'None' };
@@ -430,11 +596,11 @@ const V = {
     const tile = (act, label, val, cls = '', extra = '') => `<button class="${cls}" data-a="${act}" ${extra}><small>${label}</small><b>${val}</b></button>`;
     const displayName = esc(get('user', { name: GYM.member.name }).name);
     const gymBanner = `<div class="g" style="padding:12px 14px"><div class="row" style="margin:0"><div><span class="chip ${GYM.member.isActive ? 'ok' : 'bad'}">${GYM.member.isActive ? 'Gym Active' : 'Expired'}</span> <span class="chip lime">🔥 ${GYM.member.streakCurrent}d</span><br><small>${esc(GYM.gym?.gymName || '')} · ${GYM.activeCount} training now</small></div>${btn('quickCheckin', GYM.checkedInToday ? 'Checked In ✓' : 'Check In', '', GYM.checkedInToday ? '' : 'p')}</div></div>`;
-    return `<div class="head"><div><h1 style="margin:0">Hi ${displayName}!</h1><p class="m">Let's get bigger 💪 <span id="sync-pill" class="syncpill">☁ ${syncState}</span></p></div>${btn('go','☺','data-v="Profile" aria-label="Profile"')}</div><div style="height:12px"></div>` +
+    return `<div class="head"><div><h1 style="margin:0">Hi ${displayName}!</h1><p class="m">Let's get bigger 💪 <span id="sync-pill" class="syncpill">☁ ${syncState}</span></p></div><div style="display:flex;gap:8px;align-items:center">${btn('themeStudio','✨','aria-label="Themes" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"')}${btn('go','☺','data-v="Profile" aria-label="Profile"')}</div></div><div style="height:12px"></div>` +
       gymBanner +
       `<div class="days">${[6,5,4,3,2,1,0].map(n => { const d = back(n); return btn('dayview', `${d.toLocaleDateString('en',{weekday:'short'})}<b>${d.getDate()}</b>`, `data-v="${day(d)}"`, n ? '' : 'on'); }).join('')}</div>` +
       quickBar +
-      `<button data-a="scanFood" class="g" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0f2d4e,#1f6bff);color:#fff;border-color:#ffffff66;padding:14px 16px;margin-bottom:12px"><span style="text-align:left"><b style="display:block;font-size:16px">📸 AI Food Plate Scanner</b><small style="color:#dbeafe">Snap thali, roti, dal or meal → instant macros</small></span><span class="chip lime">AI</span></button>` +
+      `<button data-a="scanFood" class="g ai-banner" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0f2d4e,#1f6bff);color:#fff;border-color:#ffffff66;padding:14px 16px;margin-bottom:12px"><span style="text-align:left"><b style="display:block;font-size:16px">📸 AI Food Plate Scanner</b><small style="color:#dbeafe">Snap thali, roti, dal or meal → instant macros</small></span><span class="chip lime">AI</span></button>` +
       `<div class="bento">
         <button class="or tall" data-a="addFood"><small>Calories</small><div class="ring" style="--v:${Math.min(100, t.kcal / g.kcal * 100)}"><div><b>${R(Math.abs(g.kcal - t.kcal))}</b><small>${t.kcal > g.kcal ? 'over' : 'left'}</small></div></div><small>Tap to add food</small></button>
         ${tile('sleep', 'Sleep', sl ? (sl.min / 60).toFixed(1) + ' h' : 'Add')}
@@ -506,7 +672,7 @@ const V = {
     const k = [...Array(14)].map((_, i) => R(totals(day(back(13 - i))).kcal));
     return card('Cloud Sync & Account', `<div class="row"><span>${esc(GYM.member.name)}<br><small>${esc(GYM.gym?.gymName || '')} · Token ${esc(GYM.member.memberToken)}</small></span><span class="chip ok">☁ ${syncState}</span></div><div class="row">${btn('syncNow', 'Sync Now', '', 'p')}${btn('logout', 'Sign Out')}</div>`) +
       card('My Trainer Plan', btn('begin', 'Run setup wizard', 'style="width:100%"', 'p') + `<div class="row">${btn('numbers','🧮 My Numbers')}${btn('targets','Daily targets')}</div>`) +
-      card('App', `<div class="row">${btn('theme', isDark() ? '☀️ Light mode' : '🌙 Dark mode')}${btn('reminders','⏰ Reminders')}${btn('accent','🎨 Colour')}</div>`) +
+      card('App', btn('themeStudio', '✨ Theme Studio (Sky · Cyber · Solar)', 'style="width:100%;margin-bottom:8px"', 'p') + `<div class="row">${btn('theme', isDark() ? '☀️ Light mode' : '🌙 Dark mode')}${btn('reminders','⏰ Reminders')}${btn('accent','🎨 Colour')}</div>`) +
       card('Calories, last 14 days', chart(k)) +
       card('Body weight (kg)', chart(weights().map(x => x.kg)) + btn('weight', 'Log weight', 'style="margin-top:8px"', 'p')) +
       card('Backup & Data', `<div class="row">${btn('backup','Back up','','p')}${btn('restore','Restore')}${btn('reset','Reset')}</div>`);
@@ -515,12 +681,29 @@ const V = {
 
 const NAV = { Home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z', Nutrition:'M7 3v18M4 3v5a3 3 0 006 0V3M18 21V3c-3 2-4 6-3 10h3', Workout:'M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10', Gym:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z', Profile:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0' };
 let shown;
+function curThemeStyle() {
+  const saved = get('themeStyle', null)?.theme;
+  if (saved) return saved;
+  try { return localStorage.getItem('bm_theme') || 'sky'; } catch { return 'sky'; }
+}
+const APP_THEMES = [
+  { id:'sky', name:'Sky Glass', tag:'Default', desc:'Frosted sky-blue bento glass, cobalt & orange.', pv:'background:linear-gradient(135deg,#bfe3ff,#edf6ff);border:1.5px solid #fff;', dots:['#e8590c','#2f86ff','#a5e94d'] },
+  { id:'cyber', name:'Cyber Obsidian', tag:'Animated HUD', desc:'Drifting neon aurora, cyber grid, magenta & volt mint.', pv:'background:radial-gradient(circle at 20% 20%,rgba(0,245,212,.6),transparent 55%),radial-gradient(circle at 85% 80%,rgba(255,46,147,.7),#06070d 65%);border:1.5px solid #00f5d4;', dots:['#ff2e93','#00f5d4','#39ff14'] },
+  { id:'solar', name:'Solar Brutal', tag:'Editorial Pop', desc:'Warm paper grain, bold ink borders & tactile offset shadows.', pv:'background:#f6eee0;border:2.5px solid #161310;box-shadow:3px 3px 0 #161310;', dots:['#ff5a1f','#1b4dff','#c7f464'] },
+];
 function render() {
+  const th = curThemeStyle();
+  document.body.dataset.theme = th;
+  try { localStorage.setItem('bm_theme', th); } catch {}
   document.body.classList.toggle('dark', isDark());
   try { localStorage.setItem('bm_dark', isDark() ? '1' : '0'); } catch {}
-  const acc = get('accent', { c: '#e8590c' }).c;
-  document.documentElement.style.setProperty('--o', acc);
-  try { localStorage.setItem('bm_accent', acc); } catch {}
+  if (th === 'sky') {
+    const acc = get('accent', { c: '#e8590c' }).c;
+    document.documentElement.style.setProperty('--o', acc);
+    try { localStorage.setItem('bm_accent', acc); } catch {}
+  } else {
+    document.documentElement.style.removeProperty('--o');
+  }
   $('#app').className = shown === tab ? '' : 'enter';
   shown = tab;
   $('#app').innerHTML = (tab === 'Home' ? '' : `<h1>${tab}</h1>`) + V[tab]();
@@ -679,6 +862,18 @@ const A = {
   targets: () => { const g = cfg(); sheet('Daily targets', [['kcal','Calories',g.kcal],['protein','Protein g',g.protein],['carbs','Carbs g',g.carbs],['fat','Fat g',g.fat],['water','Water ml',g.water],['weekly','Workouts per week',g.weekly]], o => { if (Object.values(o).some(v => v < 1)) { toast('Targets must be at least 1'); return false; } return put('settings', { id: 'main', ...o }); }); },
   dayview: d => { const t = totals(d.v), w = finished().filter(x => day(new Date(x.start)) === d.v); panel(d.v, macros(t) + `<p>${R(t.kcal)} kcal, ${t.e.length} foods, ${w.length} workouts</p>` + t.e.map(x => `<div class="row"><span>${esc(x.name)}</span><small>${R(x.kcal)} kcal</small></div>`).join('')); },
   theme: async () => { await put('settings', { id: 'theme', dark: !isDark() }); render(); },
+  themeStudio: () => {
+    const cur = curThemeStyle();
+    panel('✨ Theme Studio', `<p class="m" style="margin-bottom:12px">Pick your vibe — transforms colors, cards, animations &amp; controls instantly.</p>` + APP_THEMES.map(t => `<button type="button" class="ts-card ${cur === t.id ? 'on' : ''}" data-a="setThemeStyle" data-v="${t.id}"><div style="width:62px;height:50px;border-radius:12px;flex-shrink:0;position:relative;${t.pv}"><div style="position:absolute;bottom:5px;left:5px;display:flex;gap:3px">${t.dots.map(c => `<span style="width:10px;height:10px;border-radius:99px;background:${c};border:1px solid rgba(0,0,0,.2)"></span>`).join('')}</div></div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px"><b style="font-size:14.5px">${t.name}</b><span class="chip" style="font-size:9.5px;padding:2px 7px;transform:none;box-shadow:none">${t.tag}</span></div><small style="display:block;margin-top:2px;font-size:11.5px;line-height:1.3">${t.desc}</small></div><span style="width:24px;height:24px;border-radius:99px;display:grid;place-items:center;flex-shrink:0;font-size:12px;font-weight:800;${cur === t.id ? 'background:var(--o);color:#fff' : 'border:1.5px solid var(--line)'}">${cur === t.id ? '✓' : ''}</span></button>`).join(''));
+  },
+  setThemeStyle: async d => {
+    await put('settings', { id: 'themeStyle', theme: d.v });
+    try { localStorage.setItem('bm_theme', d.v); } catch {}
+    document.body.dataset.theme = d.v;
+    render();
+    A.themeStudio();
+    toast((APP_THEMES.find(x => x.id === d.v)?.name || 'Theme') + ' activated ✨');
+  },
   accent: () => panel('App colour', `<div class="tiles">${['#e8590c','#1d4ed8','#0369a1','#6d28d9','#047857','#b91c1c'].map(c => btn('setAccent','●',`data-v="${c}" style="background:${c};color:#fff"`)).join('')}</div>`),
   setAccent: async d => { await put('settings', { id: 'accent', c: d.v }); $('#dlg').close(); render(); },
   numbers: () => { const u = me(); if (!u) { $('#dlg').open && $('#dlg').close(); return A.begin(); } const n = nums(u), row = (a, b, c = '') => `<div class="row"><span>${a}${c ? `<br><small>${c}</small>` : ''}</span><b>${b}</b></div>`; panel('My Numbers', `<label>Activity outside gym<div class="tiles">${[['Low','Sitting'],['Medium','Walk/sport'],['High','Active']].map(([k, t]) => btn('act', `${k}<br>${t}`, `data-v="${k}"`, k === n.act ? 'p' : '')).join('')}</div></label><div class="g">${row('Maintenance', n.keep + ' kcal', n.how)}${row(u.goal, (n.extra > 0 ? '+' : '') + n.extra + ' kcal')}${row('Eat daily', n.kcal + ' kcal')}</div><div class="g">${row('Protein', n.protein + ' g')}${row('Fat', n.fat + ' g')}${row('Carbs', n.carbs + ' g')}${row('Water', (n.water / 1000).toFixed(1) + ' L')}${row('BMI', n.bmi)}</div>${btn('useNums','Use these targets','style="width:100%"','p')}`); },

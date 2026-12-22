@@ -201,6 +201,7 @@ CREATE TABLE IF NOT EXISTS `products` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `gym_id` bigint unsigned NOT NULL,
   `name` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
   `image_url` varchar(255) DEFAULT NULL,
   `price` decimal(10,2) NOT NULL DEFAULT 0.00,
   `type` enum('ready-to-sell','prebooking','pt-package') NOT NULL,
@@ -212,6 +213,38 @@ CREATE TABLE IF NOT EXISTS `products` (
   PRIMARY KEY (`id`),
   KEY `products_gym_id_type_index` (`gym_id`,`type`),
   CONSTRAINT `products_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `store_orders` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `order_code` varchar(20) NOT NULL,
+  `gym_id` bigint unsigned NOT NULL,
+  `member_id` bigint unsigned NOT NULL,
+  `product_id` bigint unsigned DEFAULT NULL,
+  `product_name` varchar(255) NOT NULL,
+  `product_type` varchar(30) NOT NULL DEFAULT 'ready-to-sell',
+  `product_image_url` varchar(500) DEFAULT NULL,
+  `variant_label` varchar(80) DEFAULT NULL,
+  `unit_price` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `quantity` int unsigned NOT NULL DEFAULT 1,
+  `total_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `fulfillment` varchar(30) NOT NULL DEFAULT 'self_pickup',
+  `payment_method` varchar(30) NOT NULL DEFAULT 'pay_at_gym',
+  `payment_status` varchar(30) NOT NULL DEFAULT 'unpaid',
+  `utr_number` varchar(80) DEFAULT NULL,
+  `notes` varchar(300) DEFAULT NULL,
+  `status` varchar(30) NOT NULL DEFAULT 'pending',
+  `pt_credited` tinyint(1) NOT NULL DEFAULT 0,
+  `picked_up_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `store_orders_order_code_unique` (`order_code`),
+  KEY `store_orders_gym_id_status_index` (`gym_id`,`status`),
+  KEY `store_orders_member_id_created_at_index` (`member_id`,`created_at`),
+  CONSTRAINT `store_orders_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `store_orders_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `store_orders_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `member_tracker_states` (

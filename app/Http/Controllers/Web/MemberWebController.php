@@ -9,11 +9,14 @@ use App\Models\GymWorkoutPlan;
 use App\Models\Member;
 use App\Models\MemberTrackerState;
 use App\Models\Product;
+use App\Models\StoreOrder;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class MemberWebController extends Controller
@@ -67,6 +70,16 @@ class MemberWebController extends Controller
             ->get()
             ->map(fn (Product $p) => $p->toApiArray())
             ->values();
+
+        $orders = Schema::hasTable('store_orders')
+            ? StoreOrder::query()
+                ->where('member_id', $member->id)
+                ->latest()
+                ->limit(30)
+                ->get()
+                ->map(fn (StoreOrder $o) => $o->toApiArray())
+                ->values()
+            : collect();
 
         $gym = $member->gym;
         $tracker = Schema::hasTable('member_tracker_states')
@@ -134,6 +147,7 @@ class MemberWebController extends Controller
             'leaderboard' => $leaderboard,
             'monthLabel' => Carbon::now($tz)->format('F Y'),
             'products' => $products,
+            'orders' => $orders,
             'exerciseLibrary' => $exerciseLibrary,
             'gymPlan' => $gymPlan,
             'tracker' => $tracker?->decodedData(),
@@ -357,11 +371,135 @@ class MemberWebController extends Controller
     public function products(Request $request): View
     {
         $member = $request->attributes->get('web_member');
+        $products = Product::query()->where('gym_id', $member->gym_id)->latest()->get();
+        $orders = Schema::hasTable('store_orders')
+            ? StoreOrder::query()->where('member_id', $member->id)->latest()->limit(30)->get()
+            : collect();
 
         return view('member.products', [
             'member' => $member,
             'gym' => $member->gym,
-            'products' => Product::query()->where('gym_id', $member->gym_id)->latest()->get(),
+            'products' => $products,
+            'productsJson' => $products->map(fn (Product $p) => $p->toApiArray())->values(),
+            'orders' => $orders,
+            'ordersJson' => $orders->map(fn (StoreOrder $o) => $o->toApiArray())->values(),
         ]);
+    }
+
+    public function listOrders(Request $request): JsonResponse
+    {
+        $member = $request->attributes->get('web_member');
+        $orders = StoreOrder::query()
+            ->where('member_id', $member->id)
+            ->latest()
+            ->limit(30)
+            ->get()
+            ->map(fn (StoreOrder $o) => $o->toApiArray())
+            ->values();
+
+        return response()->json(['ok' => true, 'orders' => $orders]);
+    }
+
+    public function placeOrder(Request $request): JsonResponse
+    {
+        $member = $request->attributes->get('web_member');
+        $validated = $request->validate([
+            'product_id' => 'required|integer',
+            'quantity' => 'required|integer|min:1|max:50',
+            'variant_label' => 'nullable|string|max:80',
+            'payment_method' => 'required|in:upi,pay_at_gym',
+            'utr_number' => 'nullable|string|max:80',
+            'notes' => 'nullable|string|max:300',
+        ]);
+
+        try {
+            $order = DB::transaction(function () use ($member, $validated) {
+                $product = Product::query()
+                    ->where('id', $validated['product_id'])
+                    ->where('gym_id', $member->gym_id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $product) {
+                    abort(response()->json(['message' => 'Product not found in your gym store.'], 404));
+                }
+
+                $qty = (int) $validated['quantity'];
+                if ($product->type === 'ready-to-sell') {
+                    if ($product->quantity <= 0) {
+                        abort(response()->json(['message' => 'This item is currently out of stock.'], 422));
+                    }
+                    if ($qty > $product->quantity) {
+                        abort(response()->json(['message' => "Only {$product->quantity} unit(s) available in stock."], 422));
+                    }
+                    $product->quantity -= $qty;
+                    $product->save();
+                }
+
+                $unitPrice = (float) $product->price;
+                $variantLabel = trim((string) ($validated['variant_label'] ?? ''));
+                if ($variantLabel !== '' && is_array($product->variants)) {
+                    foreach ($product->variants as $v) {
+                        if (isset($v['size']) && strcasecmp((string) $v['size'], $variantLabel) === 0 && isset($v['price']) && is_numeric($v['price'])) {
+                            $unitPrice = (float) $v['price'];
+                            $variantLabel = (string) $v['size'];
+                            break;
+                        }
+                    }
+                } else {
+                    $variantLabel = '';
+                }
+
+                $utr = trim((string) ($validated['utr_number'] ?? ''));
+                $paymentMethod = $validated['payment_method'];
+                $paymentStatus = ($paymentMethod === 'upi' && $utr !== '') ? 'verification_pending' : 'unpaid';
+
+                do {
+                    $code = 'PK-'.strtoupper(Str::random(6));
+                } while (StoreOrder::query()->where('order_code', $code)->exists());
+
+                return StoreOrder::query()->create([
+                    'order_code' => $code,
+                    'gym_id' => $member->gym_id,
+                    'member_id' => $member->id,
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'product_type' => $product->type,
+                    'product_image_url' => $product->image_url,
+                    'variant_label' => $variantLabel !== '' ? $variantLabel : null,
+                    'unit_price' => $unitPrice,
+                    'quantity' => $qty,
+                    'total_amount' => round($unitPrice * $qty, 2),
+                    'fulfillment' => 'self_pickup',
+                    'payment_method' => $paymentMethod,
+                    'payment_status' => $paymentStatus,
+                    'utr_number' => $utr !== '' ? $utr : null,
+                    'notes' => trim((string) ($validated['notes'] ?? '')) ?: null,
+                    'status' => 'pending',
+                ]);
+            });
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        }
+
+        $gym = $member->gym;
+        $upiLink = null;
+        if ($gym && $gym->upi_id) {
+            $upiLink = 'upi://pay?'.http_build_query([
+                'pa' => $gym->upi_id,
+                'pn' => $gym->gym_name,
+                'am' => number_format((float) $order->total_amount, 2, '.', ''),
+                'cu' => 'INR',
+                'tn' => "Order {$order->order_code} - {$order->product_name}",
+            ]);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'message' => "Order {$order->order_code} placed for gym self-pickup!",
+            'order' => $order->toApiArray(),
+            'upiLink' => $upiLink,
+            'context' => $this->buildGymContext($member->fresh('gym')),
+        ], 201);
     }
 }

@@ -39,7 +39,44 @@ button{font-weight:600;transition:transform .15s;cursor:pointer}button:active{tr
 .pic{display:block;font-size:28px;height:38px}.pic img{width:38px;height:38px;border-radius:12px;object-fit:cover}
 .chip{display:inline-block;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:#e8f2fc;color:#0f1f33;border:1px solid var(--line)}
 .chip.ok{background:#dcfce7;color:#166534;border-color:#86efac}.chip.bad{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.chip.lime{background:#a5e94d;color:#171a21;border-color:#a5e94d}
-.store{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}.pcard img{width:100%;height:110px;object-fit:cover;background:var(--soft)}.pcard .pb{padding:11px;flex:1;display:flex;flex-direction:column;gap:4px}.pcard a{text-decoration:none;text-align:center;display:block;padding:8px;border-radius:12px;font-size:12px;font-weight:700;margin-top:auto}
+.store{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .14s,border-color .14s;text-align:left;padding:0;min-height:0}.pcard:active{transform:scale(.97)}.pcard:hover{border-color:var(--o)}.pcard img{width:100%;height:112px;object-fit:cover;background:var(--soft);display:block}.pcard .pb{padding:11px;flex:1;display:flex;flex-direction:column;gap:4px;width:100%}.pcard .pbtn{margin-top:auto;padding:8px 10px;border-radius:11px;font-size:12px;font-weight:700;text-align:center;background:var(--o);color:#fff}
+.pcard .pbtn.out{background:var(--soft);color:var(--mute)}
+.ord-card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.ord-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.ord-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:800;letter-spacing:.04em;background:var(--card);border:1px solid var(--line);padding:3px 8px;border-radius:8px;color:var(--ink)}
+.chip.warn{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.chip.info{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+/* 70vh bottom-to-top quick-view & checkout sheet */
+#pSheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:480px;height:70vh;max-height:70vh;border:0;border-radius:26px 26px 0 0;padding:0;background:var(--card);color:var(--ink);box-shadow:0 -12px 40px rgba(15,31,51,.26);overflow:hidden}
+#pSheet[open]{display:flex;flex-direction:column;animation:pSheetUp .28s cubic-bezier(.22,1,.36,1)}
+#pSheet::backdrop{background:rgba(9,21,36,.58);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+@keyframes pSheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.ps-handle{width:40px;height:4px;border-radius:99px;background:var(--line);margin:10px auto 4px;flex-shrink:0}
+.ps-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 18px 10px;border-bottom:1px solid var(--line);flex-shrink:0}
+.ps-head b{font-size:15px;letter-spacing:-.01em}
+.ps-close{min-height:36px;width:36px;padding:0;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--ink);font-size:18px;line-height:1;display:grid;place-items:center;flex-shrink:0}
+.ps-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 18px 18px}
+.ps-foot{padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card);display:flex;gap:8px;align-items:center;flex-shrink:0}
+.ps-hero{width:100%;height:190px;border-radius:18px;overflow:hidden;background:var(--soft);display:grid;place-items:center;margin-bottom:12px;border:1px solid var(--line)}
+.ps-hero img{width:100%;height:100%;object-fit:cover}
+.ps-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.ps-price{font-size:26px;font-weight:800;color:var(--o);letter-spacing:-.02em}
+.ps-desc{font-size:13.5px;color:var(--mute);line-height:1.5;margin-top:8px}
+.ps-box{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.ps-qty{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px}
+.ps-qty button{min-height:34px;width:34px;padding:0;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:18px;line-height:1}
+.ps-qty span{min-width:26px;text-align:center;font-weight:800;font-size:15px}
+.ps-vars{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ps-vars button{min-height:36px;padding:6px 12px;font-size:12px;border-radius:10px;background:var(--card)}
+.ps-vars button.on{background:var(--o);border-color:var(--o);color:#fff}
+.ps-pay{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;margin-top:8px;width:100%;text-align:left;min-height:0}
+.ps-pay.on{border-color:var(--o);background:rgba(232,89,12,.06)}
+.ps-pay-dot{width:18px;height:18px;border-radius:99px;border:2px solid var(--line);margin-top:2px;flex-shrink:0;display:grid;place-items:center}
+.ps-pay.on .ps-pay-dot{border-color:var(--o)}
+.ps-pay.on .ps-pay-dot:after{content:"";width:8px;height:8px;border-radius:99px;background:var(--o)}
+body.dark .ps-pay.on{background:rgba(232,89,12,.14)}
+body.dark #pSheet{background:#112034}
+body.dark .ps-foot{background:#112034}
 nav{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:480px;margin:auto;display:flex;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:6px;box-shadow:0 8px 24px #0b5cad26}
 nav button{flex:1;min-width:0;background:none;border:0;color:var(--mute);font-size:11px;padding:6px 0}nav svg{display:block;margin:0 auto 2px}nav .on{background:var(--o);color:#fff}
 dialog{color:var(--ink);background:var(--card);border:0;border-radius:26px 26px 0 0;width:100%;max-width:480px;margin:auto auto 0;padding:22px;max-height:86vh;overflow-y:auto}dialog[open]{animation:up .3s ease-out}@keyframes up{from{transform:translateY(100%)}}dialog::backdrop{background:#0f1f3399}
@@ -64,6 +101,7 @@ dialog .g,.tiles button{backdrop-filter:none;-webkit-backdrop-filter:none}
 <button id="rest" class="p" data-a="stopRest" hidden></button>
 <div id="toast" role="status" popover="manual"></div>
 <dialog id="dlg"></dialog>
+<dialog id="pSheet" aria-label="Product quick view and checkout"></dialog>
 <form id="logout-form" method="POST" action="{{ route('logout') }}" hidden>@csrf</form>
 <script>
 'use strict';
@@ -73,7 +111,7 @@ const STORES = 'profile foods foodEntries recipes workoutPlans workoutSessions e
 const DB_NAME = 'bodymaxxing_' + BOOT.member.id;
 const $ = s => document.querySelector(s), S = {};
 let db, tab = 'Home', restEnd = 0, audio, syncTimer = null, syncState = BOOT.syncedAt ? 'Synced ✓' : 'Local';
-let GYM = { member: BOOT.member, gym: BOOT.gym, checkedInToday: BOOT.checkedInToday, activeCount: BOOT.activeCount, socialFeed: BOOT.socialFeed || [], leaderboard: BOOT.leaderboard || [], monthLabel: BOOT.monthLabel, products: BOOT.products || [], exerciseLibrary: BOOT.exerciseLibrary || [], gymPlan: BOOT.gymPlan || [] };
+let GYM = { member: BOOT.member, gym: BOOT.gym, checkedInToday: BOOT.checkedInToday, activeCount: BOOT.activeCount, socialFeed: BOOT.socialFeed || [], leaderboard: BOOT.leaderboard || [], monthLabel: BOOT.monthLabel, products: BOOT.products || [], orders: BOOT.orders || [], exerciseLibrary: BOOT.exerciseLibrary || [], gymPlan: BOOT.gymPlan || [] };
 const EX_ALIAS = {
   'bench press': 'barbell bench press',
   'overhead press': 'barbell seated overhead press',
@@ -441,10 +479,15 @@ const V = {
       const pr = (m.prs || []).find(p => p.exercise === ex);
       return `<button data-a="logPr" data-v="${ex}"><small>${ex}</small><b>${pr ? pr.weight + ' kg' : 'Set'}</b></button>`;
     }).join('');
+    const typeLabel = t => ({ 'ready-to-sell': 'In Stock', 'prebooking': 'Prebook', 'pt-package': 'PT Plan' }[t] || t);
     const storeHtml = GYM.products.length ? `<div class="store">${GYM.products.map(p => {
-      const msg = encodeURIComponent(`Hi, I'm ${m.name} and I'd like to buy: ${p.name} (₹${p.price}).`);
-      return `<div class="pcard">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="">` : `<div style="height:100px;background:var(--soft);display:grid;place-items:center;font-size:32px">🛍️</div>`}<div class="pb"><small>${esc(p.type)}</small><b>${esc(p.name)}</b><div style="color:var(--o);font-weight:800">₹${R(p.price)}</div>${g?.waPhone ? `<a class="p" target="_blank" href="https://wa.me/${g.waPhone}?text=${msg}">Order WhatsApp</a>` : ''}</div></div>`;
+      const out = p.type === 'ready-to-sell' && (+p.quantity || 0) <= 0;
+      const sub = p.type === 'pt-package' ? `${p.ptSessions || 0} sessions` : (out ? 'Out of stock' : (p.type === 'prebooking' ? 'Pre-order' : `${p.quantity} in stock`));
+      return `<button type="button" class="pcard" data-a="openProduct" data-v="${esc(p.id)}">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}">` : `<div style="height:112px;width:100%;background:var(--soft);display:grid;place-items:center;font-size:30px">🛍️</div>`}<div class="pb"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><small style="color:var(--o);font-weight:700;font-size:10px;text-transform:uppercase">${esc(typeLabel(p.type))}</small><small style="font-size:10px">${esc(sub)}</small></div><b style="font-size:13.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.name)}</b><div style="color:var(--o);font-weight:800;font-size:15px;margin:2px 0 4px">₹${R(p.price)}</div><span class="pbtn ${out ? 'out' : ''}">${out ? 'Sold Out' : 'Quick View · Buy'}</span></div></button>`;
     }).join('')}</div>` : '<small>No products in gym store yet.</small>';
+
+    const ordStatusCls = s => ({ pending: 'warn', ready: 'info', completed: 'ok', cancelled: 'bad' }[s] || '');
+    const ordersHtml = (GYM.orders && GYM.orders.length) ? GYM.orders.slice(0, 8).map(o => `<div class="ord-card"><div class="ord-top"><span class="ord-code">${esc(o.orderCode)}</span><span class="chip ${ordStatusCls(o.status)}">${esc(o.statusLabel)}</span></div><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><b style="font-size:13.5px">${esc(o.productName)}</b>${o.variantLabel ? ` <small>(${esc(o.variantLabel)})</small>` : ''}<br><small>Qty ${o.quantity} · Self-Pickup · ${o.paymentMethod === 'upi' ? 'UPI' : 'Pay at Gym'}</small></div><b style="color:var(--o);flex-shrink:0">₹${R(o.totalAmount)}</b></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><small>${esc(o.createdAt || '')}</small>${btn('copyCode', 'Copy Code', `data-v="${esc(o.orderCode)}" style="min-height:28px;padding:3px 9px;font-size:11px"`)}</div></div>`).join('') : '<small>No pickup orders yet. Tap any item above to order for self-pickup.</small>';
 
     return `<div class="bento">
         <button class="or wide" data-a="scanQr"><small>${esc(g?.gymName || 'Your Gym')}</small><b>${GYM.checkedInToday ? 'Checked In Today ✓' : 'Tap to Scan Gym QR'}</b><small>Streak: ${m.streakCurrent}d (Best ${m.streakMax}d) · Expires ${esc(m.expiryDate || '—')}</small></button>
@@ -454,7 +497,8 @@ const V = {
       card('Live Social Feed', (GYM.socialFeed.length ? `<div class="row" style="justify-content:flex-start">${GYM.socialFeed.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div>` : '<small>Be the first visible member checked in right now!</small>') + `<div class="row" style="margin-top:12px"><span>Ghost Mode <br><small>Hide your name from feed</small></span>${btn('ghost', m.ghostMode ? 'ON' : 'OFF', '', m.ghostMode ? 'p' : '')}</div>`) +
       card('Official Gym PRs (Synced)', `<div class="tiles">${prCard}</div><small>Tap any lift to update your official gym record.</small>`) +
       card('Monthly Leaderboard · ' + esc(GYM.monthLabel), GYM.leaderboard.length ? GYM.leaderboard.map((e, i) => `<div class="row"><span><b>#${i + 1}</b> ${esc(e.name)} ${e.isYou ? '<span class="chip lime">You</span>' : ''}</span><b>${e.count}</b></div>`).join('') : '<small>No check-ins this month yet.</small>') +
-      card('Gym Store', (g && (g.upiId || g.upiQrUrl) ? `<div class="row" style="background:var(--soft);padding:10px;border-radius:14px">${g.upiQrUrl ? `<img src="${esc(g.upiQrUrl)}" style="width:62px;height:62px;border-radius:10px;background:#fff;object-fit:contain">` : ''}<div style="flex:1"><small>Pay gym via UPI</small><br><b style="font-family:monospace">${esc(g.upiId || '')}</b></div>${g.upiId ? btn('copyUpi', 'Copy', `data-v="${esc(g.upiId)}"`) : ''}</div>` : '') + storeHtml) +
+      card('Gym Store · Self-Pickup', `<small style="display:block;margin-bottom:10px">Order online &amp; collect directly from <b>${esc(g?.gymName || 'your gym')}</b> reception.</small>` + (g && (g.upiId || g.upiQrUrl) ? `<div class="row" style="background:var(--soft);padding:10px;border-radius:14px;margin-bottom:10px">${g.upiQrUrl ? `<img src="${esc(g.upiQrUrl)}" style="width:52px;height:52px;border-radius:10px;background:#fff;object-fit:contain">` : ''}<div style="flex:1;min-width:0"><small>Gym UPI ID</small><br><b style="font-family:monospace;font-size:13px">${esc(g.upiId || '')}</b></div>${g.upiId ? btn('copyUpi', 'Copy', `data-v="${esc(g.upiId)}" style="min-height:36px;padding:6px 12px;font-size:12px"`) : ''}</div>` : '') + storeHtml) +
+      card('My Pickup Orders', ordersHtml) +
       card('My Gym Pass', `<div class="row"><span>Member Token</span><b style="font-family:monospace">${esc(m.memberToken)}</b></div><div class="row"><span>Referral Code</span><b style="font-family:monospace">${esc(m.referralCode || '')}</b></div>`);
   },
   Profile() {
@@ -566,6 +610,26 @@ const A = {
     if (step < 4) { step++; return render(); }
     await put('settings', { ...W, id: 'user' }); await put('settings', targets()); await put('bodyMeasurements', { id: day(), date: day(), kg: +W.w }); await makePlan(); await buildDiet(W.food); await put('settings', { id: 'seen' }); W = null; render(); toast('Your plan is ready ✓');
   },
+  copyCode: d => navigator.clipboard?.writeText(d.v).then(() => toast('Pickup code copied ✓')),
+  openProduct: d => openProductSheet(d.v),
+  psClose: () => $('#pSheet')?.close(),
+  psQty: d => {
+    if (!psState.product) return;
+    const max = psState.product.type === 'ready-to-sell' ? Math.max(1, +psState.product.quantity || 1) : 20;
+    psState.qty = Math.max(1, Math.min(max, psState.qty + (+d.v)));
+    renderProductSheetView();
+  },
+  psVar: d => {
+    const v = (psState.product?.variants || [])[+d.i];
+    if (!v) return;
+    psState.variantLabel = v.size;
+    psState.unitPrice = +v.price;
+    renderProductSheetView();
+  },
+  psGoCheckout: () => { psState.step = 'checkout'; renderProductSheetView(); },
+  psBackView: () => { psState.step = 'view'; renderProductSheetView(); },
+  psPayMethod: d => { psState.paymentMethod = d.v; renderProductSheetView(); },
+  psSubmit: () => submitPickupOrder(),
   addFood: () => foodSheet(),
   scanFood: () => openFoodScanner(),
   scanPickCam: () => $('#scan-cam')?.click(),
@@ -883,6 +947,227 @@ function renderScanReview() {
     };
   });
 }
+
+let psState = { product: null, qty: 1, variantLabel: '', unitPrice: 0, step: 'view', paymentMethod: 'pay_at_gym', utr: '', notes: '', busy: false, lastOrder: null, lastUpiLink: null };
+const psTypeLabel = t => ({ 'ready-to-sell': 'In Stock', 'prebooking': 'Prebooking', 'pt-package': 'PT Package' }[t] || t);
+
+function openProductSheet(id) {
+  const p = (GYM.products || []).find(x => String(x.id) === String(id));
+  if (!p) return;
+  const g = GYM.gym;
+  const vars = Array.isArray(p.variants) ? p.variants : [];
+  psState = {
+    product: p,
+    qty: 1,
+    variantLabel: vars[0]?.size || '',
+    unitPrice: vars.length ? +vars[0].price : +p.price,
+    step: 'view',
+    paymentMethod: (g && (g.upiId || g.upiQrUrl)) ? 'upi' : 'pay_at_gym',
+    utr: '',
+    notes: '',
+    busy: false,
+    lastOrder: null,
+    lastUpiLink: null,
+  };
+  renderProductSheetView();
+  const dlg = $('#pSheet');
+  if (!dlg.open) dlg.showModal();
+}
+
+function renderProductSheetView() {
+  const dlg = $('#pSheet');
+  const p = psState.product;
+  const g = GYM.gym || {};
+  if (!dlg || !p) return;
+
+  const total = +(psState.unitPrice * psState.qty).toFixed(2);
+  const out = p.type === 'ready-to-sell' && (+p.quantity || 0) <= 0;
+  const vars = Array.isArray(p.variants) ? p.variants : [];
+  const upiLink = g.upiId ? `upi://pay?pa=${encodeURIComponent(g.upiId)}&pn=${encodeURIComponent(g.gymName || 'Gym')}&am=${total.toFixed(2)}&cu=INR&tn=${encodeURIComponent('Pickup - ' + p.name)}` : '';
+
+  if (psState.step === 'view') {
+    const stockBadge = p.type === 'pt-package'
+      ? `<span class="chip info">${p.ptSessions || 0} PT sessions</span>`
+      : (p.type === 'prebooking'
+        ? `<span class="chip warn">Pre-order</span>`
+        : (out ? `<span class="chip bad">Out of Stock</span>` : `<span class="chip ok">${p.quantity} left in gym</span>`));
+
+    dlg.innerHTML = `
+      <div class="ps-handle"></div>
+      <div class="ps-head">
+        <b>Product Quick View</b>
+        <button type="button" class="ps-close" data-a="psClose" aria-label="Close">×</button>
+      </div>
+      <div class="ps-body">
+        <div class="ps-hero">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}">` : `<div style="font-size:48px">🛍️</div>`}</div>
+        <div class="ps-meta">
+          <span class="chip lime">${esc(psTypeLabel(p.type))}</span>
+          ${stockBadge}
+        </div>
+        <h2 style="font-size:20px;line-height:1.2;margin:2px 0 4px">${esc(p.name)}</h2>
+        <div class="ps-price">₹${R(psState.unitPrice)}</div>
+        ${p.description ? `<p class="ps-desc">${esc(p.description)}</p>` : `<p class="ps-desc">Authentic gym supplement / package available for quick self-pickup at <b>${esc(g.gymName || 'your gym')}</b> reception.</p>`}
+        ${vars.length ? `<div style="margin-top:12px"><small style="font-weight:700">Select Size / Variant</small><div class="ps-vars">${vars.map((v, i) => `<button type="button" data-a="psVar" data-i="${i}" class="${psState.variantLabel === v.size ? 'on' : ''}">${esc(v.size)} · ₹${R(v.price)}</button>`).join('')}</div></div>` : ''}
+        <div class="ps-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div>
+            <b style="font-size:13.5px">Quantity</b><br>
+            <small>${p.type === 'ready-to-sell' ? (out ? 'Currently unavailable' : `Max ${p.quantity} available`) : 'Choose quantity'}</small>
+          </div>
+          <div class="ps-qty">
+            <button type="button" data-a="psQty" data-v="-1" ${out || psState.qty <= 1 ? 'disabled' : ''}>−</button>
+            <span>${psState.qty}</span>
+            <button type="button" data-a="psQty" data-v="1" ${out || (p.type === 'ready-to-sell' && psState.qty >= +p.quantity) ? 'disabled' : ''}>+</button>
+          </div>
+        </div>
+        <div class="ps-box" style="display:flex;gap:10px;align-items:flex-start">
+          <div style="font-size:20px;line-height:1.2">🏪</div>
+          <div style="font-size:12.5px">
+            <b>Free Self-Pickup from Gym</b><br>
+            <small>Collect directly at <b>${esc(g.gymName || 'your gym')}</b> reception desk. You'll receive a pickup code after checkout.</small>
+          </div>
+        </div>
+      </div>
+      <div class="ps-foot">
+        <div style="min-width:80px">
+          <small style="display:block;font-size:11px">Total</small>
+          <b style="font-size:18px;color:var(--o)">₹${R(total)}</b>
+        </div>
+        <button type="button" class="p" data-a="psGoCheckout" style="flex:1" ${out ? 'disabled' : ''}>${out ? 'Out of Stock' : 'Checkout · Self-Pickup →'}</button>
+      </div>`;
+    return;
+  }
+
+  if (psState.step === 'checkout') {
+    dlg.innerHTML = `
+      <div class="ps-handle"></div>
+      <div class="ps-head">
+        <b>Self-Pickup Checkout</b>
+        <button type="button" class="ps-close" data-a="psClose" aria-label="Close">×</button>
+      </div>
+      <div class="ps-body">
+        <div class="ps-box" style="margin-top:0;display:flex;gap:10px;align-items:center">
+          ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" style="width:54px;height:54px;border-radius:12px;object-fit:cover;flex-shrink:0">` : `<div style="width:54px;height:54px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:22px;flex-shrink:0">🛍️</div>`}
+          <div style="flex:1;min-width:0">
+            <b style="font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</b>
+            <small>${psState.variantLabel ? esc(psState.variantLabel) + ' · ' : ''}Qty ${psState.qty} × ₹${R(psState.unitPrice)}</small>
+          </div>
+          <b style="color:var(--o);font-size:16px">₹${R(total)}</b>
+        </div>
+
+        <div class="ps-box" style="display:flex;gap:10px;align-items:center">
+          <span class="chip lime">Self-Pickup</span>
+          <small style="flex:1">Collect at <b>${esc(g.gymName || 'your gym')}</b> reception · <b>₹0 delivery fee</b></small>
+        </div>
+
+        <div style="margin-top:14px">
+          <small style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">Payment Method</small>
+          ${(g.upiId || g.upiQrUrl) ? `
+          <button type="button" class="ps-pay ${psState.paymentMethod === 'upi' ? 'on' : ''}" data-a="psPayMethod" data-v="upi">
+            <span class="ps-pay-dot"></span>
+            <div style="flex:1">
+              <b style="font-size:14px">Pay Now via Gym UPI</b><br>
+              <small>Scan QR or open GPay / PhonePe / Paytm</small>
+            </div>
+          </button>` : ''}
+          <button type="button" class="ps-pay ${psState.paymentMethod === 'pay_at_gym' ? 'on' : ''}" data-a="psPayMethod" data-v="pay_at_gym">
+            <span class="ps-pay-dot"></span>
+            <div style="flex:1">
+              <b style="font-size:14px">Pay at Gym Reception</b><br>
+              <small>Reserve item now, pay cash/UPI during pickup</small>
+            </div>
+          </button>
+        </div>
+
+        ${psState.paymentMethod === 'upi' && (g.upiId || g.upiQrUrl) ? `
+          <div class="ps-box" style="text-align:center">
+            ${g.upiQrUrl ? `<img src="${esc(g.upiQrUrl)}" alt="Gym UPI QR" style="width:130px;height:130px;object-fit:contain;background:#fff;border-radius:12px;padding:6px;margin:0 auto 8px;display:block">` : ''}
+            ${g.upiId ? `<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px"><b style="font-family:monospace;font-size:13px">${esc(g.upiId)}</b>${btn('copyUpi', 'Copy', `data-v="${esc(g.upiId)}" style="min-height:30px;padding:3px 10px;font-size:11px"`)}</div>` : ''}
+            ${upiLink ? `<a href="${upiLink}" class="p" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px;padding:9px 16px;font-size:13px;font-weight:700;margin-bottom:10px">Open UPI App · ₹${R(total)}</a>` : ''}
+            <label style="text-align:left;margin:6px 0 0;font-size:12px">UTR / Transaction Ref (optional)
+              <input id="ps-utr" type="text" maxlength="80" value="${esc(psState.utr)}" placeholder="Enter 12-digit UTR if already paid">
+            </label>
+          </div>` : ''}
+
+        <label style="margin-top:12px;font-size:12px">Pickup note (optional)
+          <input id="ps-notes" type="text" maxlength="200" value="${esc(psState.notes)}" placeholder="e.g. Will pick up after evening workout">
+        </label>
+      </div>
+      <div class="ps-foot">
+        <button type="button" data-a="psBackView" style="min-width:74px">← Back</button>
+        <button type="button" class="p" data-a="psSubmit" style="flex:1" ${psState.busy ? 'disabled' : ''}>${psState.busy ? 'Placing order…' : `Confirm Order · ₹${R(total)}`}</button>
+      </div>`;
+    $('#ps-utr')?.addEventListener('input', e => psState.utr = e.target.value);
+    $('#ps-notes')?.addEventListener('input', e => psState.notes = e.target.value);
+    return;
+  }
+
+  if (psState.step === 'done' && psState.lastOrder) {
+    const o = psState.lastOrder;
+    dlg.innerHTML = `
+      <div class="ps-handle"></div>
+      <div class="ps-head">
+        <b>Order Confirmed</b>
+        <button type="button" class="ps-close" data-a="psClose" aria-label="Close">×</button>
+      </div>
+      <div class="ps-body" style="text-align:center">
+        <div style="width:60px;height:60px;border-radius:18px;background:#dcfce7;color:#166534;display:grid;place-items:center;font-size:30px;margin:8px auto 12px">✓</div>
+        <h2 style="font-size:21px;margin-bottom:4px">Pickup Order Placed!</h2>
+        <small>Show this code at <b>${esc(g.gymName || 'your gym')}</b> reception to collect your order.</small>
+        <div class="ps-box" style="margin:14px 0">
+          <small style="text-transform:uppercase;letter-spacing:.08em;font-weight:700">Your Pickup Code</small>
+          <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:28px;font-weight:800;letter-spacing:.08em;color:var(--o);margin:6px 0">${esc(o.orderCode)}</div>
+          ${btn('copyCode', 'Copy Code', `data-v="${esc(o.orderCode)}" style="min-height:36px;padding:6px 14px;font-size:12px"`)}
+        </div>
+        <div class="ps-box" style="text-align:left;font-size:13px">
+          <div class="row" style="margin:2px 0"><span>Item</span><b>${esc(o.productName)}${o.variantLabel ? ' (' + esc(o.variantLabel) + ')' : ''}</b></div>
+          <div class="row" style="margin:2px 0"><span>Quantity</span><b>${o.quantity}</b></div>
+          <div class="row" style="margin:2px 0"><span>Total</span><b style="color:var(--o)">₹${R(o.totalAmount)}</b></div>
+          <div class="row" style="margin:2px 0"><span>Payment</span><b>${o.paymentMethod === 'upi' ? 'Gym UPI' : 'Pay at Reception'}</b></div>
+          <div class="row" style="margin:2px 0"><span>Status</span><span class="chip warn">${esc(o.statusLabel)}</span></div>
+        </div>
+        ${o.paymentMethod === 'upi' && psState.lastUpiLink ? `<a href="${psState.lastUpiLink}" class="p" style="display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:14px;min-height:44px;font-weight:700;margin-top:12px">Pay ₹${R(o.totalAmount)} via UPI App</a>` : ''}
+      </div>
+      <div class="ps-foot">
+        <button type="button" class="p" data-a="psClose" style="width:100%">Done · Back to Store</button>
+      </div>`;
+  }
+}
+
+async function submitPickupOrder() {
+  if (psState.busy || !psState.product) return;
+  psState.busy = true;
+  renderProductSheetView();
+  try {
+    const res = await fetch('/member/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
+      body: JSON.stringify({
+        product_id: +psState.product.id,
+        quantity: psState.qty,
+        variant_label: psState.variantLabel || null,
+        payment_method: psState.paymentMethod,
+        utr_number: psState.utr || null,
+        notes: psState.notes || null,
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Could not place order.');
+    if (data.context) GYM = { ...GYM, ...data.context };
+    psState.lastOrder = data.order;
+    psState.lastUpiLink = data.upiLink || null;
+    psState.step = 'done';
+    psState.busy = false;
+    renderProductSheetView();
+    render();
+    toast(data.message || 'Order placed!');
+  } catch (err) {
+    psState.busy = false;
+    renderProductSheetView();
+    toast(err.message);
+  }
+}
+
+$('#pSheet')?.addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
 document.addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b) return; try { await A[b.dataset.a](b.dataset); } catch (x) { toast('Error: ' + x.message); } });
 document.addEventListener('input', e => { const k = e.target.dataset.w; if (k && W) W[k] = e.target.value; });

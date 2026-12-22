@@ -9,11 +9,14 @@ use App\Models\GymWorkoutPlan;
 use App\Models\Member;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Models\StoreOrder;
 use App\Services\GymAnalyticsService;
 use App\Services\LocalUploadService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -333,9 +336,15 @@ class OwnerWebController extends Controller
     public function products(Request $request): View
     {
         $owner = $request->attributes->get('web_user');
+        $orders = Schema::hasTable('store_orders')
+            ? StoreOrder::query()->with('member:id,name,whatsapp_number')->where('gym_id', $owner->id)->latest()->get()
+            : collect();
 
         return view('owner.products', [
             'products' => Product::query()->where('gym_id', $owner->id)->latest()->get(),
+            'orders' => $orders,
+            'pendingOrdersCount' => $orders->whereIn('status', ['pending', 'ready'])->count(),
+            'activeTab' => $request->query('tab', 'catalog') === 'orders' ? 'orders' : 'catalog',
         ]);
     }
 
@@ -344,6 +353,7 @@ class OwnerWebController extends Controller
         $owner = $request->attributes->get('web_user');
         $request->validate([
             'name' => 'required|string|max:120',
+            'description' => 'nullable|string|max:1000',
             'price' => 'required|numeric|min:0',
             'type' => 'required|in:ready-to-sell,prebooking,pt-package',
             'quantity' => 'nullable|integer|min:0',
@@ -371,6 +381,7 @@ class OwnerWebController extends Controller
         Product::query()->create([
             'gym_id' => $owner->id,
             'name' => trim($request->input('name')),
+            'description' => trim((string) $request->input('description', '')) ?: null,
             'price' => (float) $request->input('price'),
             'type' => $request->input('type'),
             'quantity' => (int) ($request->input('quantity') ?: 0),
@@ -380,6 +391,78 @@ class OwnerWebController extends Controller
         ]);
 
         return back()->with('success', 'Product added to store.');
+    }
+
+    public function updateOrderStatus(Request $request, StoreOrder $order): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        abort_unless($order->gym_id === $owner->id, 404);
+
+        $request->validate([
+            'status' => 'required|in:pending,ready,completed,cancelled',
+            'payment_status' => 'nullable|in:unpaid,verification_pending,paid',
+        ]);
+
+        $newStatus = (string) $request->input('status');
+        $newPayment = $request->input('payment_status');
+
+        DB::transaction(function () use ($order, $newStatus, $newPayment) {
+            $locked = StoreOrder::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $oldStatus = $locked->status;
+
+            // Restore stock if cancelling a ready-to-sell order
+            if ($newStatus === 'cancelled' && $oldStatus !== 'cancelled' && $locked->product_type === 'ready-to-sell' && $locked->product_id) {
+                $product = Product::query()->whereKey($locked->product_id)->lockForUpdate()->first();
+                if ($product) {
+                    $product->quantity += $locked->quantity;
+                    $product->save();
+                }
+            }
+
+            // Deduct stock back if re-opening a previously cancelled order
+            if ($oldStatus === 'cancelled' && $newStatus !== 'cancelled' && $locked->product_type === 'ready-to-sell' && $locked->product_id) {
+                $product = Product::query()->whereKey($locked->product_id)->lockForUpdate()->first();
+                if ($product && $product->quantity >= $locked->quantity) {
+                    $product->quantity -= $locked->quantity;
+                    $product->save();
+                }
+            }
+
+            $locked->status = $newStatus;
+            if ($newPayment) {
+                $locked->payment_status = $newPayment;
+            }
+            if ($newStatus === 'completed') {
+                $locked->picked_up_at = $locked->picked_up_at ?: now();
+                if (! $newPayment) {
+                    $locked->payment_status = 'paid';
+                }
+                if ($locked->product_type === 'pt-package' && ! $locked->pt_credited && $locked->product_id) {
+                    $product = Product::query()->find($locked->product_id);
+                    $member = Member::query()->whereKey($locked->member_id)->lockForUpdate()->first();
+                    if ($product && $member && $product->pt_sessions > 0) {
+                        $credit = $product->pt_sessions * $locked->quantity;
+                        $member->pt_balance += $credit;
+                        $ptHistory = $member->pt_history ?? [];
+                        $ptHistory[] = [
+                            'date' => now()->toISOString(),
+                            'action' => 'ADD',
+                            'amount' => $credit,
+                            'price' => (float) $locked->total_amount,
+                            'notes' => "Store Order {$locked->order_code}",
+                        ];
+                        $member->pt_history = $ptHistory;
+                        $member->save();
+                        $locked->pt_credited = true;
+                    }
+                }
+            }
+
+            $locked->save();
+        });
+
+        return redirect()->route('owner.products.index', ['tab' => 'orders'])
+            ->with('success', "Order {$order->order_code} updated to ".ucfirst($newStatus).'.');
     }
 
     public function updateProductStock(Request $request, Product $product): RedirectResponse

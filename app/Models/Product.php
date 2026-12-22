@@ -10,6 +10,7 @@ class Product extends Model
     protected $fillable = [
         'gym_id',
         'name',
+        'description',
         'image_url',
         'price',
         'type',
@@ -51,6 +52,7 @@ class Product extends Model
             'id' => (string) $this->id,
             'gymId' => (string) $this->gym_id,
             'name' => $this->name,
+            'description' => $this->description ?? '',
             'imageUrl' => $this->imagePublicUrl(),
             'price' => (float) $this->price,
             'type' => $this->type,

@@ -68,6 +68,7 @@ Route::prefix('owner')->name('owner.')->middleware('web.role:owner')->group(func
         Route::post('/products', [OwnerWebController::class, 'storeProduct'])->name('products.store');
         Route::patch('/products/{product}/stock', [OwnerWebController::class, 'updateProductStock'])->name('products.stock');
         Route::delete('/products/{product}', [OwnerWebController::class, 'deleteProduct'])->name('products.delete');
+        Route::patch('/orders/{order}/status', [OwnerWebController::class, 'updateOrderStatus'])->name('orders.status');
         Route::get('/payment-settings', [OwnerWebController::class, 'paymentSettings'])->name('payment-settings');
         Route::post('/payment-settings', [OwnerWebController::class, 'updatePaymentSettings'])->name('payment-settings.update');
         Route::get('/workouts', [OwnerWebController::class, 'workouts'])->name('workouts');
@@ -93,4 +94,6 @@ Route::prefix('member')->name('member.')->middleware('web.role:member')->group(f
     Route::post('/prs', [MemberWebController::class, 'savePr'])->name('prs.save');
     Route::get('/leaderboard', [MemberWebController::class, 'leaderboard'])->name('leaderboard');
     Route::get('/products', [MemberWebController::class, 'products'])->name('products');
+    Route::get('/orders', [MemberWebController::class, 'listOrders'])->name('orders.index');
+    Route::post('/orders', [MemberWebController::class, 'placeOrder'])->name('orders.store');
 });

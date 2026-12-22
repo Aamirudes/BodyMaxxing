@@ -493,4 +493,106 @@ class GymBudsFlowTest extends TestCase
             'mimeType' => 'image/jpeg',
         ])->assertStatus(429)->assertJsonFragment(['message' => 'AI scanner free API rate limit reached (429). Please wait a minute and try again.']);
     }
+
+    public function test_store_quick_view_self_pickup_checkout_and_owner_order_lifecycle(): void
+    {
+        $owner = User::query()->create([
+            'gym_name' => 'Apex Strength',
+            'owner_name' => 'Vikram',
+            'mobile' => '+919876543210',
+            'email' => 'vikram@apex.test',
+            'password' => Hash::make('pass1234'),
+            'role' => 'owner',
+            'status' => 'approved',
+            'is_locked' => false,
+            'expiry_date' => now()->addDays(20),
+            'upi_id' => 'apex@ybl',
+        ]);
+
+        $member = \App\Models\Member::query()->create([
+            'gym_id' => $owner->id,
+            'name' => 'Rohan',
+            'whatsapp_number' => '+919111222333',
+            'joining_date' => now(),
+            'expiry_date' => now()->addDays(30),
+            'member_token' => 'SHOP1234',
+            'referral_code' => 'MEM-SHOP',
+        ]);
+
+        // 1. Owner adds supplement + PT package
+        $this->post('/login', ['identifier' => '+919876543210', 'password' => 'pass1234'])->assertRedirect(route('owner.dashboard'));
+
+        $this->post('/owner/products', [
+            'name' => 'Gold Whey 2kg',
+            'description' => '24g protein per scoop, double rich chocolate.',
+            'price' => 4200,
+            'type' => 'ready-to-sell',
+            'quantity' => 5,
+        ])->assertRedirect();
+
+        $this->post('/owner/products', [
+            'name' => '12 PT Sessions',
+            'price' => 6000,
+            'type' => 'pt-package',
+            'pt_sessions' => 12,
+        ])->assertRedirect();
+
+        $whey = \App\Models\Product::query()->where('name', 'Gold Whey 2kg')->firstOrFail();
+        $pt = \App\Models\Product::query()->where('name', '12 PT Sessions')->firstOrFail();
+        $this->post('/logout');
+
+        // 2. Member sees 70vh bottom sheet & places self-pickup order (ignores spoofed price)
+        $this->post('/member/login', ['member_token' => 'SHOP1234'])->assertRedirect(route('member.dashboard'));
+        $this->get('/member')->assertOk()->assertSee('id="pSheet"', false)->assertSee('70vh', false);
+        $this->get('/member/products')->assertOk()->assertSee('id="pSheet"', false)->assertSee('Gold Whey 2kg');
+
+        $orderRes = $this->postJson('/member/orders', [
+            'product_id' => $whey->id,
+            'quantity' => 2,
+            'unit_price' => 1, // spoofed — must be ignored
+            'payment_method' => 'upi',
+            'utr_number' => '123456789012',
+            'notes' => 'Picking up after 7pm',
+        ])->assertCreated();
+
+        $orderId = $orderRes->json('order.id');
+        $orderCode = $orderRes->json('order.orderCode');
+        $this->assertStringStartsWith('PK-', $orderCode);
+        $this->assertEquals(8400.0, $orderRes->json('order.totalAmount'));
+        $this->assertSame('verification_pending', $orderRes->json('order.paymentStatus'));
+        $this->assertSame(3, $whey->fresh()->quantity);
+
+        // Cannot exceed remaining stock
+        $this->postJson('/member/orders', [
+            'product_id' => $whey->id,
+            'quantity' => 4,
+            'payment_method' => 'pay_at_gym',
+        ])->assertStatus(422);
+
+        // Place PT package order
+        $ptOrderId = $this->postJson('/member/orders', [
+            'product_id' => $pt->id,
+            'quantity' => 1,
+            'payment_method' => 'pay_at_gym',
+        ])->assertCreated()->json('order.id');
+
+        $this->post('/logout');
+
+        // 3. Owner manages pickup orders: cancel whey restores stock, complete PT credits sessions once
+        $this->post('/login', ['identifier' => '+919876543210', 'password' => 'pass1234'])->assertRedirect(route('owner.dashboard'));
+        $this->get('/owner/products?tab=orders')->assertOk()->assertSee($orderCode)->assertSee('Gold Whey 2kg');
+
+        $this->patch("/owner/orders/{$orderId}/status", ['status' => 'ready'])->assertRedirect();
+        $this->assertSame('ready', \App\Models\StoreOrder::find($orderId)->status);
+
+        $this->patch("/owner/orders/{$orderId}/status", ['status' => 'cancelled'])->assertRedirect();
+        $this->assertSame(5, $whey->fresh()->quantity);
+
+        $this->patch("/owner/orders/{$ptOrderId}/status", ['status' => 'completed'])->assertRedirect();
+        $this->assertSame(12, $member->fresh()->pt_balance);
+
+        // Re-marking completed must NOT double-credit PT sessions
+        $this->patch("/owner/orders/{$ptOrderId}/status", ['status' => 'completed'])->assertRedirect();
+        $this->assertSame(12, $member->fresh()->pt_balance);
+    }
 }

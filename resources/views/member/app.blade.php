@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wght@700;900&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 <script src="/js/exercise-demo.js?v=2"></script>
+<script src="/js/ecosystem.js?v=1"></script>
 <style>
 @property --v{syntax:'<number>';inherits:false;initial-value:0}
 :root{--o:#0663a8;--sky:#38bdf8;--deep:#063454;--ink:#07131f;--mute:#456079;--soft:#e7f6ff;--card:#ffffff;--line:rgba(7,19,31,.10);color-scheme:light}
@@ -573,6 +574,24 @@ body.dark .bm-switch-knob{transform:translateX(26px);background:#18181b;color:#f
 .lib-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:8px 0}
 .lib-pills::-webkit-scrollbar{display:none}
 .lib-pills button{min-height:34px;padding:5px 12px;border-radius:999px;font-size:12px;white-space:nowrap;flex-shrink:0}
+.lib-pills button{min-height:34px;padding:5px 12px;border-radius:999px;font-size:12px;white-space:nowrap;flex-shrink:0}
+/* Ecosystem 10-Feature Arena Styles */
+.eco-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:4px}
+.eco-tabs::-webkit-scrollbar{display:none}
+.eco-tabs button{min-height:36px;padding:6px 13px;font-size:12px;white-space:nowrap;flex-shrink:0;background:rgba(255,255,255,.92);border:1.5px solid #fff;box-shadow:0 6px 14px rgba(6,52,84,.12)}
+body.dark .eco-tabs button:not(.p){background:#121215;border-color:#27272a;color:#f5f5f7;box-shadow:none}
+.eco-pills{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.eco-pills button{min-height:32px;padding:4px 11px;font-size:11.5px;border-radius:999px}
+.eco-tip{display:inline-block;margin-top:4px;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#c6f432;color:#07131f}
+.eco-swap-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+.eco-chk-grid{display:flex;flex-wrap:wrap;gap:6px}
+.eco-chk{min-height:30px!important;padding:4px 10px!important;font-size:11.5px!important;border-radius:999px!important;background:var(--soft);border:1px solid var(--line)}
+.eco-chk.on{background:#dcfce7!important;color:#166534!important;border-color:#86efac!important;text-decoration:line-through}
+.eco-chat{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;padding:4px 0}
+.eco-msg{padding:10px 13px;border-radius:18px;font-size:13.5px;line-height:1.45;max-width:88%}
+.eco-msg.user{align-self:flex-end;background:#07131f;color:#fff;border-bottom-right-radius:6px}
+.eco-msg.assistant{align-self:flex-start;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:6px}
+body.dark .eco-msg.user{background:#fff;color:#000}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}body:before,body:after{animation:none!important}}
 </style>
 </head>
@@ -977,6 +996,14 @@ const V = {
         ${tile('cardio', 'Cardio', cm + ' min')}
         ${isSolo ? tile('go', 'Nearby Gyms', (GYM.nearbyGymsCount || 0) + ' listed', '', 'data-v="JoinGym"') : tile('go', 'Gym Arena', GYM.activeCount + ' live', '', 'data-v="Gym"')}
       </div>` +
+      `<div class="bento" style="margin-bottom:12px">
+        <button data-a="ecoOpen" data-v="leagues"><small>League · ❄️ ${GYM.member.streakFreezes ?? 1}</small><b>${esc(GYM.member.leagueTier || 'Bronze')}</b><small>${GYM.member.weeklyXp ?? 0} XP this wk</small></button>
+        <button data-a="ecoOpen" data-v="health"><small>Daily Steps</small><b>${(GYM.member.stepsToday ?? 0).toLocaleString()}</b><small>/ 10,000 goal</small></button>
+        <button data-a="ecoOpen" data-v="coach"><small>Auto-Pilot</small><b>🤖 AI Coach</b><small>Diet &amp; overload</small></button>
+        <button data-a="ecoOpen" data-v="wars"><small>City Battles</small><b>⚔️ Wars</b><small>Gym vs Gym</small></button>
+        <button data-a="ecoOpen" data-v="feed"><small>Viral Card</small><b>📸 Feed</b><small>Story maker</small></button>
+        <button data-a="ecoOpen" data-v="trainers"><small>1:1 &amp; Form</small><b>🏅 Coaches</b><small>Verified pros</small></button>
+      </div>` +
       card('Tools', `<div class="tiles">${TOOLS.map(([x, i, l]) => `<button data-a="${x}"><span class="pic">${i}</span>${l}</button>`).join('')}</div>`) +
       `<footer class="bm-mega-footer" aria-label="${esc(GYM.gym?.gymName || 'BodyMaxxing')}">
         <div class="bm-mega-word" style="word-break:break-word">${esc(isSolo ? 'BODYMAXXING' : (GYM.gym?.gymName || 'BodyMaxxing'))}</div>
@@ -996,6 +1023,7 @@ const V = {
       ? btn('go', '🔒 AI Scan (0/day · Gym Only)', 'data-v="JoinGym" style="flex:1"')
       : btn('scanFood', `📸 Scan Food (${remScans}/3 left)`, 'style="flex:1"', 'p');
     return card('', `<div class="row" style="margin:0">${scanBtn}${btn('diet', '🍱 My Diet')}</div>`) +
+      (window.bmRenderSmartDiet ? window.bmRenderSmartDiet() : '') +
       adminMealsCard +
       quick() + plate() +
       card('', btn('addFood', 'Add food', 'style="width:100%"', 'p') + `<div class="row">${btn('custom', 'New custom food')}<small>${R(t.kcal)} kcal today</small></div>`) +
@@ -1009,14 +1037,14 @@ const V = {
       return card(esc(a.name), `<div class="row">${btn('finish','Finish','','p')}${btn('discard','Discard')}</div>`) + a.ex.map((e, i) => {
         const prev = history(e.name)[0];
         const info = findEx(e.name);
-        return card(`<span role="button" tabindex="0" data-a="demoEx" data-n="${esc(e.name)}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer"><span style="display:flex;align-items:center;gap:10px;min-width:0">${window.renderBmThumb ? window.renderBmThumb(info || { name: e.name }) : ''}<span style="overflow:hidden;text-overflow:ellipsis">${esc(e.name)}</span></span>${btn('demoEx', 'Info', `data-n="${esc(e.name)}" onclick="event.stopPropagation()" style="min-height:32px;padding:4px 12px;font-size:12px;flex-shrink:0"`, 'p')}</span>`, `<small>Last: ${prev ? prev.map(s => s.kg + '×' + s.reps).join(', ') : 'none'}<br>${records(e.name)}</small>` + e.sets.map((s, j) => `<div class="row"><label>kg<input type="number" inputmode="decimal" min="0" value="${s.kg}" data-f="kg" data-i="${i}" data-j="${j}"></label><label>reps<input type="number" inputmode="numeric" min="0" value="${s.reps}" data-f="reps" data-i="${i}" data-j="${j}"></label>${btn('tick', s.done ? '✓' : 'Done', `data-i="${i}" data-j="${j}"`, s.done ? 'p' : '')}${btn('delSet', '×', `data-i="${i}" data-j="${j}"`)}</div>`).join('') + btn('addSet', 'Add set', `data-i="${i}"`));
+        return card(`<span role="button" tabindex="0" data-a="demoEx" data-n="${esc(e.name)}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer"><span style="display:flex;align-items:center;gap:10px;min-width:0">${window.renderBmThumb ? window.renderBmThumb(info || { name: e.name }) : ''}<span style="overflow:hidden;text-overflow:ellipsis">${esc(e.name)}</span></span>${btn('demoEx', 'Info', `data-n="${esc(e.name)}" onclick="event.stopPropagation()" style="min-height:32px;padding:4px 12px;font-size:12px;flex-shrink:0"`, 'p')}</span>`, `<small>Last: ${prev ? prev.map(s => s.kg + '×' + s.reps).join(', ') : 'none'}<br>${records(e.name)}</small>${window.bmOverloadTip ? window.bmOverloadTip(e.name, history) : ''}` + e.sets.map((s, j) => `<div class="row"><label>kg<input type="number" inputmode="decimal" min="0" value="${s.kg}" data-f="kg" data-i="${i}" data-j="${j}"></label><label>reps<input type="number" inputmode="numeric" min="0" value="${s.reps}" data-f="reps" data-i="${i}" data-j="${j}"></label>${btn('tick', s.done ? '✓' : 'Done', `data-i="${i}" data-j="${j}"`, s.done ? 'p' : '')}${btn('delSet', '×', `data-i="${i}" data-j="${j}"`)}</div>`).join('') + btn('addSet', 'Add set', `data-i="${i}"`));
       }).join('');
     }
     const todayGym = (GYM.gymPlan || []).find(gp => gp.dayOfWeek === new Date().getDay());
     const gymBanner = GYM.member.isSolo
       ? card('🏠 Home Workout Active', `<p class="m" style="margin-bottom:8px">Your free 7-day bodyweight split is active.${todayGym ? ` Today: <b>${esc(todayGym.dayTitle)}</b>` : ''}</p><div class="row">${btn('applyGymPlan', 'Reset Home Split', 'style="flex:1"')}${btn('go', '📍 Join Gym', 'data-v="JoinGym" style="flex:1"', 'p')}</div>`)
       : ((GYM.gymPlan || []).length ? card('⭐ ' + esc(GYM.gym?.gymName || 'Gym') + ' Essential Plan', `<p class="m" style="margin-bottom:8px">Split: <b>${esc(GYM.gymPlan[0]?.splitName || 'Custom')}</b>${todayGym ? ` · Today: <b>${esc(todayGym.dayTitle)}</b> (${todayGym.exercises.length} exercises)` : ''}</p><div class="row">${btn('applyGymPlan', 'Use Gym Coach Plan', 'style="flex:1"', 'p')}${btn('go', 'Library', 'data-v="Library"')}</div>`) : '');
-    return gymBanner + card('', `<div class="row">${btn('splits','🔁 Change split','','p')}${btn('go','📚 Library','data-v="Library"')}</div>`) +
+    return gymBanner + card('', `<div class="row">${btn('splits','🔁 Split','','p')}${btn('ecoOpen','🤖 AI Coach','data-v="coach"')}${btn('go','📚 Library','data-v="Library"')}</div>`) +
       PLAN.map((_, i) => (new Date().getDay() + i) % 7).map(d => {
         const p = plan(d);
         return card(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d] + ': ' + esc(p.name), p.ex.map((e, i) => {
@@ -1062,8 +1090,9 @@ const V = {
                 ${g.monthlyFee ? `<span class="chip">₹${R(g.monthlyFee)}/mo</span>` : ''}
                 ${g.onlineDiscountFlat > 0 ? `<span class="chip lime">₹${R(g.onlineDiscountFlat)} Store Offer</span>` : ''}
               </div>
-              <div style="display:flex;gap:8px;margin-top:10px">
-                ${g.waPhone ? `<a href="https://wa.me/${g.waPhone}?text=${waText}" target="_blank" rel="noopener" class="p" style="flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:999px;min-height:42px;font-size:13px;font-weight:800">Join via WhatsApp</a>` : ''}
+              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+                ${g.dayPassEnabled !== false ? `<button type="button" data-a="ecoBuyPass" data-id="${esc(g.id)}" data-name="${esc(g.gymName)}" data-price="${g.dayPassPrice || 99}" style="flex:1;min-height:42px;background:#c6f432;color:#07131f;border:0;font-size:13px">🎟 Day Pass ₹${g.dayPassPrice || 99}</button>` : ''}
+                ${g.waPhone ? `<a href="https://wa.me/${g.waPhone}?text=${waText}" target="_blank" rel="noopener" class="p" style="flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:999px;min-height:42px;font-size:13px;font-weight:800">Join WhatsApp</a>` : ''}
                 <a href="${mapsUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:999px;min-height:42px;padding:0 14px;background:var(--soft);border:1.5px solid var(--line);color:var(--ink);font-size:13px;font-weight:800">📍 Map</a>
                 ${g.mobile ? `<a href="tel:${esc(g.mobile)}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:999px;min-height:42px;padding:0 14px;background:var(--soft);border:1.5px solid var(--line);color:var(--ink);font-size:13px;font-weight:800">📞</a>` : ''}
               </div>
@@ -1082,6 +1111,9 @@ const V = {
       </div>`) +
       cards +
       card('Already Have a Gym Token?', `<p class="m" style="margin-bottom:10px">Once your gym owner approves your membership and sends your 8-character token, switch to Gym Member Arena here.</p>${btn('logout', 'Enter Gym Member Token →', 'style="width:100%"', 'p')}`);
+  },
+  Arena() {
+    return window.bmRenderArena ? window.bmRenderArena(GYM) : '<div class="g">Loading Arena…</div>';
   },
   Gym() {
     const m = GYM.member, g = GYM.gym;
@@ -1127,7 +1159,7 @@ const V = {
 };
 
 const NAV = { Home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z', Nutrition:'M7 3v18M4 3v5a3 3 0 006 0V3M18 21V3c-3 2-4 6-3 10h3', Workout:'M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10', Gym:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z', JoinGym:'M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z', Profile:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0' };
-const NAV_LABEL = { JoinGym: 'Join Gym' };
+const NAV_LABEL = { JoinGym: 'Join Gym', Arena: 'Arena' };
 let shown;
 function curThemeStyle() {
   const saved = get('themeStyle', null)?.theme;
@@ -1170,7 +1202,11 @@ function render() {
     $('#libt-q')?.addEventListener('input', e => { libTabQ = e.target.value; libTabLimit = 36; render(); const iq = $('#libt-q'); if (iq) { iq.focus(); iq.setSelectionRange(iq.value.length, iq.value.length); } });
     $('#libt-d')?.addEventListener('change', e => { libTabDiff = e.target.value; libTabLimit = 36; render(); });
   }
+  if (tab === 'Arena') {
+    $('#eco-coach-in')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); A.ecoCoachSend(); } });
+  }
 }
+window.render = render;
 
 function sheet(title, fields, save, extra = '') {
   const d = $('#dlg');
@@ -1213,6 +1249,123 @@ async function eat(items) { lastAdd = []; for (const x of items) { const e = { .
 
 const A = {
   go: d => { tab = d.v; if (tab === 'JoinGym' && nearbyGyms === null && !nearbyBusy) fetchNearbyGyms(); render(); scrollTo(0, 0); },
+  ecoOpen: d => { if (window.BM_ECO) window.BM_ECO.subTab = d.v || 'leagues'; tab = 'Arena'; render(); scrollTo(0, 0); },
+  ecoTab: d => { window.BM_ECO.subTab = d.v; render(); },
+  ecoDietMode: d => { window.BM_ECO.dietMode = d.v; render(); },
+  ecoSwapMeal: d => { const k = window.BM_ECO.dietMode + ':' + d.v; window.BM_ECO.swapped[k] = !window.BM_ECO.swapped[k]; render(); },
+  ecoChkGroc: d => { window.BM_ECO.checkedGroceries[d.v] = !window.BM_ECO.checkedGroceries[d.v]; try { localStorage.setItem('bm_grocery_chk', JSON.stringify(window.BM_ECO.checkedGroceries)); } catch {} render(); },
+  ecoCopyGroceries: async () => {
+    const mode = window.BM_ECO.dietMode;
+    const items = Object.keys(window.BM_ECO.checkedGroceries).filter(k => k.startsWith(mode + ':')).length;
+    const text = `BodyMaxxing ${mode} Weekly Grocery List (₹${window.BM_ECO.dietBudget}/wk):\n` + [...document.querySelectorAll('.eco-chk')].map(el => '• ' + el.textContent.replace(/^[✓○]\s*/, '')).join('\n');
+    try { await navigator.clipboard.writeText(text); toast('Grocery list copied for Blinkit/Zepto ✓'); } catch { toast('Could not copy'); }
+  },
+  ecoFreeze: async () => {
+    const res = await fetch('/member/league/freeze', { method: 'POST', headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' } });
+    const data = await res.json();
+    toast(data.message || 'Done');
+    if (res.ok) { GYM.member.streakFreezes = data.streakFreezes; await window.bmFetchEco(render); }
+  },
+  ecoChallengeJoin: async d => {
+    const res = await fetch(`/member/challenges/${d.v}/join`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' }, body: JSON.stringify({}) });
+    const data = await res.json();
+    toast(data.message || 'Joined!');
+    if (res.ok) await window.bmFetchEco(render);
+  },
+  ecoChallengeLog: d => sheet('Log Challenge Points', [['add_score','Points / Units to add',10],['note','Progress note (optional)','','text']], async o => {
+    const res = await fetch(`/member/challenges/${d.v}/join`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' }, body: JSON.stringify(o) });
+    const data = await res.json();
+    toast(data.message || 'Updated!');
+    await window.bmFetchEco(render);
+  }),
+  ecoMakeStory: () => window.bmMakeStoryCard && window.bmMakeStoryCard(GYM),
+  ecoPostSubmit: async () => {
+    const caption = ($('#eco-post-txt')?.value || '').trim();
+    if (!caption) return toast('Write a short caption first');
+    const tag = $('#eco-post-tag')?.value || 'Transformation';
+    const res = await fetch('/member/feed', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' }, body: JSON.stringify({ caption, tag }) });
+    const data = await res.json();
+    toast(data.message || 'Posted!');
+    if (res.ok) await window.bmFetchEco(render);
+  },
+  ecoLikePost: async d => {
+    const res = await fetch(`/member/feed/${d.v}/like`, { method: 'POST', headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' } });
+    if (res.ok) await window.bmFetchEco(render);
+  },
+  ecoCoachQuick: async d => { const el = $('#eco-coach-in'); if (el) el.value = d.v; await A.ecoCoachSend(); },
+  ecoCoachSend: async () => {
+    const msg = ($('#eco-coach-in')?.value || '').trim();
+    if (!msg) return;
+    window.BM_ECO.coachBusy = true;
+    window.BM_ECO.data.coachHistory.push({ role: 'user', content: msg });
+    render();
+    try {
+      const res = await fetch('/member/ai-coach', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' }, body: JSON.stringify({ message: msg }) });
+      const data = await res.json();
+      window.BM_ECO.data.coachHistory.push({ role: 'assistant', content: data.reply || 'Try again in a moment!' });
+    } catch { toast('Coach offline'); }
+    window.BM_ECO.coachBusy = false;
+    render();
+    const box = $('#eco-chat-box'); if (box) box.scrollTop = box.scrollHeight;
+  },
+  ecoBuyPass: async d => {
+    if (!confirm(`Book a 1-Day Trial Pass for ${d.name} at ₹${d.price}?`)) return;
+    const res = await fetch('/member/day-pass', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' }, body: JSON.stringify({ gym_id: +d.id }) });
+    const data = await res.json();
+    if (!res.ok) return toast(data.message || 'Could not create pass');
+    const p = data.pass;
+    panel('🎟 Day Pass Confirmed!', `<div style="text-align:center"><div style="font-family:monospace;font-size:28px;font-weight:900;color:var(--o);margin:8px 0">${esc(p.passCode)}</div><p class="m">${esc(p.gymName)} · Valid ${esc(p.validDate)} · ₹${p.amountPaid}</p><small style="display:block;margin:8px 0 12px">Show this code at reception to redeem your 1-day trial.</small>${data.upiLink ? `<a href="${data.upiLink}" class="p" style="display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:999px;min-height:46px;font-weight:800;margin-bottom:8px">Pay ₹${p.amountPaid} via UPI App</a>` : ''}</div>`);
+  },
+  ecoBookTrainer: (d) => sheet(`${d.type === 'form_check' ? 'Form Check' : '1:1 Coaching'} · ${d.name}`, [
+    ['goal_note', 'Your Goal / Focus', '', 'text'],
+    ...(d.type === 'form_check' ? [['video_url', 'Lift Video Link (YouTube/Drive)', '', 'text']] : []),
+  ], async o => {
+    const res = await fetch('/member/trainers/book', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' }, body: JSON.stringify({ trainer_id: +d.id, type: d.type, ...o }) });
+    const data = await res.json();
+    toast(data.message || 'Booked!');
+    await window.bmFetchEco(render);
+  }),
+  ecoOrderDrop: (d) => sheet(`Order ${d.name} (₹${d.price})`, [
+    ['phone', 'Mobile Number', GYM.member.whatsappNumber?.startsWith('+') ? GYM.member.whatsappNumber : '', 'text'],
+    ['shipping_address', 'Full Delivery Address & Pincode', '', 'text'],
+  ], async o => {
+    const res = await fetch('/member/dropship/order', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' }, body: JSON.stringify({ product_id: +d.id, ...o }) });
+    const data = await res.json();
+    toast(data.message || 'Order placed!');
+    await window.bmFetchEco(render);
+  }),
+  ecoQuickSteps: async d => {
+    const cur = +(window.BM_ECO.data?.health?.stepsToday || 0);
+    const val = +d.v === 10000 ? 10000 : cur + (+d.v);
+    await A.ecoSyncStepsVal(val, $('#eco-steps-src')?.value || 'Health Connect');
+  },
+  ecoSyncSteps: async () => {
+    const val = +($('#eco-steps-in')?.value || 0);
+    await A.ecoSyncStepsVal(val, $('#eco-steps-src')?.value || 'Health Connect');
+  },
+  ecoSyncStepsVal: async (steps, source) => {
+    const res = await fetch('/member/health/sync', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' }, body: JSON.stringify({ steps, source }) });
+    const data = await res.json();
+    toast(data.message || 'Synced!');
+    if (res.ok) { GYM.member.stepsToday = data.stepsToday; await window.bmFetchEco(render); }
+  },
+  ecoToggleSensor: async () => {
+    const E = window.BM_ECO;
+    if (E.sensorActive) { E.sensorActive = false; window.removeEventListener('devicemotion', window._bmStepFn); render(); return; }
+    if (typeof DeviceMotionEvent === 'undefined') return toast('Motion sensor not supported on this device.');
+    try { if (typeof DeviceMotionEvent.requestPermission === 'function') { const p = await DeviceMotionEvent.requestPermission(); if (p !== 'granted') return toast('Motion permission denied'); } } catch {}
+    let lastMag = 0;
+    window._bmStepFn = (e) => {
+      const a = e.accelerationIncludingGravity; if (!a) return;
+      const mag = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+      if (Math.abs(mag - lastMag) > 4.2) { E.data.health.stepsToday = (E.data.health.stepsToday || 0) + 1; }
+      lastMag = mag;
+    };
+    window.addEventListener('devicemotion', window._bmStepFn);
+    E.sensorActive = true;
+    toast('Live step counter active! Walk to count steps.');
+    render();
+  },
   searchGyms: () => { nearbyQ = ($('#gym-q')?.value || '').trim(); fetchNearbyGyms(); },
   useGpsGyms: () => {
     if (!navigator.geolocation) { nearbyGpsMsg = 'GPS not supported on this device. Search by city or pincode.'; render(); return; }
@@ -2021,7 +2174,10 @@ async function sendAppNotification(title, body, url = '/member') {
 }
 
 document.addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b) return; try { await A[b.dataset.a](b.dataset); } catch (x) { toast('Error: ' + x.message); } });
-document.addEventListener('input', e => { const k = e.target.dataset.w; if (k && W) W[k] = e.target.value; });
+document.addEventListener('input', e => {
+  const k = e.target.dataset.w; if (k && W) W[k] = e.target.value;
+  if (e.target.hasAttribute('data-eco-budget') && window.BM_ECO) { window.BM_ECO.dietBudget = +e.target.value; const lbl = e.target.previousElementSibling; if (lbl) lbl.innerHTML = `Weekly Budget: <b>₹${window.BM_ECO.dietBudget}</b>`; }
+});
 document.addEventListener('change', async e => {
   const f = e.target;
   if (f.id === 'pp' && f.files[0]) {

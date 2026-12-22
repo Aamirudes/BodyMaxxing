@@ -544,6 +544,7 @@ try {
                 ['label' => 'System', 'items' => [
                     ['route' => 'admin.exercises', 'label' => 'Exercises & GIFs', 'icon' => 'M4 8h2v8H4V8zm14 0h2v8h-2V8zM2 10h2v4H2v-4zm18 0h2v4h-2v-4zM6 11h12v2H6v-2z'],
                     ['route' => 'admin.meals', 'label' => 'Meals & Diet', 'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
+                    ['route' => 'admin.ecosystem', 'label' => 'Ecosystem', 'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
                     ['route' => 'admin.settings', 'label' => 'UPI & Settings', 'icon' => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'],
                 ]],
             ],
@@ -555,6 +556,7 @@ try {
                 ]],
                 ['label' => 'Gym Operations', 'items' => [
                     ['route' => 'owner.workouts', 'label' => 'Workouts', 'icon' => 'M4 8h2v8H4V8zm14 0h2v8h-2V8zM2 10h2v4H2v-4zm18 0h2v4h-2v-4zM6 11h12v2H6v-2z'],
+                    ['route' => 'owner.growth', 'label' => 'Growth Hub', 'icon' => 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6'],
                     ['route' => 'owner.qr', 'label' => 'Check-in QR', 'icon' => 'M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z'],
                     ['route' => 'owner.products.index', 'label' => 'Store & PT', 'icon' => 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'],
                 ]],

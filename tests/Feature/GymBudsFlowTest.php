@@ -878,4 +878,130 @@ class GymBudsFlowTest extends TestCase
         $this->assertSame('Tonk Road', $nearOwner->gym_address);
         $this->assertSame(1099, $nearOwner->monthly_membership_fee);
     }
+
+    public function test_billion_dollar_ecosystem_all_10_features(): void
+    {
+        $admin = User::query()->create([
+            'role' => 'admin',
+            'owner_name' => 'Admin',
+            'mobile' => 'admin-eco',
+            'email' => 'admin-eco@test.local',
+            'password' => Hash::make('StrongPass123!'),
+            'status' => 'approved',
+        ]);
+
+        $owner = User::query()->create([
+            'role' => 'owner',
+            'gym_name' => 'Apex Iron Club',
+            'owner_name' => 'Vikram',
+            'mobile' => '+919888777666',
+            'password' => Hash::make('ownerpass12'),
+            'status' => 'approved',
+            'upi_id' => 'apex@ybl',
+            'day_pass_price' => 149,
+            'day_pass_enabled' => true,
+            'expiry_date' => now()->addDays(30),
+        ]);
+
+        $member = \App\Models\Member::query()->create([
+            'gym_id' => $owner->id,
+            'name' => 'Rohan',
+            'whatsapp_number' => '+919777666555',
+            'joining_date' => now(),
+            'expiry_date' => now()->addDays(30),
+            'member_token' => 'ECO12345',
+            'referral_code' => 'MEM-ECO12345',
+            'history' => [],
+            'pt_history' => [],
+            'prs' => [],
+        ]);
+
+        // 1. Member Ecosystem bootstrap auto-seeds challenges, dropship, trainers
+        $this->post('/member/login', ['member_token' => 'ECO12345'])
+            ->assertRedirect(route('member.dashboard'));
+
+        $eco = $this->getJson('/member/ecosystem')->assertOk()->assertJsonPath('ok', true)->json();
+        $this->assertNotEmpty($eco['challenges']);
+        $this->assertNotEmpty($eco['dropship']['products']);
+        $this->assertNotEmpty($eco['trainers']);
+
+        // 2. Member Arena renders ecosystem.js cleanly
+        $this->get('/member')->assertOk()->assertSee('ecosystem.js', false)->assertSee('ecoOpen', false);
+
+        // 3. Streak Freeze (#1)
+        $this->postJson('/member/league/freeze')->assertOk()->assertJsonPath('streakFreezes', 0);
+        $this->postJson('/member/league/freeze')->assertStatus(422);
+
+        // 4. Day Pass booking (#2)
+        $passRes = $this->postJson('/member/day-pass', ['gym_id' => $owner->id])
+            ->assertCreated()
+            ->assertJsonPath('pass.amountPaid', 149)
+            ->json();
+        $passCode = $passRes['pass']['passCode'];
+        $this->assertStringStartsWith('DP-', $passCode);
+
+        // 5. AI Coach Chat (#3)
+        config(['gymbuds.gemini.api_key' => '']);
+        $this->postJson('/member/ai-coach', ['message' => 'My legs are super sore today'])
+            ->assertOk()
+            ->assertJsonPath('ok', true);
+
+        // 6. City War Challenge join & progress (#4)
+        $challengeId = $eco['challenges'][0]['id'];
+        $this->postJson("/member/challenges/{$challengeId}/join", ['add_score' => 50])
+            ->assertOk()
+            ->assertJsonPath('score', 50);
+
+        // 7. Feed Post + Like (#5)
+        $postRes = $this->postJson('/member/feed', ['caption' => 'Crushed PR today!', 'tag' => 'PR'])
+            ->assertCreated()
+            ->json();
+        $this->postJson("/member/feed/{$postRes['postId']}/like")
+            ->assertOk()
+            ->assertJsonPath('liked', true)
+            ->assertJsonPath('likesCount', 1);
+
+        // 8. Central Dropship Order (#7) credits partner gym commission
+        $dropId = $eco['dropship']['products'][0]['id'];
+        $this->postJson('/member/dropship/order', [
+            'product_id' => $dropId,
+            'phone' => '9777666555',
+            'shipping_address' => 'MI Road Jaipur 302001',
+        ])->assertCreated()->assertJsonPath('ok', true);
+        $this->assertGreaterThan(0, (float) \App\Models\DropshipOrder::query()->where('gym_id', $owner->id)->sum('owner_commission'));
+
+        // 9. Health Sync (#9) hitting 10K steps awards XP bonus
+        $xpBefore = (int) $member->fresh()->total_xp;
+        $this->postJson('/member/health/sync', ['steps' => 10500, 'source' => 'Health Connect'])
+            ->assertOk()
+            ->assertJsonPath('stepsToday', 10500);
+        $this->assertGreaterThanOrEqual($xpBefore + 50, (int) $member->fresh()->total_xp);
+
+        // 10. Verified Trainer Booking (#10)
+        $trainerId = $eco['trainers'][0]['id'];
+        $this->postJson('/member/trainers/book', [
+            'trainer_id' => $trainerId,
+            'type' => 'form_check',
+            'goal_note' => 'Squat depth check',
+            'video_url' => 'https://example.com/squat.mp4',
+        ])->assertCreated()->assertJsonPath('ok', true);
+
+        // 11. Owner Growth Hub (#6 Win-Back + #2 Pass Redeem + #10 Add Trainer)
+        $this->post('/logout');
+        $this->post('/login', ['identifier' => '+919888777666', 'password' => 'ownerpass12'])
+            ->assertRedirect(route('owner.dashboard'));
+
+        $this->get('/owner/growth')->assertOk()->assertSee('Growth Hub')->assertSee($passCode);
+        $this->post('/owner/growth/redeem-pass', ['pass_code' => $passCode])->assertRedirect();
+        $this->assertSame('redeemed', \App\Models\DayPass::query()->where('pass_code', $passCode)->value('status'));
+        $this->post("/owner/growth/winback/{$member->id}", ['kind' => 'at_risk', 'message' => 'Miss you at gym'])->assertRedirect();
+        $this->assertSame(1, \App\Models\WinbackLog::query()->where('member_id', $member->id)->count());
+
+        // 12. Admin Ecosystem Hub
+        $this->post('/logout');
+        $this->post('/login', ['identifier' => 'admin-eco', 'password' => 'StrongPass123!', 'is_admin' => 1])
+            ->assertRedirect(route('admin.dashboard'));
+        $this->get('/admin/ecosystem')->assertOk()->assertSee('Ecosystem Hub')->assertSee('Day-Pass Revenue');
+        $this->assertNotNull($admin->id);
+    }
 }

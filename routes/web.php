@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\FoodScanController;
 use App\Http\Controllers\Web\AdminWebController;
 use App\Http\Controllers\Web\AuthWebController;
+use App\Http\Controllers\Web\EcosystemController;
 use App\Http\Controllers\Web\MemberWebController;
 use App\Http\Controllers\Web\OwnerWebController;
 use App\Http\Middleware\EnsureOwnerUnlocked;
@@ -56,6 +57,10 @@ Route::prefix('admin')->name('admin.')->middleware('web.role:admin')->group(func
     Route::delete('/meals/{meal}', [AdminWebController::class, 'deleteMeal'])->name('meals.delete');
     Route::get('/settings', [AdminWebController::class, 'settings'])->name('settings');
     Route::post('/settings', [AdminWebController::class, 'updateSettings'])->name('settings.update');
+    Route::get('/ecosystem', [EcosystemController::class, 'adminEcosystem'])->name('ecosystem');
+    Route::post('/ecosystem/challenges', [EcosystemController::class, 'adminStoreChallenge'])->name('ecosystem.challenges.store');
+    Route::post('/ecosystem/dropship', [EcosystemController::class, 'adminStoreDropship'])->name('ecosystem.dropship.store');
+    Route::post('/ecosystem/trainers', [EcosystemController::class, 'adminStoreTrainer'])->name('ecosystem.trainers.store');
 });
 
 // Gym Owner Portal
@@ -85,6 +90,12 @@ Route::prefix('owner')->name('owner.')->middleware('web.role:owner')->group(func
         Route::get('/workouts', [OwnerWebController::class, 'workouts'])->name('workouts');
         Route::post('/workouts/preset', [OwnerWebController::class, 'applyPresetSplit'])->name('workouts.preset');
         Route::post('/workouts/day', [OwnerWebController::class, 'saveDayWorkout'])->name('workouts.day');
+        Route::get('/growth', [EcosystemController::class, 'ownerGrowth'])->name('growth');
+        Route::post('/growth/day-pass', [EcosystemController::class, 'ownerDayPassSettings'])->name('growth.day-pass');
+        Route::post('/growth/redeem-pass', [EcosystemController::class, 'ownerRedeemPass'])->name('growth.redeem-pass');
+        Route::post('/growth/winback/{member}', [EcosystemController::class, 'ownerLogWinback'])->name('growth.winback');
+        Route::post('/growth/trainers', [EcosystemController::class, 'ownerStoreTrainer'])->name('growth.trainers.store');
+        Route::post('/growth/bookings/{booking}/reply', [EcosystemController::class, 'ownerReplyBooking'])->name('growth.bookings.reply');
     });
 });
 
@@ -93,6 +104,16 @@ Route::prefix('member')->name('member.')->middleware('web.role:member')->group(f
     Route::get('/', [MemberWebController::class, 'dashboard'])->name('dashboard');
     Route::get('/tracker/bootstrap', [MemberWebController::class, 'bootstrap'])->name('tracker.bootstrap');
     Route::get('/gyms/nearby', [MemberWebController::class, 'nearbyGyms'])->name('gyms.nearby');
+    Route::get('/ecosystem', [EcosystemController::class, 'memberEcosystem'])->name('ecosystem');
+    Route::post('/league/freeze', [EcosystemController::class, 'useStreakFreeze'])->name('league.freeze');
+    Route::post('/day-pass', [EcosystemController::class, 'buyDayPass'])->name('day-pass.store');
+    Route::post('/ai-coach', [EcosystemController::class, 'aiCoachChat'])->name('ai-coach');
+    Route::post('/challenges/{challenge}/join', [EcosystemController::class, 'joinChallenge'])->name('challenges.join');
+    Route::post('/feed', [EcosystemController::class, 'storePost'])->name('feed.store');
+    Route::post('/feed/{post}/like', [EcosystemController::class, 'togglePostLike'])->name('feed.like');
+    Route::post('/dropship/order', [EcosystemController::class, 'orderDropship'])->name('dropship.order');
+    Route::post('/health/sync', [EcosystemController::class, 'syncHealth'])->name('health.sync');
+    Route::post('/trainers/book', [EcosystemController::class, 'bookTrainer'])->name('trainers.book');
     Route::put('/tracker/sync', [MemberWebController::class, 'syncTracker'])->name('tracker.sync');
     Route::post('/checkin/json', [MemberWebController::class, 'checkinJson'])->name('checkin.json');
     Route::post('/ghost-mode/json', [MemberWebController::class, 'ghostModeJson'])->name('ghost-mode.json');

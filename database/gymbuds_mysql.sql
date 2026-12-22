@@ -1,0 +1,227 @@
+-- GymBuds Laravel 13 MySQL Schema (Hostinger phpMyAdmin Import)
+-- Import this file into your dedicated GymBuds MySQL database.
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+CREATE TABLE IF NOT EXISTS `migrations` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `migration` varchar(255) NOT NULL,
+  `batch` int NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `role` enum('admin','owner') NOT NULL DEFAULT 'owner',
+  `gym_name` varchar(255) DEFAULT NULL,
+  `owner_name` varchar(255) DEFAULT NULL,
+  `mobile` varchar(255) NOT NULL,
+  `email` varchar(255) DEFAULT NULL,
+  `email_verified_at` timestamp NULL DEFAULT NULL,
+  `password` varchar(255) NOT NULL,
+  `reset_otp` varchar(10) DEFAULT NULL,
+  `reset_otp_expiry` timestamp NULL DEFAULT NULL,
+  `payment_proof_url` varchar(255) DEFAULT NULL,
+  `identity_proof_url` varchar(255) DEFAULT NULL,
+  `upi_id` varchar(255) DEFAULT NULL,
+  `upi_qr_url` varchar(255) DEFAULT NULL,
+  `activation_date` timestamp NULL DEFAULT NULL,
+  `expiry_date` timestamp NULL DEFAULT NULL,
+  `is_locked` tinyint(1) NOT NULL DEFAULT 0,
+  `renewal_pending` tinyint(1) NOT NULL DEFAULT 0,
+  `renewal_payment_proof_url` varchar(255) DEFAULT NULL,
+  `renewal_expected_fee` int unsigned DEFAULT NULL,
+  `renewal_requested_at` timestamp NULL DEFAULT NULL,
+  `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  `owner_referral_code` varchar(255) DEFAULT NULL,
+  `referred_by_owner_id` bigint unsigned DEFAULT NULL,
+  `successful_owner_referrals` int unsigned NOT NULL DEFAULT 0,
+  `is_free_trial` tinyint(1) NOT NULL DEFAULT 0,
+  `applied_admin_code` varchar(255) DEFAULT NULL,
+  `remember_token` varchar(100) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `users_mobile_unique` (`mobile`),
+  UNIQUE KEY `users_email_unique` (`email`),
+  UNIQUE KEY `users_owner_referral_code_unique` (`owner_referral_code`),
+  KEY `users_role_status_index` (`role`,`status`),
+  KEY `users_role_is_locked_index` (`role`,`is_locked`),
+  CONSTRAINT `users_referred_by_owner_id_foreign` FOREIGN KEY (`referred_by_owner_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `password_reset_tokens` (
+  `email` varchar(255) NOT NULL,
+  `token` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sessions` (
+  `id` varchar(255) NOT NULL,
+  `user_id` bigint unsigned DEFAULT NULL,
+  `ip_address` varchar(45) DEFAULT NULL,
+  `user_agent` text,
+  `payload` longtext NOT NULL,
+  `last_activity` int NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `sessions_user_id_index` (`user_id`),
+  KEY `sessions_last_activity_index` (`last_activity`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `cache` (
+  `key` varchar(255) NOT NULL,
+  `value` mediumtext NOT NULL,
+  `expiration` bigint NOT NULL,
+  PRIMARY KEY (`key`),
+  KEY `cache_expiration_index` (`expiration`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `cache_locks` (
+  `key` varchar(255) NOT NULL,
+  `owner` varchar(255) NOT NULL,
+  `expiration` bigint NOT NULL,
+  PRIMARY KEY (`key`),
+  KEY `cache_locks_expiration_index` (`expiration`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `jobs` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `queue` varchar(255) NOT NULL,
+  `payload` longtext NOT NULL,
+  `attempts` smallint unsigned NOT NULL,
+  `reserved_at` int unsigned DEFAULT NULL,
+  `available_at` int unsigned NOT NULL,
+  `created_at` int unsigned NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `jobs_queue_index` (`queue`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `job_batches` (
+  `id` varchar(255) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `total_jobs` int NOT NULL,
+  `pending_jobs` int NOT NULL,
+  `failed_jobs` int NOT NULL,
+  `failed_job_ids` longtext NOT NULL,
+  `options` mediumtext,
+  `cancelled_at` int DEFAULT NULL,
+  `created_at` int NOT NULL,
+  `finished_at` int DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `failed_jobs` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `uuid` varchar(255) NOT NULL,
+  `connection` text NOT NULL,
+  `queue` text NOT NULL,
+  `payload` longtext NOT NULL,
+  `exception` longtext NOT NULL,
+  `failed_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`),
+  KEY `failed_jobs_connection_queue_failed_at_index` (`connection`(100),`queue`(100),`failed_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `settings` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `global_qr_url` varchar(255) DEFAULT NULL,
+  `admin_upi_id` varchar(255) DEFAULT NULL,
+  `admin_upi_name` varchar(255) NOT NULL DEFAULT 'GymBuds',
+  `monthly_fee` int unsigned NOT NULL DEFAULT 499,
+  `latest_app_version` varchar(255) NOT NULL DEFAULT '1.0.0',
+  `latest_apk_url` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `admin_codes` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `code` varchar(255) NOT NULL,
+  `is_used` tinyint(1) NOT NULL DEFAULT 0,
+  `used_by_user_id` bigint unsigned DEFAULT NULL,
+  `created_by_user_id` bigint unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `admin_codes_code_unique` (`code`),
+  CONSTRAINT `admin_codes_used_by_user_id_foreign` FOREIGN KEY (`used_by_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `admin_codes_created_by_user_id_foreign` FOREIGN KEY (`created_by_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `members` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `gym_id` bigint unsigned NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `whatsapp_number` varchar(255) NOT NULL,
+  `joining_date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `expiry_date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `member_token` varchar(255) NOT NULL,
+  `referral_code` varchar(255) DEFAULT NULL,
+  `referred_by_member_id` bigint unsigned DEFAULT NULL,
+  `history` json DEFAULT NULL,
+  `pt_balance` int unsigned NOT NULL DEFAULT 0,
+  `assigned_trainer` varchar(255) NOT NULL DEFAULT '',
+  `pt_history` json DEFAULT NULL,
+  `streak_current` int unsigned NOT NULL DEFAULT 0,
+  `streak_max` int unsigned NOT NULL DEFAULT 0,
+  `streak_last_check_in` timestamp NULL DEFAULT NULL,
+  `ghost_mode` tinyint(1) NOT NULL DEFAULT 0,
+  `prs` json DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `members_member_token_unique` (`member_token`),
+  UNIQUE KEY `members_referral_code_unique` (`referral_code`),
+  UNIQUE KEY `members_gym_id_whatsapp_number_unique` (`gym_id`,`whatsapp_number`),
+  KEY `members_gym_id_expiry_date_index` (`gym_id`,`expiry_date`),
+  CONSTRAINT `members_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `members_referred_by_member_id_foreign` FOREIGN KEY (`referred_by_member_id`) REFERENCES `members` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `attendances` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `gym_id` bigint unsigned NOT NULL,
+  `member_id` bigint unsigned NOT NULL,
+  `checked_in_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `date_string` varchar(10) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `attendances_member_id_gym_id_date_string_unique` (`member_id`,`gym_id`,`date_string`),
+  KEY `attendances_gym_id_date_string_index` (`gym_id`,`date_string`),
+  CONSTRAINT `attendances_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `attendances_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `products` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `gym_id` bigint unsigned NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `image_url` varchar(255) DEFAULT NULL,
+  `price` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `type` enum('ready-to-sell','prebooking','pt-package') NOT NULL,
+  `pt_sessions` int unsigned NOT NULL DEFAULT 0,
+  `quantity` int NOT NULL DEFAULT 0,
+  `variants` json DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `products_gym_id_type_index` (`gym_id`,`type`),
+  CONSTRAINT `products_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `migrations` (`migration`, `batch`) VALUES
+  ('0001_01_01_000000_create_users_table', 1),
+  ('0001_01_01_000001_create_cache_table', 1),
+  ('0001_01_01_000002_create_jobs_table', 1),
+  ('2026_01_01_000001_create_gymbuds_tables', 1);
+
+INSERT INTO `settings` (`admin_upi_name`, `monthly_fee`, `latest_app_version`, `created_at`, `updated_at`)
+SELECT 'GymBuds', 499, '1.0.0', NOW(), NOW()
+WHERE NOT EXISTS (SELECT 1 FROM `settings`);
+
+SET FOREIGN_KEY_CHECKS = 1;

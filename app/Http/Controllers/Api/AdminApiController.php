@@ -191,7 +191,7 @@ class AdminApiController extends Controller
             $settings->admin_upi_id = trim((string) $request->input('adminUpiId'));
         }
         if ($request->has('adminUpiName')) {
-            $settings->admin_upi_name = trim((string) $request->input('adminUpiName')) ?: 'GymBuds';
+            $settings->admin_upi_name = trim((string) $request->input('adminUpiName')) ?: 'BodyMaxxing';
         }
         if ($request->has('monthlyFee') && is_numeric($request->input('monthlyFee'))) {
             $settings->monthly_fee = max(0, (int) $request->input('monthlyFee'));

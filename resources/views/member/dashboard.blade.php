@@ -1,10 +1,10 @@
 @extends('layouts.app', ['portal' => 'member'])
-@section('title', 'My Arena — GymBuds')
+@section('title', 'My Arena — BodyMaxxing')
 
 @section('content')
 <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
     <div>
-        <div class="text-xs text-primary font-bold uppercase tracking-wider mb-1">{{ $gym?->gym_name ?? 'GymBuds' }}</div>
+        <div class="text-xs text-primary font-bold uppercase tracking-wider mb-1">{{ $gym?->gym_name ?? 'BodyMaxxing' }}</div>
         <h1 class="text-3xl font-extrabold">Hey, {{ $member->name }}</h1>
         <p class="text-sm text-muted mt-1">
             Membership expires <strong class="text-white">{{ $member->expiry_date?->format('d M Y') }}</strong>

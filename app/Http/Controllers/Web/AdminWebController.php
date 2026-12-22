@@ -197,7 +197,7 @@ class AdminWebController extends Controller
         }
 
         $settings->admin_upi_id = trim((string) $request->input('admin_upi_id', ''));
-        $settings->admin_upi_name = trim((string) $request->input('admin_upi_name', '')) ?: 'GymBuds';
+        $settings->admin_upi_name = trim((string) $request->input('admin_upi_name', '')) ?: 'BodyMaxxing';
         $settings->monthly_fee = (int) $request->input('monthly_fee', 499);
         $settings->latest_app_version = trim((string) $request->input('latest_app_version', '1.0.0')) ?: '1.0.0';
         $settings->latest_apk_url = trim((string) $request->input('latest_apk_url', ''));

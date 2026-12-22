@@ -1,5 +1,5 @@
 @extends('layouts.app', ['portal' => 'owner'])
-@section('title', 'Gym Check-in QR — GymBuds')
+@section('title', 'Gym Check-in QR — BodyMaxxing')
 @push('head')
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 @endpush

@@ -1,5 +1,5 @@
 @extends('layouts.app', ['portal' => 'public'])
-@section('title', 'Verify OTP — GymBuds')
+@section('title', 'Verify OTP — BodyMaxxing')
 
 @section('content')
 <div class="min-h-screen flex items-center justify-center px-5 py-12">

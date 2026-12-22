@@ -1,5 +1,5 @@
 @extends('layouts.app', ['portal' => 'admin'])
-@section('title', 'UPI & Platform Settings — GymBuds Admin')
+@section('title', 'UPI & Platform Settings — BodyMaxxing Admin')
 
 @section('content')
 <div class="max-w-3xl">
@@ -21,7 +21,7 @@
                 </div>
                 <div>
                     <label class="block text-sm text-muted mb-1.5">Payee Display Name</label>
-                    <input type="text" name="admin_upi_name" value="{{ old('admin_upi_name', $settings->admin_upi_name) }}" class="input-gb" placeholder="GymBuds">
+                    <input type="text" name="admin_upi_name" value="{{ old('admin_upi_name', $settings->admin_upi_name) }}" class="input-gb" placeholder="BodyMaxxing">
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block text-sm text-muted mb-1.5">Monthly Subscription Fee (₹ INR) *</label>

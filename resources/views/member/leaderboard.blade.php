@@ -1,5 +1,5 @@
 @extends('layouts.app', ['portal' => 'member'])
-@section('title', 'Leaderboard — GymBuds')
+@section('title', 'Leaderboard — BodyMaxxing')
 
 @section('content')
 <div class="max-w-2xl">

@@ -1,5 +1,5 @@
 @extends('layouts.app', ['portal' => 'admin'])
-@section('title', $title.' — GymBuds Admin')
+@section('title', $title.' — BodyMaxxing Admin')
 
 @section('content')
 <div class="mb-6">

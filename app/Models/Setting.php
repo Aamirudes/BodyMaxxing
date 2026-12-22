@@ -27,14 +27,14 @@ class Setting extends Model
         return static::query()->first() ?? static::query()->create([
             'global_qr_url' => null,
             'admin_upi_id' => config('gymbuds.defaults.upi_id'),
-            'admin_upi_name' => config('gymbuds.defaults.upi_name', 'GymBuds'),
+            'admin_upi_name' => config('gymbuds.defaults.upi_name', 'BodyMaxxing'),
             'monthly_fee' => (int) config('gymbuds.defaults.monthly_fee', 499),
             'latest_app_version' => config('gymbuds.defaults.app_version', '1.0.0'),
             'latest_apk_url' => config('gymbuds.defaults.apk_url', ''),
         ]);
     }
 
-    public function buildUpiLink(?int $amount = null, string $note = 'GymBuds Subscription'): ?string
+    public function buildUpiLink(?int $amount = null, string $note = 'BodyMaxxing Subscription'): ?string
     {
         if (! $this->admin_upi_id) {
             return null;
@@ -42,7 +42,7 @@ class Setting extends Model
 
         $params = [
             'pa' => $this->admin_upi_id,
-            'pn' => $this->admin_upi_name ?: 'GymBuds',
+            'pn' => $this->admin_upi_name ?: 'BodyMaxxing',
             'cu' => 'INR',
             'tn' => $note,
         ];
@@ -71,7 +71,7 @@ class Setting extends Model
             '_id' => (string) $this->id,
             'globalQrUrl' => $this->qrPublicUrl() ?: 'https://via.placeholder.com/300?text=QR+Code',
             'adminUpiId' => $this->admin_upi_id ?? '',
-            'adminUpiName' => $this->admin_upi_name ?: 'GymBuds',
+            'adminUpiName' => $this->admin_upi_name ?: 'BodyMaxxing',
             'monthlyFee' => (int) $this->monthly_fee,
             'latestAppVersion' => $this->latest_app_version ?: '1.0.0',
             'latestApkUrl' => $this->latest_apk_url ?: '',

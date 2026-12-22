@@ -19,7 +19,7 @@ class PasswordResetOtpMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Password Reset OTP - GymBuds',
+            subject: 'Password Reset OTP - BodyMaxxing',
         );
     }
 

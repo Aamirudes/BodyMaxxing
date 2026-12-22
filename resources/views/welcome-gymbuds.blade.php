@@ -1,11 +1,11 @@
 @extends('layouts.app', ['portal' => 'public'])
-@section('title', 'GymBuds — Manage Your Gym Like a Pro')
+@section('title', 'BodyMaxxing — Manage Your Gym Like a Pro')
 
 @section('content')
 <div class="min-h-screen flex items-center justify-center px-5 py-12">
     <div class="max-w-md w-full">
         <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-surface border border-highlight shadow-lg shadow-primary/10 mb-8">
-            <span class="text-3xl font-extrabold text-primary">GB</span>
+            <span class="text-3xl font-extrabold text-primary">BM</span>
         </div>
 
         <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight tracking-tight mb-4">

@@ -7,7 +7,7 @@ return [
     'cron_secret' => env('CRON_SECRET', ''),
 
     'admin' => [
-        'name' => env('ADMIN_NAME', 'GymBuds Admin'),
+        'name' => env('ADMIN_NAME', 'BodyMaxxing Admin'),
         'mobile' => env('ADMIN_MOBILE', 'admin'),
         'email' => env('ADMIN_EMAIL', 'admin@example.com'),
         'password' => env('ADMIN_PASSWORD', ''),
@@ -16,7 +16,7 @@ return [
     'defaults' => [
         'monthly_fee' => (int) env('DEFAULT_MONTHLY_FEE', 499),
         'upi_id' => env('DEFAULT_ADMIN_UPI_ID', ''),
-        'upi_name' => env('DEFAULT_ADMIN_UPI_NAME', 'GymBuds'),
+        'upi_name' => env('DEFAULT_ADMIN_UPI_NAME', 'BodyMaxxing'),
         'app_version' => env('DEFAULT_APP_VERSION', '1.0.0'),
         'apk_url' => env('DEFAULT_APK_URL', ''),
     ],

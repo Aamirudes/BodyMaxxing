@@ -1,5 +1,5 @@
 @extends('layouts.app', ['portal' => 'member'])
-@section('title', 'Check In — GymBuds')
+@section('title', 'Check In — BodyMaxxing')
 @push('head')
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 @endpush

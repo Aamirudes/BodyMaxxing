@@ -1,5 +1,5 @@
 @extends('layouts.app', ['portal' => 'public'])
-@section('title', 'Register Your Gym — GymBuds')
+@section('title', 'Register Your Gym — BodyMaxxing')
 
 @section('content')
 <div class="max-w-2xl mx-auto px-4 py-10">

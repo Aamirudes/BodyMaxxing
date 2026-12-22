@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'GymBuds')</title>
+    <title>@yield('title', 'BodyMaxxing')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -66,9 +66,9 @@
         <aside class="no-print w-full lg:w-64 bg-surface border-b lg:border-b-0 lg:border-r border-highlight flex-shrink-0">
             <div class="p-5 flex items-center justify-between lg:block">
                 <a href="{{ $portal === 'admin' ? route('admin.dashboard') : ($portal === 'owner' ? route('owner.dashboard') : route('member.dashboard')) }}" class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-primary text-bg flex items-center justify-center font-extrabold text-lg">GB</div>
+                    <div class="w-10 h-10 rounded-xl bg-primary text-bg flex items-center justify-center font-extrabold text-lg">BM</div>
                     <div>
-                        <div class="font-extrabold text-lg leading-tight">GymBuds</div>
+                        <div class="font-extrabold text-lg leading-tight">BodyMaxxing</div>
                         <div class="text-xs text-muted uppercase tracking-wider">{{ $portal }} Portal</div>
                     </div>
                 </a>

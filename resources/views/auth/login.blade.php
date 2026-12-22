@@ -1,5 +1,5 @@
 @extends('layouts.app', ['portal' => 'public'])
-@section('title', $isAdmin ? 'Admin Sign In — GymBuds' : 'Owner Sign In — GymBuds')
+@section('title', $isAdmin ? 'Admin Sign In — BodyMaxxing' : 'Owner Sign In — BodyMaxxing')
 
 @section('content')
 <div class="min-h-screen flex items-center justify-center px-5 py-12">

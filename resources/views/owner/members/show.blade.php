@@ -1,5 +1,5 @@
 @extends('layouts.app', ['portal' => 'owner'])
-@section('title', $member->name.' — GymBuds')
+@section('title', $member->name.' — BodyMaxxing')
 
 @section('content')
 @php

@@ -49,7 +49,7 @@ class OwnerWebController extends Controller
             'baseFee' => $baseFee,
             'discount' => $discount,
             'finalFee' => $finalFee,
-            'upiLink' => $settings->buildUpiLink($finalFee, "GymBuds Renewal - {$owner->gym_name}"),
+            'upiLink' => $settings->buildUpiLink($finalFee, "BodyMaxxing Renewal - {$owner->gym_name}"),
         ]);
     }
 

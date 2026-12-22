@@ -1,5 +1,5 @@
 @extends('layouts.app', ['portal' => 'owner'])
-@section('title', 'My UPI Settings — GymBuds')
+@section('title', 'My UPI Settings — BodyMaxxing')
 
 @section('content')
 <div class="max-w-xl">

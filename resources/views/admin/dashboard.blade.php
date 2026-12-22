@@ -1,5 +1,5 @@
 @extends('layouts.app', ['portal' => 'admin'])
-@section('title', 'Admin Dashboard — GymBuds')
+@section('title', 'Admin Dashboard — BodyMaxxing')
 
 @section('content')
 <div class="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">

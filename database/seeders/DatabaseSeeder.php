@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
         $mobile = config('gymbuds.admin.mobile', 'admin');
         $email = config('gymbuds.admin.email');
         $password = config('gymbuds.admin.password');
-        $name = config('gymbuds.admin.name', 'GymBuds Admin');
+        $name = config('gymbuds.admin.name', 'BodyMaxxing Admin');
 
         if (! $password) {
             $this->command?->warn('ADMIN_PASSWORD is not set in .env — skipping default admin creation. Set ADMIN_MOBILE, ADMIN_EMAIL, and ADMIN_PASSWORD in .env and re-run `php artisan db:seed`.');
@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'role' => 'admin',
                     'owner_name' => $name,
-                    'gym_name' => 'GymBuds Platform',
+                    'gym_name' => 'BodyMaxxing Platform',
                     'email' => $email ?: null,
                     'password' => Hash::make($password),
                     'status' => 'approved',

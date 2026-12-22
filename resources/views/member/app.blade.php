@@ -510,6 +510,17 @@ body.dark .mcard .mimg{background:#18181b}
 
 /* Library Grid */
 .lib-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+/* 3-State Animated Day → Evening → Night Theme Cycle Toggle (1: Default Sky, 2: Solar Brutal, 3: Liquid Velvet) */
+.bm-sky-toggle{position:relative!important;width:78px!important;height:32px!important;min-height:32px!important;border-radius:999px!important;padding:3px!important;border:1.5px solid rgba(255,255,255,.82)!important;cursor:pointer;display:inline-flex!important;align-items:center!important;overflow:hidden;flex-shrink:0;transition:background .45s ease,box-shadow .45s ease,border-color .45s ease;box-shadow:inset 0 1px 4px rgba(0,0,0,.18),0 6px 16px rgba(6,52,84,.18)!important}
+.bm-sky-toggle[data-state="sky"]{background:linear-gradient(90deg,#38bdf8,#7dd3fc)!important}
+.bm-sky-toggle[data-state="solar"]{background:linear-gradient(90deg,#ffb703,#ff5a1f)!important;border-color:#161310!important;box-shadow:2px 2px 0 #161310!important}
+.bm-sky-toggle[data-state="velvet"]{background:linear-gradient(90deg,#2e1065,#7c3aed,#c084fc)!important;border-color:rgba(255,255,255,.55)!important;box-shadow:0 0 16px rgba(168,85,247,.45)!important}
+.bm-sky-knob{position:relative;z-index:2;width:24px;height:24px;border-radius:999px;background:#fff;display:grid;place-items:center;font-size:13px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.24);transition:transform .42s cubic-bezier(.34,1.45,.64,1),background .35s ease,box-shadow .35s ease}
+.bm-sky-toggle[data-state="sky"] .bm-sky-knob{transform:translateX(0);background:#fff9db;box-shadow:0 0 10px #fde047,0 2px 6px rgba(0,0,0,.18)}
+.bm-sky-toggle[data-state="solar"] .bm-sky-knob{transform:translateX(23px);background:#fff0d4;box-shadow:0 0 10px #fb923c,0 2px 6px rgba(0,0,0,.22)}
+.bm-sky-toggle[data-state="velvet"] .bm-sky-knob{transform:translateX(46px);background:#1e0a4a;box-shadow:0 0 12px #e879f9,0 2px 6px rgba(0,0,0,.35)}
+.bm-sky-track{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 7px;pointer-events:none;font-size:9px;opacity:.75;color:#fff}
+.bm-sky-toggle[data-state="velvet"] .bm-sky-track{opacity:1}
 /* Slide On/Off Light/Dark Toggle Capsule (matching Welcome page) */
 .bm-switch{position:relative!important;width:58px!important;height:32px!important;min-height:32px!important;border-radius:999px!important;border:1.5px solid rgba(255,255,255,.72)!important;background:rgba(255,255,255,.30)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer;padding:3px!important;display:inline-flex!important;align-items:center!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.15),0 6px 16px rgba(6,52,84,.16)!important;flex-shrink:0}
 .bm-switch-knob{width:24px;height:24px;border-radius:999px;background:#fff;color:#0756b3;display:grid;place-items:center;font-size:13px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.22);transform:translateX(0);transition:transform .28s cubic-bezier(.34,1.4,.64,1),background .25s,color .25s}
@@ -869,7 +880,9 @@ const V = {
     const tile = (act, label, val, cls = '', extra = '') => `<button class="${cls}" data-a="${act}" ${extra}><small>${label}</small><b>${val}</b></button>`;
     const displayName = esc(get('user', { name: GYM.member.name }).name);
     const gymBanner = `<div class="g" style="padding:12px 14px"><div class="row" style="margin:0"><div><span class="chip ${GYM.member.isActive ? 'ok' : 'bad'}">${GYM.member.isActive ? 'Gym Active' : 'Expired'}</span> <span class="chip lime">🔥 ${GYM.member.streakCurrent}d</span><br><small>${esc(GYM.gym?.gymName || '')} · ${GYM.activeCount} training now</small></div>${btn('quickCheckin', GYM.checkedInToday ? 'Checked In ✓' : 'Check In', '', GYM.checkedInToday ? '' : 'p')}</div></div>`;
-    return `<div class="head"><div><h1 style="margin:0;font-size:28px">Hi ${displayName}!</h1><p class="m" style="font-size:13px;margin-top:2px">${esc(GYM.gym?.gymName || '')} <span id="sync-pill" class="syncpill">☁ ${syncState}</span></p></div><div style="display:flex;gap:8px;align-items:center">${btn('themeStudio','✨','aria-label="Themes" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"')}<button type="button" class="bm-switch" data-a="theme" role="switch" aria-checked="${isDark() ? 'true' : 'false'}" aria-label="Toggle dark mode"><span class="bm-switch-knob">${isDark() ? '🌙' : '☀️'}</span></button></div></div><div style="height:10px"></div>` +
+    const thNow = curThemeStyle();
+    const thIcon = thNow === 'solar' ? '🌅' : (thNow === 'velvet' ? '🌙' : '☀️');
+    return `<div class="head"><div><h1 style="margin:0;font-size:28px">Hi ${displayName}!</h1><p class="m" style="font-size:13px;margin-top:2px">${esc(GYM.gym?.gymName || '')} <span id="sync-pill" class="syncpill">☁ ${syncState}</span></p></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="bm-sky-toggle" data-state="${thNow}" data-a="cycleTheme" aria-label="Switch theme (Day, Evening, Night)"><span class="bm-sky-track"><span>·</span><span>·</span><span>✦</span></span><span class="bm-sky-knob">${thIcon}</span></button><button type="button" class="bm-switch" data-a="theme" role="switch" aria-checked="${isDark() ? 'true' : 'false'}" aria-label="Toggle dark mode"><span class="bm-switch-knob">${isDark() ? '🌙' : '☀️'}</span></button></div></div><div style="height:10px"></div>` +
       gymBanner +
       `<div class="days">${[6,5,4,3,2,1,0].map(n => { const d = back(n); return btn('dayview', `${d.toLocaleDateString('en',{weekday:'short'})}<b>${d.getDate()}</b>`, `data-v="${day(d)}"`, n ? '' : 'on'); }).join('')}</div>` +
       `<button data-a="scanFood" class="g ai-banner" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0a5b8c,#063454);color:#fff;border:1.5px solid rgba(255,255,255,.45);padding:14px 16px;margin-bottom:12px"><span style="text-align:left"><b style="display:block;font-size:15.5px;font-family:'Anybody',sans-serif">📸 AI Food Scanner</b><small style="color:#cfe9ff">${GYM.scanQuota?.remaining ?? 3}/3 left today · resets 12 AM</small></span><span class="chip lime">SCAN</span></button>` +
@@ -1202,6 +1215,23 @@ const A = {
   targets: () => { const g = cfg(); sheet('Daily targets', [['kcal','Calories',g.kcal],['protein','Protein g',g.protein],['carbs','Carbs g',g.carbs],['fat','Fat g',g.fat],['water','Water ml',g.water],['weekly','Workouts per week',g.weekly]], o => { if (Object.values(o).some(v => v < 1)) { toast('Targets must be at least 1'); return false; } return put('settings', { id: 'main', ...o }); }); },
   dayview: d => { const t = totals(d.v), w = finished().filter(x => day(new Date(x.start)) === d.v); panel(d.v, macros(t) + `<p>${R(t.kcal)} kcal, ${t.e.length} foods, ${w.length} workouts</p>` + t.e.map(x => `<div class="row"><span>${esc(x.name)}</span><small>${R(x.kcal)} kcal</small></div>`).join('')); },
   theme: async () => { await put('settings', { id: 'theme', dark: !isDark() }); render(); },
+  cycleTheme: async () => {
+    const order = ['sky', 'solar', 'velvet'];
+    const labels = { sky: 'Day · Sky Glass', solar: 'Evening · Solar Brutal', velvet: 'Night · Liquid Velvet' };
+    const icons = { sky: '☀️', solar: '🌅', velvet: '🌙' };
+    const cur = curThemeStyle();
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    const tog = $('.bm-sky-toggle');
+    if (tog) {
+      tog.dataset.state = next;
+      const kn = tog.querySelector('.bm-sky-knob');
+      if (kn) kn.textContent = icons[next];
+    }
+    await put('settings', { id: 'themeStyle', theme: next });
+    try { localStorage.setItem('bm_theme', next); } catch {}
+    document.body.dataset.theme = next;
+    setTimeout(() => { render(); toast(labels[next]); }, 320);
+  },
   themeStudio: () => {
     const cur = curThemeStyle();
     panel('✨ Theme Studio', `<p class="m" style="margin-bottom:12px">Pick your vibe — transforms colors, cards, animations &amp; controls instantly.</p>` + APP_THEMES.map(t => `<button type="button" class="ts-card ${cur === t.id ? 'on' : ''}" data-a="setThemeStyle" data-v="${t.id}"><div style="width:62px;height:50px;border-radius:12px;flex-shrink:0;position:relative;${t.pv}"><div style="position:absolute;bottom:5px;left:5px;display:flex;gap:3px">${t.dots.map(c => `<span style="width:10px;height:10px;border-radius:99px;background:${c};border:1px solid rgba(0,0,0,.2)"></span>`).join('')}</div></div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px"><b style="font-size:14.5px">${t.name}</b><span class="chip" style="font-size:9.5px;padding:2px 7px;transform:none;box-shadow:none">${t.tag}</span></div><small style="display:block;margin-top:2px;font-size:11.5px;line-height:1.3">${t.desc}</small></div><span style="width:24px;height:24px;border-radius:99px;display:grid;place-items:center;flex-shrink:0;font-size:12px;font-weight:800;${cur === t.id ? 'background:var(--o);color:#fff' : 'border:1.5px solid var(--line)'}">${cur === t.id ? '✓' : ''}</span></button>`).join(''));

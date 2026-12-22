@@ -314,7 +314,12 @@ class GymBudsFlowTest extends TestCase
     {
         $admin = $this->createAdmin();
         $this->seed(\Database\Seeders\ExerciseLibrarySeeder::class);
-        $this->assertGreaterThanOrEqual(120, \App\Models\Exercise::query()->count());
+        $this->assertSame(124, \App\Models\Exercise::query()->count());
+        $withGif = \App\Models\Exercise::query()->whereNotNull('gif_url')->get();
+        $this->assertSame(124, $withGif->count());
+        foreach ($withGif as $ex) {
+            $this->assertFileExists(public_path(ltrim($ex->gif_url, '/')));
+        }
 
         $owner = User::query()->create([
             'role' => 'owner',

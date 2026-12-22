@@ -14,7 +14,22 @@
     <button type="button" onclick="openAddModal()" class="btn-primary text-sm">+ Add Exercise / GIF</button>
 </div>
 
-<div class="card p-4 mb-6 flex flex-col sm:flex-row gap-3">
+<div class="grid grid-cols-3 gap-3 mb-5">
+    <div class="bento-orange p-4">
+        <div class="text-[11px] uppercase tracking-wider opacity-90 font-semibold">Total Exercises</div>
+        <div class="text-3xl font-extrabold mt-1">{{ $exercises->count() }}</div>
+    </div>
+    <div class="bento-blue p-4">
+        <div class="text-[11px] uppercase tracking-wider opacity-90 font-semibold">Real GIFs Loaded</div>
+        <div class="text-3xl font-extrabold mt-1">{{ $exercises->whereNotNull('gif_url')->count() }}</div>
+    </div>
+    <div class="bento-lime p-4">
+        <div class="text-[11px] uppercase tracking-wider opacity-75 font-bold">Muscle Groups</div>
+        <div class="text-3xl font-extrabold mt-1">{{ $muscleGroups->count() }}</div>
+    </div>
+</div>
+
+<div class="card p-4 mb-5 flex flex-col sm:flex-row gap-3">
     <input type="text" id="ex-search" placeholder="Search exercises by name, muscle, or equipment..." class="input-gb text-sm flex-1 py-2 min-h-[42px]">
     <select id="ex-muscle" class="input-gb text-sm sm:w-48 py-2 min-h-[42px]">
         <option value="">All Muscles</option>
@@ -125,16 +140,19 @@ function renderGrid() {
         (!q || e.name.toLowerCase().includes(q) || (e.equipment || '').toLowerCase().includes(q) || (e.secondaryMuscles || '').toLowerCase().includes(q))
     );
     document.getElementById('admin-ex-grid').innerHTML = list.map(ex => `
-        <div class="card p-4 flex flex-col justify-between gap-3">
-            <div>
-                <div class="flex items-start justify-between gap-2">
-                    <div class="font-bold text-base leading-snug">${esc(ex.name)}</div>
-                    <span class="text-[10px] px-2 py-0.5 rounded-full ${ex.gifUrl ? 'badge-lime' : 'badge-amber'}">${ex.gifUrl ? 'GIF' : 'Motion'}</span>
+        <div class="card p-3.5 flex flex-col justify-between gap-3 hover:border-[var(--o)] transition">
+            <div class="flex items-start gap-3">
+                ${window.renderBmThumb(ex)}
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-start justify-between gap-1.5">
+                        <div class="font-bold text-sm leading-snug truncate">${esc(ex.name)}</div>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full flex-shrink-0 ${ex.gifUrl ? 'badge-lime' : 'badge-amber'}">${ex.gifUrl ? 'GIF' : 'Motion'}</span>
+                    </div>
+                    <div class="text-xs text-muted mt-0.5 truncate">${esc(ex.muscleGroup)} · ${esc(ex.equipment)}</div>
+                    <div class="text-[11px] text-muted mt-0.5">${esc(ex.difficulty)} · Tempo ${esc(ex.tempo || '2-1-2-0')}</div>
                 </div>
-                <div class="text-xs text-muted mt-1">${esc(ex.muscleGroup)} · ${esc(ex.equipment)} · ${esc(ex.difficulty)}</div>
-                ${ex.formCues && ex.formCues.length ? `<p class="text-xs text-muted mt-2 line-clamp-2">${esc(ex.formCues[0])}</p>` : ''}
             </div>
-            <button type="button" onclick="openEditModal('${ex.id}')" class="btn-secondary text-xs py-2 min-h-[36px] w-full">Edit / Upload GIF</button>
+            <button type="button" onclick="openEditModal('${ex.id}')" class="btn-secondary text-xs py-1.5 min-h-[34px] w-full">Preview &amp; Edit GIF</button>
         </div>`).join('') || '<div class="sm:col-span-2 lg:col-span-3 card p-10 text-center text-muted">No exercises match your search.</div>';
 }
 

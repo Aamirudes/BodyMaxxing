@@ -1,0 +1,746 @@
+{
+    "Ab wheel rollout": {
+        "slug": "ab-wheel-rollout",
+        "gif": "/exercise-media/ab-wheel-rollout.gif",
+        "ds_id": "0857",
+        "ds_name": "wheel rollerout"
+    },
+    "Arnold press": {
+        "slug": "arnold-press",
+        "gif": "/exercise-media/arnold-press.gif",
+        "ds_id": "2137",
+        "ds_name": "dumbbell arnold press"
+    },
+    "Assisted pull-up": {
+        "slug": "assisted-pull-up",
+        "gif": "/exercise-media/assisted-pull-up.gif",
+        "ds_id": "0017",
+        "ds_name": "assisted pull-up"
+    },
+    "Back extension": {
+        "slug": "back-extension",
+        "gif": "/exercise-media/back-extension.gif",
+        "ds_id": "0573",
+        "ds_name": "lever back extension"
+    },
+    "Back squat": {
+        "slug": "back-squat",
+        "gif": "/exercise-media/back-squat.gif",
+        "ds_id": "0043",
+        "ds_name": "barbell full squat"
+    },
+    "Barbell curl": {
+        "slug": "barbell-curl",
+        "gif": "/exercise-media/barbell-curl.gif",
+        "ds_id": "0031",
+        "ds_name": "barbell curl"
+    },
+    "Barbell row": {
+        "slug": "barbell-row",
+        "gif": "/exercise-media/barbell-row.gif",
+        "ds_id": "0027",
+        "ds_name": "barbell bent over row"
+    },
+    "Barbell shrug": {
+        "slug": "barbell-shrug",
+        "gif": "/exercise-media/barbell-shrug.gif",
+        "ds_id": "0095",
+        "ds_name": "barbell shrug"
+    },
+    "Battle ropes": {
+        "slug": "battle-ropes",
+        "gif": "/exercise-media/battle-ropes.gif",
+        "ds_id": "0128",
+        "ds_name": "battling ropes"
+    },
+    "Bench dip": {
+        "slug": "bench-dip",
+        "gif": "/exercise-media/bench-dip.gif",
+        "ds_id": "1753",
+        "ds_name": "three bench dip"
+    },
+    "Bench press": {
+        "slug": "bench-press",
+        "gif": "/exercise-media/bench-press.gif",
+        "ds_id": "0025",
+        "ds_name": "barbell bench press"
+    },
+    "Bodyweight squat": {
+        "slug": "bodyweight-squat",
+        "gif": "/exercise-media/bodyweight-squat.gif",
+        "ds_id": "3132",
+        "ds_name": "potty squat with support"
+    },
+    "Box jump": {
+        "slug": "box-jump",
+        "gif": "/exercise-media/box-jump.gif",
+        "ds_id": "1374",
+        "ds_name": "box jump down with one leg stabilization"
+    },
+    "Bulgarian split squat": {
+        "slug": "bulgarian-split-squat",
+        "gif": "/exercise-media/bulgarian-split-squat.gif",
+        "ds_id": "0099",
+        "ds_name": "barbell single leg split squat"
+    },
+    "Burpee": {
+        "slug": "burpee",
+        "gif": "/exercise-media/burpee.gif",
+        "ds_id": "1160",
+        "ds_name": "burpee"
+    },
+    "Cable biceps curl": {
+        "slug": "cable-biceps-curl",
+        "gif": "/exercise-media/cable-biceps-curl.gif",
+        "ds_id": "0868",
+        "ds_name": "cable curl"
+    },
+    "Cable chest fly": {
+        "slug": "cable-chest-fly",
+        "gif": "/exercise-media/cable-chest-fly.gif",
+        "ds_id": "0188",
+        "ds_name": "cable middle fly"
+    },
+    "Cable crunch": {
+        "slug": "cable-crunch",
+        "gif": "/exercise-media/cable-crunch.gif",
+        "ds_id": "0175",
+        "ds_name": "cable kneeling crunch"
+    },
+    "Cable kickback": {
+        "slug": "cable-kickback",
+        "gif": "/exercise-media/cable-kickback.gif",
+        "ds_id": "0860",
+        "ds_name": "cable kickback"
+    },
+    "Cable lateral raise": {
+        "slug": "cable-lateral-raise",
+        "gif": "/exercise-media/cable-lateral-raise.gif",
+        "ds_id": "0178",
+        "ds_name": "cable lateral raise"
+    },
+    "Cable overhead extension": {
+        "slug": "cable-overhead-extension",
+        "gif": "/exercise-media/cable-overhead-extension.gif",
+        "ds_id": "1722",
+        "ds_name": "cable high pulley overhead tricep extension"
+    },
+    "Captain chair knee raise": {
+        "slug": "captain-chair-knee-raise",
+        "gif": "/exercise-media/captain-chair-knee-raise.gif",
+        "ds_id": "2963",
+        "ds_name": "captains chair straight leg raise"
+    },
+    "Cat-cow stretch": {
+        "slug": "cat-cow-stretch",
+        "gif": "/exercise-media/cat-cow-stretch.gif",
+        "ds_id": "1363",
+        "ds_name": "spine stretch"
+    },
+    "Chest-supported row": {
+        "slug": "chest-supported-row",
+        "gif": "/exercise-media/chest-supported-row.gif",
+        "ds_id": "0327",
+        "ds_name": "dumbbell incline row"
+    },
+    "Chin-up": {
+        "slug": "chin-up",
+        "gif": "/exercise-media/chin-up.gif",
+        "ds_id": "1326",
+        "ds_name": "chin-up"
+    },
+    "Close-grip bench press": {
+        "slug": "close-grip-bench-press",
+        "gif": "/exercise-media/close-grip-bench-press.gif",
+        "ds_id": "0030",
+        "ds_name": "barbell close-grip bench press"
+    },
+    "Close-grip lat pulldown": {
+        "slug": "close-grip-lat-pulldown",
+        "gif": "/exercise-media/close-grip-lat-pulldown.gif",
+        "ds_id": "0197",
+        "ds_name": "cable pulldown (pro lat bar)"
+    },
+    "Concentration curl": {
+        "slug": "concentration-curl",
+        "gif": "/exercise-media/concentration-curl.gif",
+        "ds_id": "0297",
+        "ds_name": "dumbbell concentration curl"
+    },
+    "Conventional deadlift": {
+        "slug": "conventional-deadlift",
+        "gif": "/exercise-media/conventional-deadlift.gif",
+        "ds_id": "0032",
+        "ds_name": "barbell deadlift"
+    },
+    "Crunch": {
+        "slug": "crunch",
+        "gif": "/exercise-media/crunch.gif",
+        "ds_id": "0274",
+        "ds_name": "crunch floor"
+    },
+    "Cycling": {
+        "slug": "cycling",
+        "gif": "/exercise-media/cycling.gif",
+        "ds_id": "2138",
+        "ds_name": "stationary bike run v. 3"
+    },
+    "Dead bug": {
+        "slug": "dead-bug",
+        "gif": "/exercise-media/dead-bug.gif",
+        "ds_id": "0276",
+        "ds_name": "dead bug"
+    },
+    "Dead hang": {
+        "slug": "dead-hang",
+        "gif": "/exercise-media/dead-hang.gif",
+        "ds_id": "0652",
+        "ds_name": "pull-up"
+    },
+    "Decline barbell press": {
+        "slug": "decline-barbell-press",
+        "gif": "/exercise-media/decline-barbell-press.gif",
+        "ds_id": "0033",
+        "ds_name": "barbell decline bench press"
+    },
+    "Decline dumbbell press": {
+        "slug": "decline-dumbbell-press",
+        "gif": "/exercise-media/decline-dumbbell-press.gif",
+        "ds_id": "0301",
+        "ds_name": "dumbbell decline bench press"
+    },
+    "Diamond push-up": {
+        "slug": "diamond-push-up",
+        "gif": "/exercise-media/diamond-push-up.gif",
+        "ds_id": "0283",
+        "ds_name": "diamond push-up"
+    },
+    "Dips": {
+        "slug": "dips",
+        "gif": "/exercise-media/dips.gif",
+        "ds_id": "0251",
+        "ds_name": "chest dip"
+    },
+    "Dumbbell Romanian deadlift": {
+        "slug": "dumbbell-romanian-deadlift",
+        "gif": "/exercise-media/dumbbell-romanian-deadlift.gif",
+        "ds_id": "1459",
+        "ds_name": "dumbbell romanian deadlift"
+    },
+    "Dumbbell bench press": {
+        "slug": "dumbbell-bench-press",
+        "gif": "/exercise-media/dumbbell-bench-press.gif",
+        "ds_id": "0289",
+        "ds_name": "dumbbell bench press"
+    },
+    "Dumbbell biceps curl": {
+        "slug": "dumbbell-biceps-curl",
+        "gif": "/exercise-media/dumbbell-biceps-curl.gif",
+        "ds_id": "0294",
+        "ds_name": "dumbbell biceps curl"
+    },
+    "Dumbbell chest fly": {
+        "slug": "dumbbell-chest-fly",
+        "gif": "/exercise-media/dumbbell-chest-fly.gif",
+        "ds_id": "0308",
+        "ds_name": "dumbbell fly"
+    },
+    "Dumbbell shoulder press": {
+        "slug": "dumbbell-shoulder-press",
+        "gif": "/exercise-media/dumbbell-shoulder-press.gif",
+        "ds_id": "0405",
+        "ds_name": "dumbbell seated shoulder press"
+    },
+    "Dumbbell shrug": {
+        "slug": "dumbbell-shrug",
+        "gif": "/exercise-media/dumbbell-shrug.gif",
+        "ds_id": "0406",
+        "ds_name": "dumbbell shrug"
+    },
+    "EZ-bar curl": {
+        "slug": "ez-bar-curl",
+        "gif": "/exercise-media/ez-bar-curl.gif",
+        "ds_id": "0447",
+        "ds_name": "ez barbell curl"
+    },
+    "Face pull": {
+        "slug": "face-pull",
+        "gif": "/exercise-media/face-pull.gif",
+        "ds_id": "3697",
+        "ds_name": "cable kneeling rear delt row (with rope) (male)"
+    },
+    "Farmer walk": {
+        "slug": "farmer-walk",
+        "gif": "/exercise-media/farmer-walk.gif",
+        "ds_id": "2133",
+        "ds_name": "farmers walk"
+    },
+    "Foam roll recovery": {
+        "slug": "foam-roll-recovery",
+        "gif": "/exercise-media/foam-roll-recovery.gif",
+        "ds_id": "2208",
+        "ds_name": "roller back stretch"
+    },
+    "Front raise": {
+        "slug": "front-raise",
+        "gif": "/exercise-media/front-raise.gif",
+        "ds_id": "0310",
+        "ds_name": "dumbbell front raise"
+    },
+    "Front squat": {
+        "slug": "front-squat",
+        "gif": "/exercise-media/front-squat.gif",
+        "ds_id": "0042",
+        "ds_name": "barbell front squat"
+    },
+    "Glute bridge": {
+        "slug": "glute-bridge",
+        "gif": "/exercise-media/glute-bridge.gif",
+        "ds_id": "3013",
+        "ds_name": "low glute bridge on floor"
+    },
+    "Goblet squat": {
+        "slug": "goblet-squat",
+        "gif": "/exercise-media/goblet-squat.gif",
+        "ds_id": "1760",
+        "ds_name": "dumbbell goblet squat"
+    },
+    "Good morning": {
+        "slug": "good-morning",
+        "gif": "/exercise-media/good-morning.gif",
+        "ds_id": "0044",
+        "ds_name": "barbell good morning"
+    },
+    "Hack squat": {
+        "slug": "hack-squat",
+        "gif": "/exercise-media/hack-squat.gif",
+        "ds_id": "0743",
+        "ds_name": "sled hack squat"
+    },
+    "Hammer curl": {
+        "slug": "hammer-curl",
+        "gif": "/exercise-media/hammer-curl.gif",
+        "ds_id": "0313",
+        "ds_name": "dumbbell hammer curl"
+    },
+    "Hamstring stretch": {
+        "slug": "hamstring-stretch",
+        "gif": "/exercise-media/hamstring-stretch.gif",
+        "ds_id": "1511",
+        "ds_name": "hamstring stretch"
+    },
+    "Hanging leg raise": {
+        "slug": "hanging-leg-raise",
+        "gif": "/exercise-media/hanging-leg-raise.gif",
+        "ds_id": "1764",
+        "ds_name": "hanging leg hip raise"
+    },
+    "High-to-low cable fly": {
+        "slug": "high-to-low-cable-fly",
+        "gif": "/exercise-media/high-to-low-cable-fly.gif",
+        "ds_id": "0158",
+        "ds_name": "cable decline fly"
+    },
+    "Hip abduction machine": {
+        "slug": "hip-abduction-machine",
+        "gif": "/exercise-media/hip-abduction-machine.gif",
+        "ds_id": "0597",
+        "ds_name": "lever seated hip abduction"
+    },
+    "Hip flexor stretch": {
+        "slug": "hip-flexor-stretch",
+        "gif": "/exercise-media/hip-flexor-stretch.gif",
+        "ds_id": "1564",
+        "ds_name": "intermediate hip flexor and quad stretch"
+    },
+    "Hip thrust": {
+        "slug": "hip-thrust",
+        "gif": "/exercise-media/hip-thrust.gif",
+        "ds_id": "3562",
+        "ds_name": "barbell glute bridge two legs on bench (male)"
+    },
+    "Hollow body hold": {
+        "slug": "hollow-body-hold",
+        "gif": "/exercise-media/hollow-body-hold.gif",
+        "ds_id": "0865",
+        "ds_name": "lying leg-hip raise"
+    },
+    "Incline barbell press": {
+        "slug": "incline-barbell-press",
+        "gif": "/exercise-media/incline-barbell-press.gif",
+        "ds_id": "0047",
+        "ds_name": "barbell incline bench press"
+    },
+    "Incline dumbbell curl": {
+        "slug": "incline-dumbbell-curl",
+        "gif": "/exercise-media/incline-dumbbell-curl.gif",
+        "ds_id": "0318",
+        "ds_name": "dumbbell incline curl"
+    },
+    "Incline dumbbell press": {
+        "slug": "incline-dumbbell-press",
+        "gif": "/exercise-media/incline-dumbbell-press.gif",
+        "ds_id": "0314",
+        "ds_name": "dumbbell incline bench press"
+    },
+    "Incline push-up": {
+        "slug": "incline-push-up",
+        "gif": "/exercise-media/incline-push-up.gif",
+        "ds_id": "0493",
+        "ds_name": "incline push-up"
+    },
+    "Inverted row": {
+        "slug": "inverted-row",
+        "gif": "/exercise-media/inverted-row.gif",
+        "ds_id": "0499",
+        "ds_name": "inverted row"
+    },
+    "Jump rope": {
+        "slug": "jump-rope",
+        "gif": "/exercise-media/jump-rope.gif",
+        "ds_id": "2612",
+        "ds_name": "jump rope"
+    },
+    "Jump squat": {
+        "slug": "jump-squat",
+        "gif": "/exercise-media/jump-squat.gif",
+        "ds_id": "0514",
+        "ds_name": "jump squat"
+    },
+    "Kettlebell swing": {
+        "slug": "kettlebell-swing",
+        "gif": "/exercise-media/kettlebell-swing.gif",
+        "ds_id": "0549",
+        "ds_name": "kettlebell swing"
+    },
+    "Kettlebell thruster": {
+        "slug": "kettlebell-thruster",
+        "gif": "/exercise-media/kettlebell-thruster.gif",
+        "ds_id": "0550",
+        "ds_name": "kettlebell thruster"
+    },
+    "Lat pulldown": {
+        "slug": "lat-pulldown",
+        "gif": "/exercise-media/lat-pulldown.gif",
+        "ds_id": "2330",
+        "ds_name": "cable lat pulldown full range of motion"
+    },
+    "Lateral raise": {
+        "slug": "lateral-raise",
+        "gif": "/exercise-media/lateral-raise.gif",
+        "ds_id": "0334",
+        "ds_name": "dumbbell lateral raise"
+    },
+    "Leg curl": {
+        "slug": "leg-curl",
+        "gif": "/exercise-media/leg-curl.gif",
+        "ds_id": "0586",
+        "ds_name": "lever lying leg curl"
+    },
+    "Leg extension": {
+        "slug": "leg-extension",
+        "gif": "/exercise-media/leg-extension.gif",
+        "ds_id": "0585",
+        "ds_name": "lever leg extension"
+    },
+    "Leg press": {
+        "slug": "leg-press",
+        "gif": "/exercise-media/leg-press.gif",
+        "ds_id": "0739",
+        "ds_name": "sled 45\u0432\u00b0 leg press"
+    },
+    "Low-to-high cable fly": {
+        "slug": "low-to-high-cable-fly",
+        "gif": "/exercise-media/low-to-high-cable-fly.gif",
+        "ds_id": "0179",
+        "ds_name": "cable low fly"
+    },
+    "Machine chest press": {
+        "slug": "machine-chest-press",
+        "gif": "/exercise-media/machine-chest-press.gif",
+        "ds_id": "0577",
+        "ds_name": "lever chest press"
+    },
+    "Machine lateral raise": {
+        "slug": "machine-lateral-raise",
+        "gif": "/exercise-media/machine-lateral-raise.gif",
+        "ds_id": "0584",
+        "ds_name": "lever lateral raise"
+    },
+    "Machine shoulder press": {
+        "slug": "machine-shoulder-press",
+        "gif": "/exercise-media/machine-shoulder-press.gif",
+        "ds_id": "0603",
+        "ds_name": "lever shoulder press"
+    },
+    "Mountain climber": {
+        "slug": "mountain-climber",
+        "gif": "/exercise-media/mountain-climber.gif",
+        "ds_id": "0630",
+        "ds_name": "mountain climber"
+    },
+    "One-arm dumbbell row": {
+        "slug": "one-arm-dumbbell-row",
+        "gif": "/exercise-media/one-arm-dumbbell-row.gif",
+        "ds_id": "0292",
+        "ds_name": "dumbbell one arm bent-over row"
+    },
+    "Overhead press": {
+        "slug": "overhead-press",
+        "gif": "/exercise-media/overhead-press.gif",
+        "ds_id": "0091",
+        "ds_name": "barbell seated overhead press"
+    },
+    "Overhead triceps extension": {
+        "slug": "overhead-triceps-extension",
+        "gif": "/exercise-media/overhead-triceps-extension.gif",
+        "ds_id": "0430",
+        "ds_name": "dumbbell standing triceps extension"
+    },
+    "Pallof press": {
+        "slug": "pallof-press",
+        "gif": "/exercise-media/pallof-press.gif",
+        "ds_id": "0979",
+        "ds_name": "band horizontal pallof press"
+    },
+    "Pec deck fly": {
+        "slug": "pec-deck-fly",
+        "gif": "/exercise-media/pec-deck-fly.gif",
+        "ds_id": "0596",
+        "ds_name": "lever seated fly"
+    },
+    "Pendlay row": {
+        "slug": "pendlay-row",
+        "gif": "/exercise-media/pendlay-row.gif",
+        "ds_id": "3017",
+        "ds_name": "barbell pendlay row"
+    },
+    "Plank": {
+        "slug": "plank",
+        "gif": "/exercise-media/plank.gif",
+        "ds_id": "2135",
+        "ds_name": "weighted front plank"
+    },
+    "Preacher curl": {
+        "slug": "preacher-curl",
+        "gif": "/exercise-media/preacher-curl.gif",
+        "ds_id": "0070",
+        "ds_name": "barbell preacher curl"
+    },
+    "Pull-up": {
+        "slug": "pull-up",
+        "gif": "/exercise-media/pull-up.gif",
+        "ds_id": "0652",
+        "ds_name": "pull-up"
+    },
+    "Push-up": {
+        "slug": "push-up",
+        "gif": "/exercise-media/push-up.gif",
+        "ds_id": "0662",
+        "ds_name": "push-up"
+    },
+    "Rack pull": {
+        "slug": "rack-pull",
+        "gif": "/exercise-media/rack-pull.gif",
+        "ds_id": "0074",
+        "ds_name": "barbell rack pull"
+    },
+    "Rear delt fly": {
+        "slug": "rear-delt-fly",
+        "gif": "/exercise-media/rear-delt-fly.gif",
+        "ds_id": "0378",
+        "ds_name": "dumbbell rear fly"
+    },
+    "Reverse curl": {
+        "slug": "reverse-curl",
+        "gif": "/exercise-media/reverse-curl.gif",
+        "ds_id": "0080",
+        "ds_name": "barbell reverse curl"
+    },
+    "Reverse lunge": {
+        "slug": "reverse-lunge",
+        "gif": "/exercise-media/reverse-lunge.gif",
+        "ds_id": "0381",
+        "ds_name": "dumbbell rear lunge"
+    },
+    "Reverse pec deck": {
+        "slug": "reverse-pec-deck",
+        "gif": "/exercise-media/reverse-pec-deck.gif",
+        "ds_id": "0602",
+        "ds_name": "lever seated reverse fly"
+    },
+    "Reverse wrist curl": {
+        "slug": "reverse-wrist-curl",
+        "gif": "/exercise-media/reverse-wrist-curl.gif",
+        "ds_id": "0079",
+        "ds_name": "barbell revers wrist curl v. 2"
+    },
+    "Romanian deadlift": {
+        "slug": "romanian-deadlift",
+        "gif": "/exercise-media/romanian-deadlift.gif",
+        "ds_id": "0085",
+        "ds_name": "barbell romanian deadlift"
+    },
+    "Rope triceps pushdown": {
+        "slug": "rope-triceps-pushdown",
+        "gif": "/exercise-media/rope-triceps-pushdown.gif",
+        "ds_id": "0200",
+        "ds_name": "cable pushdown (with rope attachment)"
+    },
+    "Rowing machine": {
+        "slug": "rowing-machine",
+        "gif": "/exercise-media/rowing-machine.gif",
+        "ds_id": "2142",
+        "ds_name": "ski ergometer"
+    },
+    "Running": {
+        "slug": "running",
+        "gif": "/exercise-media/running.gif",
+        "ds_id": "0685",
+        "ds_name": "run"
+    },
+    "Russian twist": {
+        "slug": "russian-twist",
+        "gif": "/exercise-media/russian-twist.gif",
+        "ds_id": "0687",
+        "ds_name": "russian twist"
+    },
+    "Seated cable row": {
+        "slug": "seated-cable-row",
+        "gif": "/exercise-media/seated-cable-row.gif",
+        "ds_id": "0861",
+        "ds_name": "cable seated row"
+    },
+    "Seated calf raise": {
+        "slug": "seated-calf-raise",
+        "gif": "/exercise-media/seated-calf-raise.gif",
+        "ds_id": "0594",
+        "ds_name": "lever seated calf raise"
+    },
+    "Seated leg curl": {
+        "slug": "seated-leg-curl",
+        "gif": "/exercise-media/seated-leg-curl.gif",
+        "ds_id": "0599",
+        "ds_name": "lever seated leg curl"
+    },
+    "Shoulder dislocation stretch": {
+        "slug": "shoulder-dislocation-stretch",
+        "gif": "/exercise-media/shoulder-dislocation-stretch.gif",
+        "ds_id": "1271",
+        "ds_name": "chest and front of shoulder stretch"
+    },
+    "Side plank": {
+        "slug": "side-plank",
+        "gif": "/exercise-media/side-plank.gif",
+        "ds_id": "3544",
+        "ds_name": "bodyweight incline side plank"
+    },
+    "Single-arm cable pushdown": {
+        "slug": "single-arm-cable-pushdown",
+        "gif": "/exercise-media/single-arm-cable-pushdown.gif",
+        "ds_id": "1723",
+        "ds_name": "cable one arm tricep pushdown"
+    },
+    "Skull crusher": {
+        "slug": "skull-crusher",
+        "gif": "/exercise-media/skull-crusher.gif",
+        "ds_id": "0060",
+        "ds_name": "barbell lying triceps extension skull crusher"
+    },
+    "Smith machine bench press": {
+        "slug": "smith-machine-bench-press",
+        "gif": "/exercise-media/smith-machine-bench-press.gif",
+        "ds_id": "0748",
+        "ds_name": "smith bench press"
+    },
+    "Spider curl": {
+        "slug": "spider-curl",
+        "gif": "/exercise-media/spider-curl.gif",
+        "ds_id": "0454",
+        "ds_name": "ez barbell spider curl"
+    },
+    "Standing calf raise": {
+        "slug": "standing-calf-raise",
+        "gif": "/exercise-media/standing-calf-raise.gif",
+        "ds_id": "0605",
+        "ds_name": "lever standing calf raise"
+    },
+    "Step-up": {
+        "slug": "step-up",
+        "gif": "/exercise-media/step-up.gif",
+        "ds_id": "0431",
+        "ds_name": "dumbbell step-up"
+    },
+    "Stiff-leg deadlift": {
+        "slug": "stiff-leg-deadlift",
+        "gif": "/exercise-media/stiff-leg-deadlift.gif",
+        "ds_id": "0116",
+        "ds_name": "barbell straight leg deadlift"
+    },
+    "Straight-arm pulldown": {
+        "slug": "straight-arm-pulldown",
+        "gif": "/exercise-media/straight-arm-pulldown.gif",
+        "ds_id": "0238",
+        "ds_name": "cable straight arm pulldown"
+    },
+    "Sumo squat": {
+        "slug": "sumo-squat",
+        "gif": "/exercise-media/sumo-squat.gif",
+        "ds_id": "3142",
+        "ds_name": "smith sumo squat"
+    },
+    "T-bar row": {
+        "slug": "t-bar-row",
+        "gif": "/exercise-media/t-bar-row.gif",
+        "ds_id": "0606",
+        "ds_name": "lever t bar row"
+    },
+    "Thoracic mobility": {
+        "slug": "thoracic-mobility",
+        "gif": "/exercise-media/thoracic-mobility.gif",
+        "ds_id": "2329",
+        "ds_name": "spine twist"
+    },
+    "Treadmill incline walk": {
+        "slug": "treadmill-incline-walk",
+        "gif": "/exercise-media/treadmill-incline-walk.gif",
+        "ds_id": "3666",
+        "ds_name": "walking on incline treadmill"
+    },
+    "Triceps kickback": {
+        "slug": "triceps-kickback",
+        "gif": "/exercise-media/triceps-kickback.gif",
+        "ds_id": "0333",
+        "ds_name": "dumbbell kickback"
+    },
+    "Triceps pushdown": {
+        "slug": "triceps-pushdown",
+        "gif": "/exercise-media/triceps-pushdown.gif",
+        "ds_id": "0241",
+        "ds_name": "cable triceps pushdown (v-bar)"
+    },
+    "Upright row": {
+        "slug": "upright-row",
+        "gif": "/exercise-media/upright-row.gif",
+        "ds_id": "0120",
+        "ds_name": "barbell upright row"
+    },
+    "Walking": {
+        "slug": "walking",
+        "gif": "/exercise-media/walking.gif",
+        "ds_id": "3666",
+        "ds_name": "walking on incline treadmill"
+    },
+    "Walking lunge": {
+        "slug": "walking-lunge",
+        "gif": "/exercise-media/walking-lunge.gif",
+        "ds_id": "1460",
+        "ds_name": "walking lunge"
+    },
+    "Wrist curl": {
+        "slug": "wrist-curl",
+        "gif": "/exercise-media/wrist-curl.gif",
+        "ds_id": "1412",
+        "ds_name": "barbell palms up wrist curl over a bench"
+    }
+}

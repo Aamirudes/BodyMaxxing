@@ -11,11 +11,19 @@ class ExerciseLibrarySeeder extends Seeder
     public function run(): void
     {
         $catalog = $this->exercises();
+        $gifMapPath = __DIR__.'/exercise_gif_map.json';
+        $gifMap = is_file($gifMapPath)
+            ? (json_decode(file_get_contents($gifMapPath), true) ?: [])
+            : [];
 
         foreach ($catalog as $row) {
             [$name, $group, $secondary, $equipment, $difficulty, $pattern, $tempo, $cues, $mistake] = $row;
+            $slug = Str::slug($name);
+            $existing = Exercise::query()->where('slug', $slug)->first();
+            $defaultGif = $gifMap[$name]['gif'] ?? null;
+
             Exercise::query()->updateOrCreate(
-                ['slug' => Str::slug($name)],
+                ['slug' => $slug],
                 [
                     'name' => $name,
                     'muscle_group' => $group,
@@ -24,6 +32,7 @@ class ExerciseLibrarySeeder extends Seeder
                     'difficulty' => $difficulty,
                     'movement_pattern' => $pattern,
                     'tempo' => $tempo,
+                    'gif_url' => $existing?->gif_url ?: $defaultGif,
                     'form_cues' => $cues,
                     'mistakes' => $mistake,
                     'is_default' => true,
@@ -32,7 +41,7 @@ class ExerciseLibrarySeeder extends Seeder
             );
         }
 
-        $this->command?->info('Seeded '.count($catalog).' exercises in the BodyMaxxing library.');
+        $this->command?->info('Seeded '.count($catalog).' exercises in the BodyMaxxing library ('.count($gifMap).' GIFs mapped).');
     }
 
     private function exercises(): array

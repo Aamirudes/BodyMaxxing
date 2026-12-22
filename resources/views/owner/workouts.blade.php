@@ -114,11 +114,16 @@ function renderSelected() {
     if (!selected.length) {
         el.innerHTML = '<div class="rounded-2xl border border-dashed border-[var(--line)] p-6 text-center text-sm text-muted">No exercises yet. Click <strong>+ Add</strong> on any exercise from the library →</div>';
     } else {
-        el.innerHTML = selected.map((item, i) => `
+        el.innerHTML = selected.map((item, i) => {
+            const info = CATALOG.find(x => x.name.toLowerCase() === String(item.name || '').toLowerCase());
+            return `
             <div class="rounded-2xl bg-highlight p-3 border border-[var(--line)] space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                    <div class="font-bold text-sm truncate">${item.essential ? '⭐ ' : ''}${esc(item.name)}</div>
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        ${window.renderBmThumb(info || item)}
+                        <div class="font-bold text-sm truncate">${item.essential ? '⭐ ' : ''}${esc(item.name)}</div>
+                    </div>
+                    <div class="flex items-center gap-1 flex-shrink-0">
                         <button type="button" onclick="toggleEssential(${i})" class="px-2 py-1 rounded-lg text-[11px] font-bold ${item.essential ? 'badge-lime' : 'bg-[var(--card)] text-muted'}" title="Mark as Essential">★</button>
                         <button type="button" onclick="moveItem(${i},-1)" class="px-2 py-1 rounded-lg bg-[var(--card)] text-xs">↑</button>
                         <button type="button" onclick="moveItem(${i},1)" class="px-2 py-1 rounded-lg bg-[var(--card)] text-xs">↓</button>
@@ -131,8 +136,8 @@ function renderSelected() {
                     <label>Rest s<input type="number" min="15" max="600" value="${item.rest}" onchange="selected[${i}].rest=+this.value;syncJson()" class="input-gb py-1 px-2 text-xs min-h-[34px]"></label>
                 </div>
                 <input type="text" value="${esc(item.notes || '')}" placeholder="Coach tip for members (optional)" onchange="selected[${i}].notes=this.value;syncJson()" class="input-gb py-1.5 px-2.5 text-xs min-h-[34px]">
-            </div>
-        `).join('');
+            </div>`;
+        }).join('');
     }
     syncJson();
 }
@@ -192,13 +197,14 @@ function renderLibrary() {
     );
     document.getElementById('library-grid').innerHTML = list.map(ex => {
         const added = selected.some(s => s.name === ex.name);
-        return `<div class="rounded-2xl bg-[var(--card)] border border-[var(--line)] p-3 flex flex-col justify-between gap-2">
-            <div>
-                <div class="flex items-start justify-between gap-2">
-                    <div class="font-bold text-sm leading-snug">${esc(ex.name)}</div>
-                    ${ex.gifUrl ? '<span class="text-[10px] px-2 py-0.5 rounded-full badge-lime">GIF</span>' : ''}
+        return `<div class="rounded-2xl bg-[var(--card)] border border-[var(--line)] p-3 flex flex-col justify-between gap-2.5 hover:border-[var(--o)] transition">
+            <div class="flex items-start gap-2.5">
+                ${window.renderBmThumb(ex)}
+                <div class="min-w-0 flex-1">
+                    <div class="font-bold text-sm leading-snug truncate">${esc(ex.name)}</div>
+                    <div class="text-xs text-muted mt-0.5 truncate">${esc(ex.muscleGroup)} · ${esc(ex.equipment)}</div>
+                    <div class="text-[11px] text-muted">${esc(ex.difficulty)} ${ex.gifUrl ? '· <span class="text-emerald-600 font-semibold">GIF</span>' : ''}</div>
                 </div>
-                <div class="text-xs text-muted mt-0.5">${esc(ex.muscleGroup)} · ${esc(ex.equipment)} · ${esc(ex.difficulty)}</div>
             </div>
             <div class="flex gap-2">
                 <button type="button" onclick="previewExercise('${ex.id}')" class="btn-secondary text-xs py-1.5 px-3 min-h-[34px] flex-1">▶ Demo</button>

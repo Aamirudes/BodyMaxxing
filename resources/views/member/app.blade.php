@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#e8590c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
-<script src="/js/exercise-demo.js" defer></script>
+<script src="/js/exercise-demo.js?v=2"></script>
 <style>
 @property --v{syntax:'<number>';inherits:false;initial-value:0}
 :root{--o:#e8590c;--ink:#0f1f33;--mute:#47596f;--soft:#e8f2fc;--card:#fff;--line:#d5e6f7;color-scheme:light}
@@ -424,13 +424,16 @@ const pre = p => S.settings.filter(x => x.id.startsWith(p));
 const newest = a => a.slice().sort((x, y) => y.date.localeCompare(x.date));
 const bw = () => weights().pop()?.kg || 70;
 const calc = (title, fields, fn) => { panel(title, fields.map(([k, l, v]) => `<label>${l}<input type="number" inputmode="decimal" data-c="${k}" value="${v}"></label>`).join('') + '<p id="out" style="font-weight:700;margin:10px 0"></p>'); const run = () => { const o = {}; document.querySelectorAll('[data-c]').forEach(i => o[i.dataset.c] = +i.value); $('#out').textContent = fn(o); }; $('#dlg').oninput = e => e.target.dataset.c && run(); run(); };
-function library(q = '', m = '', diff = '') {
+let libLimit = 40;
+function library(q = '', m = '', diff = '', reset = true) {
+  if (reset) libLimit = 40;
   const ql = q.toLowerCase();
   const src = (GYM.exerciseLibrary && GYM.exerciseLibrary.length)
     ? GYM.exerciseLibrary
     : Object.entries(LIB).flatMap(([g, s]) => s.split(',').map(n => ({ name: n, muscleGroup: g, equipment: 'Gym', difficulty: 'Beginner', movementPattern: 'press', formCues: [] })));
   const all = src.filter(e => (!m || e.muscleGroup === m) && (!diff || e.difficulty === diff) && (!ql || e.name.toLowerCase().includes(ql) || (e.equipment || '').toLowerCase().includes(ql) || (e.secondaryMuscles || '').toLowerCase().includes(ql)));
-  $('#lib').innerHTML = all.map(e => `<div class="row" style="flex-wrap:nowrap">${window.renderBmThumb ? window.renderBmThumb(e) : ''}<span style="flex:1;min-width:0"><b>${esc(e.name)}</b><br><small>${esc(e.muscleGroup)} · ${esc(e.equipment || 'Gym')} · ${esc(e.difficulty || 'Beginner')}</small></span>${btn('demoEx', '▶', `data-n="${esc(e.name)}" style="min-height:34px;padding:4px 10px"`)}${btn('pick', 'Add', `data-v="${esc(e.name)}" style="min-height:34px;padding:4px 10px"`, 'p')}</div>`).join('') || '<small>No match.</small>';
+  const slice = all.slice(0, libLimit);
+  $('#lib').innerHTML = slice.map(e => `<div class="row" style="flex-wrap:nowrap">${window.renderBmThumb ? window.renderBmThumb(e) : ''}<span style="flex:1;min-width:0"><b>${esc(e.name)}</b><br><small>${esc(e.muscleGroup)} · ${esc(e.equipment || 'Gym')} · ${esc(e.difficulty || 'Beginner')}</small></span>${btn('demoEx', '▶', `data-n="${esc(e.name)}" style="min-height:34px;padding:4px 10px"`)}${btn('pick', 'Add', `data-v="${esc(e.name)}" style="min-height:34px;padding:4px 10px"`, 'p')}</div>`).join('') + (all.length > libLimit ? `<button data-a="libMore" style="width:100%;margin-top:8px">Show More (${all.length - libLimit} left)</button>` : '') || '<small>No match.</small>';
 }
 function foodSheet(old) {
   const list = allFoods(), opts = list.map(f => [f.id, f.name + (f.piece ? ` (${f.piece} g each)` : '')]);
@@ -532,12 +535,13 @@ const A = {
   finish: async () => { const a = active(); if (!a.ex.some(e => e.sets.some(s => s.done))) return toast('Complete a set first'); a.end = Date.now(); await put('workoutSessions', a); A.stopRest(); toast(`Saved: ${R((a.end - a.start) / 6e4)} min, ${R(volume(a))} kg`); render(); },
   discard: async () => { if (confirm('Discard this workout?')) { await del('workoutSessions', active().id); A.stopRest(); render(); } },
   remove: async d => { if (!confirm('Delete this item?')) return; await del(d.s, d.v); $('#dlg').close(); render(); },
+  libMore: () => { libLimit += 40; library($('#ls').value, $('#lm').value, $('#ld').value, false); },
   lib: () => {
     const src = (GYM.exerciseLibrary && GYM.exerciseLibrary.length) ? GYM.exerciseLibrary : Object.keys(LIB).map(k => ({ muscleGroup: k }));
     const groups = [...new Set(src.map(e => e.muscleGroup))];
-    panel(`Exercise Library (${(GYM.exerciseLibrary||[]).length || '70+'})`, `<input id="ls" placeholder="Search 120+ exercises or equipment" style="margin-bottom:8px"><div class="row" style="margin:0 0 8px"><select id="lm"><option value="">All muscles</option>${groups.map(k => `<option>${esc(k)}</option>`).join('')}</select><select id="ld"><option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div><div id="lib"></div>`);
-    $('#ls').oninput = $('#lm').onchange = $('#ld').onchange = () => library($('#ls').value, $('#lm').value, $('#ld').value);
-    library();
+    panel(`Exercise Library (${(GYM.exerciseLibrary||[]).length.toLocaleString()})`, `<input id="ls" placeholder="Search 1,300+ exercises or equipment" style="margin-bottom:8px"><div class="row" style="margin:0 0 8px"><select id="lm"><option value="">All muscles</option>${groups.map(k => `<option>${esc(k)}</option>`).join('')}</select><select id="ld"><option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div><div id="lib"></div>`);
+    $('#ls').oninput = $('#lm').onchange = $('#ld').onchange = () => library($('#ls').value, $('#lm').value, $('#ld').value, true);
+    library('', '', '', true);
   },
   demoEx: d => {
     const ex = findEx(d.n) || { name: d.n, muscleGroup: 'Full Body', equipment: 'Gym', difficulty: 'Beginner', movementPattern: 'press', tempo: '2-1-2-0', formCues: [CUES[d.n] || 'Control the weight smoothly through full range of motion.'], mistakes: '' };

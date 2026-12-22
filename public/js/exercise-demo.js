@@ -73,9 +73,9 @@
 
   window.renderBmThumb = function (ex) {
     injectStyle();
-    const url = ex?.gifUrl || ex?.gif_url || '';
+    const url = ex?.thumbUrl || ex?.thumb_url || ex?.gifUrl || ex?.gif_url || '';
     if (url && !/\.(mp4|webm)(\?.*)?$/i.test(url)) {
-      return `<div class="bm-thumb"><img src="${esc(url)}" alt="${esc(ex?.name || '')}" loading="lazy"></div>`;
+      return `<div class="bm-thumb"><img src="${esc(url)}" alt="${esc(ex?.name || '')}" loading="lazy" decoding="async"></div>`;
     }
     return `<div class="bm-thumb"><span>🏋️</span></div>`;
   };

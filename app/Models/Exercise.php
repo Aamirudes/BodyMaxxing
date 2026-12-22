@@ -17,6 +17,7 @@ class Exercise extends Model
         'movement_pattern',
         'tempo',
         'gif_url',
+        'thumb_url',
         'form_cues',
         'mistakes',
         'is_default',
@@ -47,6 +48,16 @@ class Exercise extends Model
             : url($this->gif_url);
     }
 
+    public function thumbPublicUrl(): ?string
+    {
+        $src = $this->thumb_url ?: $this->gif_url;
+        if (! $src) {
+            return null;
+        }
+
+        return str_starts_with($src, 'http') ? $src : url($src);
+    }
+
     public function toApiArray(): array
     {
         return [
@@ -60,6 +71,7 @@ class Exercise extends Model
             'movementPattern' => $this->movement_pattern,
             'tempo' => $this->tempo ?: '2-1-2-0',
             'gifUrl' => $this->gifPublicUrl(),
+            'thumbUrl' => $this->thumbPublicUrl(),
             'formCues' => $this->form_cues ?? [],
             'mistakes' => $this->mistakes ?? '',
             'isDefault' => (bool) $this->is_default,

@@ -1,5 +1,5 @@
-const CACHE = 'bodymaxxing-v1';
-const SHELL = ['/member', '/manifest.json', '/icon.svg'];
+const CACHE = 'bodymaxxing-v2';
+const SHELL = ['/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => {})));
@@ -19,7 +19,14 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.includes('/sync') || url.pathname.includes('/bootstrap')) {
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/admin') ||
+    url.pathname.startsWith('/owner') ||
+    url.pathname.includes('/sync') ||
+    url.pathname.includes('/bootstrap') ||
+    url.pathname.endsWith('.js')
+  ) {
     return;
   }
   e.respondWith(
@@ -34,4 +41,3 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(e.request).then((r) => r || caches.match('/member')))
   );
 });
-

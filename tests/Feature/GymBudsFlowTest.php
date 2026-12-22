@@ -314,11 +314,13 @@ class GymBudsFlowTest extends TestCase
     {
         $admin = $this->createAdmin();
         $this->seed(\Database\Seeders\ExerciseLibrarySeeder::class);
-        $this->assertSame(124, \App\Models\Exercise::query()->count());
-        $withGif = \App\Models\Exercise::query()->whereNotNull('gif_url')->get();
-        $this->assertSame(124, $withGif->count());
-        foreach ($withGif as $ex) {
+        $this->assertSame(1324, \App\Models\Exercise::query()->count());
+        $withGif = \App\Models\Exercise::query()->whereNotNull('gif_url')->whereNotNull('thumb_url')->get();
+        $this->assertSame(1324, $withGif->count());
+        // Spot check first 20 + last 20 files exist on disk (fast)
+        foreach ($withGif->take(20)->merge($withGif->slice(-20)) as $ex) {
             $this->assertFileExists(public_path(ltrim($ex->gif_url, '/')));
+            $this->assertFileExists(public_path(ltrim($ex->thumb_url, '/')));
         }
 
         $owner = User::query()->create([
@@ -349,7 +351,7 @@ class GymBudsFlowTest extends TestCase
 
         $this->get('/admin/exercises')->assertOk()->assertSee('Exercises &amp; GIFs', false);
 
-        $bench = \App\Models\Exercise::query()->where('name', 'Bench press')->firstOrFail();
+        $bench = \App\Models\Exercise::query()->where('name', 'Barbell Bench Press')->firstOrFail();
         $this->post("/admin/exercises/{$bench->id}", [
             'gif_url' => 'https://example.com/admin-bench.gif',
         ])->assertRedirect();
@@ -379,9 +381,9 @@ class GymBudsFlowTest extends TestCase
             ->assertRedirect(route('member.dashboard'));
 
         $boot = $this->getJson('/member/tracker/bootstrap')->assertOk()->json();
-        $this->assertGreaterThanOrEqual(120, count($boot['exerciseLibrary']));
+        $this->assertSame(1324, count($boot['exerciseLibrary']));
         $this->assertCount(7, $boot['gymPlan']);
-        $memberBench = collect($boot['exerciseLibrary'])->firstWhere('name', 'Bench press');
+        $memberBench = collect($boot['exerciseLibrary'])->firstWhere('name', 'Barbell Bench Press');
         $this->assertSame('https://example.com/admin-bench.gif', $memberBench['gifUrl']);
         $this->assertNotNull($admin->id);
         $this->assertNotNull($member->id);

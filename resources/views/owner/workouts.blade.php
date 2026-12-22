@@ -1,7 +1,7 @@
 @extends('layouts.app', ['portal' => 'owner'])
 @section('title', 'Essential Workouts — BodyMaxxing')
 @push('head')
-<script src="/js/exercise-demo.js" defer></script>
+<script src="/js/exercise-demo.js?v=2"></script>
 @endpush
 
 @section('content')
@@ -93,6 +93,9 @@
         </div>
 
         <div id="library-grid" class="grid sm:grid-cols-2 gap-3 max-h-[680px] overflow-y-auto pr-1"></div>
+        <div class="mt-3 text-center">
+            <button type="button" id="owner-load-more" onclick="ownerPage+=48;renderLibrary()" class="btn-secondary text-xs py-2 px-5 min-h-0 hidden">Load More</button>
+        </div>
     </div>
 </div>
 
@@ -186,6 +189,7 @@ function previewExercise(id) {
     document.getElementById('preview-modal').showModal();
 }
 
+let ownerPage = 48;
 function renderLibrary() {
     const q = document.getElementById('ex-search').value.toLowerCase();
     const mg = document.getElementById('ex-muscle').value;
@@ -195,13 +199,15 @@ function renderLibrary() {
         (!diff || e.difficulty === diff) &&
         (!q || e.name.toLowerCase().includes(q) || (e.secondaryMuscles || '').toLowerCase().includes(q) || e.equipment.toLowerCase().includes(q))
     );
-    document.getElementById('library-grid').innerHTML = list.map(ex => {
+    const slice = list.slice(0, ownerPage);
+    document.getElementById('library-grid').innerHTML = slice.map(ex => {
         const added = selected.some(s => s.name === ex.name);
+        const thumb = typeof window.renderBmThumb === 'function' ? window.renderBmThumb(ex) : '';
         return `<div class="rounded-2xl bg-[var(--card)] border border-[var(--line)] p-3 flex flex-col justify-between gap-2.5 hover:border-[var(--o)] transition">
             <div class="flex items-start gap-2.5">
-                ${window.renderBmThumb(ex)}
+                ${thumb}
                 <div class="min-w-0 flex-1">
-                    <div class="font-bold text-sm leading-snug truncate">${esc(ex.name)}</div>
+                    <div class="font-bold text-sm leading-snug line-clamp-2">${esc(ex.name)}</div>
                     <div class="text-xs text-muted mt-0.5 truncate">${esc(ex.muscleGroup)} · ${esc(ex.equipment)}</div>
                     <div class="text-[11px] text-muted">${esc(ex.difficulty)} ${ex.gifUrl ? '· <span class="text-emerald-600 font-semibold">GIF</span>' : ''}</div>
                 </div>
@@ -212,11 +218,16 @@ function renderLibrary() {
             </div>
         </div>`;
     }).join('') || '<div class="sm:col-span-2 text-center text-sm text-muted py-10">No exercises match your search.</div>';
+    const lm = document.getElementById('owner-load-more');
+    if (lm) {
+        if (list.length > ownerPage) { lm.classList.remove('hidden'); lm.textContent = `Load More (${(list.length - ownerPage).toLocaleString()} left)`; }
+        else { lm.classList.add('hidden'); }
+    }
 }
 
-document.getElementById('ex-search').addEventListener('input', renderLibrary);
-document.getElementById('ex-muscle').addEventListener('change', renderLibrary);
-document.getElementById('ex-diff').addEventListener('change', renderLibrary);
-window.addEventListener('DOMContentLoaded', () => { renderSelected(); renderLibrary(); });
+document.getElementById('ex-search').addEventListener('input', () => { ownerPage = 48; renderLibrary(); });
+document.getElementById('ex-muscle').addEventListener('change', () => { ownerPage = 48; renderLibrary(); });
+document.getElementById('ex-diff').addEventListener('change', () => { ownerPage = 48; renderLibrary(); });
+renderSelected(); renderLibrary();
 </script>
 @endpush

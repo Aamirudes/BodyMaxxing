@@ -237,6 +237,7 @@ CREATE TABLE IF NOT EXISTS `exercises` (
   `movement_pattern` varchar(32) NOT NULL DEFAULT 'press',
   `tempo` varchar(20) NOT NULL DEFAULT '2-1-2-0',
   `gif_url` varchar(500) DEFAULT NULL,
+  `thumb_url` varchar(500) DEFAULT NULL,
   `form_cues` json DEFAULT NULL,
   `mistakes` varchar(300) DEFAULT NULL,
   `is_default` tinyint(1) NOT NULL DEFAULT 1,

@@ -518,16 +518,29 @@ class OwnerWebController extends Controller
         $request->validate([
             'upi_id' => 'nullable|string|max:120',
             'upi_qr' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:'.config('gymbuds.max_upload_kb', 5120),
+            'gym_address' => 'nullable|string|max:255',
+            'gym_city' => 'nullable|string|max:100',
+            'gym_pincode' => 'nullable|string|max:15',
+            'gym_latitude' => 'nullable|numeric|between:-90,90',
+            'gym_longitude' => 'nullable|numeric|between:-180,180',
+            'monthly_membership_fee' => 'nullable|integer|min:0|max:100000',
         ]);
 
         $owner->upi_id = trim((string) $request->input('upi_id', ''));
+        $owner->gym_address = trim((string) $request->input('gym_address', '')) ?: null;
+        $owner->gym_city = trim((string) $request->input('gym_city', '')) ?: null;
+        $owner->gym_pincode = trim((string) $request->input('gym_pincode', '')) ?: null;
+        $owner->gym_latitude = $request->filled('gym_latitude') ? (float) $request->input('gym_latitude') : null;
+        $owner->gym_longitude = $request->filled('gym_longitude') ? (float) $request->input('gym_longitude') : null;
+        $owner->monthly_membership_fee = $request->filled('monthly_membership_fee') ? (int) $request->input('monthly_membership_fee') : null;
+
         if ($request->hasFile('upi_qr')) {
             $this->uploads->delete($owner->upi_qr_url);
             $owner->upi_qr_url = $this->uploads->store($request->file('upi_qr'), 'owner_qr');
         }
         $owner->save();
 
-        return back()->with('success', 'Your gym UPI settings have been updated!');
+        return back()->with('success', 'Your gym UPI & location settings have been updated!');
     }
 
     public function workouts(Request $request): View

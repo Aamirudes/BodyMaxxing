@@ -15,6 +15,12 @@ CREATE TABLE IF NOT EXISTS `users` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `role` enum('admin','owner') NOT NULL DEFAULT 'owner',
   `gym_name` varchar(255) DEFAULT NULL,
+  `gym_address` varchar(255) DEFAULT NULL,
+  `gym_city` varchar(100) DEFAULT NULL,
+  `gym_pincode` varchar(15) DEFAULT NULL,
+  `gym_latitude` decimal(10,7) DEFAULT NULL,
+  `gym_longitude` decimal(10,7) DEFAULT NULL,
+  `monthly_membership_fee` int unsigned DEFAULT NULL,
   `owner_name` varchar(255) DEFAULT NULL,
   `mobile` varchar(255) NOT NULL,
   `email` varchar(255) DEFAULT NULL,
@@ -347,7 +353,8 @@ INSERT IGNORE INTO `migrations` (`migration`, `batch`) VALUES
   ('2026_12_22_000004_create_store_orders_table', 5),
   ('2026_12_22_000005_add_online_discount_to_store', 6),
   ('2026_12_22_000006_create_admin_meals_and_scan_quota', 7),
-  ('2026_12_22_000007_allow_solo_members', 8);
+  ('2026_12_22_000007_allow_solo_members', 8),
+  ('2026_12_22_000008_add_gym_location_to_users', 9);
 
 INSERT INTO `settings` (`admin_upi_name`, `monthly_fee`, `latest_app_version`, `created_at`, `updated_at`)
 SELECT 'GymBuds', 499, '1.0.0', NOW(), NOW()

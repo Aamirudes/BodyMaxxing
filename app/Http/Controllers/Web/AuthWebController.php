@@ -250,35 +250,95 @@ class AuthWebController extends Controller
         return view('auth.member-signup');
     }
 
+    public function sendMemberSignupOtp(Request $request): JsonResponse
+    {
+        $request->validate(['email' => 'required|email|max:160']);
+        $email = strtolower(trim((string) $request->input('email')));
+
+        if (Member::query()->where('email', $email)->exists()) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'An account with this email already exists. Please sign in.',
+            ], 422);
+        }
+
+        $otp = (string) random_int(100000, 999999);
+        $request->session()->put('member_reg_otp_code', $otp);
+        $request->session()->put('member_reg_otp_email', $email);
+        $request->session()->put('member_reg_otp_expires', now()->addMinutes(10)->timestamp);
+        $request->session()->forget('member_reg_otp_verified_email');
+
+        try {
+            Mail::to($email)->send(new PasswordResetOtpMail($otp));
+        } catch (\Throwable $e) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Could not send OTP email right now. Please check the email address or try again.',
+            ], 500);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'message' => "6-digit OTP sent to {$email}.",
+        ]);
+    }
+
+    public function verifyMemberSignupOtp(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => 'required|email|max:160',
+            'otp' => 'required|digits:6',
+        ]);
+
+        $email = strtolower(trim((string) $request->input('email')));
+        $otp = trim((string) $request->input('otp'));
+        $savedCode = (string) $request->session()->get('member_reg_otp_code', '');
+        $savedEmail = (string) $request->session()->get('member_reg_otp_email', '');
+        $expires = (int) $request->session()->get('member_reg_otp_expires', 0);
+
+        if ($savedCode === '' || $savedEmail !== $email || now()->timestamp > $expires) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'OTP expired. Please resend a new OTP.',
+            ], 422);
+        }
+        if (! hash_equals($savedCode, $otp)) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Incorrect OTP code. Please check and try again.',
+            ], 422);
+        }
+
+        $request->session()->put('member_reg_otp_verified_email', $email);
+        $request->session()->forget(['member_reg_otp_code', 'member_reg_otp_expires']);
+
+        return response()->json([
+            'ok' => true,
+            'verified' => true,
+            'message' => 'Email verified successfully!',
+        ]);
+    }
+
     public function memberSignup(Request $request): RedirectResponse
     {
         $request->validate([
             'name' => 'required|string|max:120',
-            'identifier' => 'required|string|max:160', // email or 10-digit mobile
+            'email' => 'required|email|max:160',
             'password' => 'required|string|min:6',
         ]);
 
-        $raw = trim((string) $request->input('identifier'));
-        $isEmail = filter_var($raw, FILTER_VALIDATE_EMAIL) !== false;
-        $email = null;
-        $phone = '';
+        $email = strtolower(trim((string) $request->input('email')));
+        $verifiedEmail = strtolower(trim((string) $request->session()->get('member_reg_otp_verified_email', '')));
 
-        if ($isEmail) {
-            $email = strtolower($raw);
-            if (Member::query()->where('email', $email)->exists()) {
-                return back()->withInput()->with('error', 'An account with this email already exists. Please sign in.');
-            }
-            $phone = 'solo-'.substr(md5($email), 0, 10);
-        } else {
-            $normalized = $this->normalizeIndianMobile($raw);
-            if (! $normalized) {
-                return back()->withInput()->with('error', 'Enter a valid email address or 10-digit mobile number.');
-            }
-            $phone = $normalized;
-            if (Member::query()->where('is_solo', true)->where('whatsapp_number', $phone)->exists()) {
-                return back()->withInput()->with('error', 'An account with this mobile number already exists. Please sign in.');
-            }
+        if ($verifiedEmail === '' || $verifiedEmail !== $email) {
+            return back()->withInput()->with('error', 'Please verify your email with the 6-digit OTP before creating your account.');
         }
+
+        if (Member::query()->where('email', $email)->exists()) {
+            return back()->withInput()->with('error', 'An account with this email already exists. Please sign in.');
+        }
+
+        $phone = 'solo-'.substr(md5($email), 0, 10);
 
         do {
             $memberToken = 'SOLO-'.strtoupper(bin2hex(random_bytes(3)));
@@ -302,6 +362,13 @@ class AuthWebController extends Controller
             'history' => [],
             'pt_history' => [],
             'prs' => [],
+        ]);
+
+        $request->session()->forget([
+            'member_reg_otp_code',
+            'member_reg_otp_email',
+            'member_reg_otp_expires',
+            'member_reg_otp_verified_email',
         ]);
 
         $request->session()->regenerate();

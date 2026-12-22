@@ -599,9 +599,10 @@ const STORES = 'profile foods foodEntries recipes workoutPlans workoutSessions e
 const DB_NAME = 'bodymaxxing_' + BOOT.member.id;
 const $ = s => document.querySelector(s), S = {};
 let db, tab = 'Home', restEnd = 0, audio, syncTimer = null, syncState = BOOT.syncedAt ? 'Synced ✓' : 'Local';
-let GYM = { member: BOOT.member, gym: BOOT.gym, checkedInToday: BOOT.checkedInToday, activeCount: BOOT.activeCount, socialFeed: BOOT.socialFeed || [], leaderboard: BOOT.leaderboard || [], monthLabel: BOOT.monthLabel, products: BOOT.products || [], orders: BOOT.orders || [], adminMeals: BOOT.adminMeals || [], scanQuota: BOOT.scanQuota || { used: 0, remaining: 3, limit: 3 }, exerciseLibrary: BOOT.exerciseLibrary || [], gymPlan: BOOT.gymPlan || [] };
+let GYM = { member: BOOT.member, gym: BOOT.gym, checkedInToday: BOOT.checkedInToday, activeCount: BOOT.activeCount, socialFeed: BOOT.socialFeed || [], leaderboard: BOOT.leaderboard || [], monthLabel: BOOT.monthLabel, products: BOOT.products || [], orders: BOOT.orders || [], adminMeals: BOOT.adminMeals || [], scanQuota: BOOT.scanQuota || { used: 0, remaining: BOOT.member?.isSolo ? 0 : 3, limit: BOOT.member?.isSolo ? 0 : 3 }, nearbyGymsCount: BOOT.nearbyGymsCount || 0, exerciseLibrary: BOOT.exerciseLibrary || [], gymPlan: BOOT.gymPlan || [] };
 let mealFilterMode = 'now';
 let libTabQ = '', libTabMuscle = '', libTabDiff = '', libTabLimit = 36;
+let nearbyGyms = null, nearbyBusy = false, nearbyGpsMsg = '', nearbyQ = '', nearbyLat = null, nearbyLng = null, nearbyHasGps = false;
 const EX_ALIAS = {
   'bench press': 'barbell bench press',
   'overhead press': 'barbell seated overhead press',
@@ -748,6 +749,24 @@ async function load() {
       });
     }
     syncState = 'Synced ✓';
+  }
+  // Auto-activate default 7-day Home Workout split for free solo users
+  if (GYM.member.isSolo && (!S.workoutPlans || !S.workoutPlans.length) && Array.isArray(GYM.gymPlan) && GYM.gymPlan.length) {
+    const t = db.transaction(['workoutPlans'], 'readwrite'), ok = done(t);
+    const os = t.objectStore('workoutPlans');
+    for (const gp of GYM.gymPlan) {
+      os.put({
+        id: 'd' + gp.dayOfWeek,
+        name: gp.dayTitle,
+        ex: (gp.exercises || []).map(e => ({ name: e.name, sets: +e.sets || 3, reps: +e.reps || 12, rest: +e.rest || 60, essential: !!e.essential }))
+      });
+    }
+    await ok;
+    S.workoutPlans = await new Promise((ok2, no2) => {
+      const r = db.transaction('workoutPlans').objectStore('workoutPlans').getAll();
+      r.onsuccess = () => ok2(r.result);
+      r.onerror = () => no2(r.error);
+    });
   }
 }
 
@@ -935,14 +954,17 @@ const V = {
     const displayName = esc(get('user', { name: GYM.member.name }).name);
     const isSolo = !!GYM.member.isSolo;
     const gymBanner = isSolo
-      ? `<div class="g" style="padding:12px 14px"><div class="row" style="margin:0"><div><span class="chip ok">Home Mode</span> <span class="chip lime">🔥 ${GYM.member.streakCurrent}d</span><br><small>Free Personal Tracker · No gym required</small></div>${btn('quickCheckin', GYM.checkedInToday ? 'Done ✓' : 'Check In', '', GYM.checkedInToday ? '' : 'p')}</div></div>`
+      ? `<div class="g" style="padding:12px 14px"><div class="row" style="margin:0"><div><span class="chip ok">Home Mode</span> <span class="chip lime">🔥 ${GYM.member.streakCurrent}d</span><br><small>Free Plan · Home Workout Active</small></div>${btn('quickCheckin', GYM.checkedInToday ? 'Done ✓' : 'Check In', '', GYM.checkedInToday ? '' : 'p')}</div></div>`
       : `<div class="g" style="padding:12px 14px"><div class="row" style="margin:0"><div><span class="chip ${GYM.member.isActive ? 'ok' : 'bad'}">${GYM.member.isActive ? 'Gym Active' : 'Expired'}</span> <span class="chip lime">🔥 ${GYM.member.streakCurrent}d</span><br><small>${esc(GYM.gym?.gymName || '')} · ${GYM.activeCount} training now</small></div>${btn('quickCheckin', GYM.checkedInToday ? 'Checked In ✓' : 'Check In', '', GYM.checkedInToday ? '' : 'p')}</div></div>`;
+    const aiBanner = isSolo
+      ? `<button data-a="go" data-v="JoinGym" class="g ai-banner" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#334155,#0f172a);color:#fff;border:1.5px solid rgba(255,255,255,.35);padding:14px 16px;margin-bottom:12px"><span style="text-align:left"><b style="display:block;font-size:15.5px;font-family:'Anybody',sans-serif">🔒 AI Food Scanner</b><small style="color:#cbd5e1">0 scans on Free Plan · Join a gym for 3/day</small></span><span class="chip lime">JOIN GYM</span></button>`
+      : `<button data-a="scanFood" class="g ai-banner" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0a5b8c,#063454);color:#fff;border:1.5px solid rgba(255,255,255,.45);padding:14px 16px;margin-bottom:12px"><span style="text-align:left"><b style="display:block;font-size:15.5px;font-family:'Anybody',sans-serif">📸 AI Food Scanner</b><small style="color:#cfe9ff">${GYM.scanQuota?.remaining ?? 3}/3 left today · resets 12 AM</small></span><span class="chip lime">SCAN</span></button>`;
     const thNow = curThemeStyle();
     const thIcon = thNow === 'solar' ? '🌅' : (thNow === 'velvet' ? '🌙' : '☀️');
     return `<div class="head"><h1 style="margin:0;font-size:28px;line-height:1.1">Hi ${displayName}!</h1><div style="display:flex;gap:8px;align-items:center"><button type="button" class="bm-sky-toggle" data-state="${thNow}" data-a="cycleTheme" aria-label="Switch theme (Day, Evening, Night)"><span class="bm-sky-track"><span>·</span><span>·</span><span>✦</span></span><span class="bm-sky-knob">${thIcon}</span></button><button type="button" class="bm-switch" data-a="theme" role="switch" aria-checked="${isDark() ? 'true' : 'false'}" aria-label="Toggle dark mode"><span class="bm-switch-knob">${isDark() ? '🌙' : '☀️'}</span></button></div></div><div style="height:12px"></div>` +
       gymBanner +
       `<div class="days">${[6,5,4,3,2,1,0].map(n => { const d = back(n); return btn('dayview', `${d.toLocaleDateString('en',{weekday:'short'})}<b>${d.getDate()}</b>`, `data-v="${day(d)}"`, n ? '' : 'on'); }).join('')}</div>` +
-      `<button data-a="scanFood" class="g ai-banner" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0a5b8c,#063454);color:#fff;border:1.5px solid rgba(255,255,255,.45);padding:14px 16px;margin-bottom:12px"><span style="text-align:left"><b style="display:block;font-size:15.5px;font-family:'Anybody',sans-serif">📸 AI Food Scanner</b><small style="color:#cfe9ff">${GYM.scanQuota?.remaining ?? 3}/3 left today · resets 12 AM</small></span><span class="chip lime">SCAN</span></button>` +
+      aiBanner +
       `<div class="bento">
         <button class="or tall" data-a="addFood"><small>Calories</small><div class="ring" style="--v:${Math.min(100, t.kcal / g.kcal * 100)}"><div><b>${R(Math.abs(g.kcal - t.kcal))}</b><small>${t.kcal > g.kcal ? 'over' : 'left'}</small></div></div><small>${R(t.kcal)} / ${g.kcal} kcal</small></button>
         <button class="bl tall" data-a="water" data-v="250"><small>Water</small><b>${(waterToday() / 1000).toFixed(2)} L</b><div class="glass"><i style="height:${Math.min(100, waterToday() / g.water * 100)}%"></i></div><small>Tap +250 ml</small></button>
@@ -953,7 +975,7 @@ const V = {
         ${tile('sleep', 'Sleep', sl ? (sl.min / 60).toFixed(1) + ' h' : 'Add')}
         ${tile('weight', 'Weight', w ? w.kg + ' kg' : 'Add')}
         ${tile('cardio', 'Cardio', cm + ' min')}
-        ${tile('go', 'Gym Arena', GYM.activeCount + ' live', '', 'data-v="Gym"')}
+        ${isSolo ? tile('go', 'Nearby Gyms', (GYM.nearbyGymsCount || 0) + ' listed', '', 'data-v="JoinGym"') : tile('go', 'Gym Arena', GYM.activeCount + ' live', '', 'data-v="Gym"')}
       </div>` +
       card('Tools', `<div class="tiles">${TOOLS.map(([x, i, l]) => `<button data-a="${x}"><span class="pic">${i}</span>${l}</button>`).join('')}</div>`) +
       `<footer class="bm-mega-footer" aria-label="${esc(GYM.gym?.gymName || 'BodyMaxxing')}">
@@ -963,13 +985,17 @@ const V = {
   },
   Nutrition() {
     const t = totals(day());
-    const remScans = GYM.scanQuota?.remaining ?? 3;
+    const isSolo = !!GYM.member.isSolo;
+    const remScans = GYM.scanQuota?.remaining ?? (isSolo ? 0 : 3);
     const allAdmin = GYM.adminMeals || [];
     const liveAdmin = allAdmin.filter(m => m.isVisibleNow);
     const shownMeals = mealFilterMode === 'all' ? allAdmin : liveAdmin;
     const adminMealsCard = allAdmin.length ? card('Curated Meals', `<div class="row" style="margin:0 0 8px"><small>${mealFilterMode === 'all' ? 'All scheduled meals' : 'Available right now'}</small><div style="display:flex;gap:6px">${btn('mealMode', `Now (${liveAdmin.length})`, 'data-v="now" style="min-height:30px;padding:4px 10px;font-size:11px"', mealFilterMode === 'now' ? 'p' : '')}${btn('mealMode', `All (${allAdmin.length})`, 'data-v="all" style="min-height:30px;padding:4px 10px;font-size:11px"', mealFilterMode === 'all' ? 'p' : '')}</div></div>` + (shownMeals.length ? `<div class="meal-grid">${shownMeals.map(m => `<div role="button" tabindex="0" class="mcard" data-a="openMeal" data-v="${esc(m.id)}"><div class="mimg">${m.imageUrl ? `<img src="${esc(m.imageUrl)}" alt="${esc(m.name)}">` : `<span style="font-size:32px">🍱</span>`}</div><div class="mb"><small style="color:var(--o);font-weight:700;font-size:10px;text-transform:uppercase">${esc(m.category)}</small><b style="display:block;font-size:13.5px;line-height:1.25;margin:1px 0">${esc(m.name)}</b><small style="font-weight:700;color:var(--ink)">${R(m.calories)} kcal</small></div></div>`).join('')}</div>` : '<small>No meals scheduled for this time slot. Tap "All" to browse.</small>')) : '';
 
-    return card('', `<div class="row" style="margin:0">${btn('scanFood', `📸 Scan Food (${remScans}/3 left)`, 'style="flex:1"', 'p')}${btn('diet', '🍱 My Diet')}</div>`) +
+    const scanBtn = isSolo
+      ? btn('go', '🔒 AI Scan (0/day · Gym Only)', 'data-v="JoinGym" style="flex:1"')
+      : btn('scanFood', `📸 Scan Food (${remScans}/3 left)`, 'style="flex:1"', 'p');
+    return card('', `<div class="row" style="margin:0">${scanBtn}${btn('diet', '🍱 My Diet')}</div>`) +
       adminMealsCard +
       quick() + plate() +
       card('', btn('addFood', 'Add food', 'style="width:100%"', 'p') + `<div class="row">${btn('custom', 'New custom food')}<small>${R(t.kcal)} kcal today</small></div>`) +
@@ -987,7 +1013,9 @@ const V = {
       }).join('');
     }
     const todayGym = (GYM.gymPlan || []).find(gp => gp.dayOfWeek === new Date().getDay());
-    const gymBanner = (GYM.gymPlan || []).length ? card('⭐ ' + esc(GYM.gym?.gymName || 'Gym') + ' Essential Plan', `<p class="m" style="margin-bottom:8px">Split: <b>${esc(GYM.gymPlan[0]?.splitName || 'Custom')}</b>${todayGym ? ` · Today: <b>${esc(todayGym.dayTitle)}</b> (${todayGym.exercises.length} exercises)` : ''}</p><div class="row">${btn('applyGymPlan', 'Use Gym Coach Plan', 'style="flex:1"', 'p')}${btn('go', 'Library', 'data-v="Library"')}</div>`) : '';
+    const gymBanner = GYM.member.isSolo
+      ? card('🏠 Home Workout Active', `<p class="m" style="margin-bottom:8px">Your free 7-day bodyweight split is active.${todayGym ? ` Today: <b>${esc(todayGym.dayTitle)}</b>` : ''}</p><div class="row">${btn('applyGymPlan', 'Reset Home Split', 'style="flex:1"')}${btn('go', '📍 Join Gym', 'data-v="JoinGym" style="flex:1"', 'p')}</div>`)
+      : ((GYM.gymPlan || []).length ? card('⭐ ' + esc(GYM.gym?.gymName || 'Gym') + ' Essential Plan', `<p class="m" style="margin-bottom:8px">Split: <b>${esc(GYM.gymPlan[0]?.splitName || 'Custom')}</b>${todayGym ? ` · Today: <b>${esc(todayGym.dayTitle)}</b> (${todayGym.exercises.length} exercises)` : ''}</p><div class="row">${btn('applyGymPlan', 'Use Gym Coach Plan', 'style="flex:1"', 'p')}${btn('go', 'Library', 'data-v="Library"')}</div>`) : '');
     return gymBanner + card('', `<div class="row">${btn('splits','🔁 Change split','','p')}${btn('go','📚 Library','data-v="Library"')}</div>`) +
       PLAN.map((_, i) => (new Date().getDay() + i) % 7).map(d => {
         const p = plan(d);
@@ -1011,22 +1039,53 @@ const V = {
       `<div class="lib-grid">${slice.map(ex => `<div class="lib-card" role="button" tabindex="0" data-a="demoEx" data-n="${esc(ex.name)}"><div class="lt">${ex.thumbUrl || ex.gifUrl ? `<img src="${esc(ex.thumbUrl || ex.gifUrl)}" loading="lazy" alt="${esc(ex.name)}">` : `<span style="font-size:28px">💪</span>`}</div><b style="font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(ex.name)}</b><small style="font-size:10.5px">${esc(ex.muscleGroup)}</small><div style="display:flex;gap:6px;margin-top:auto">${btn('demoEx','Info',`data-n="${esc(ex.name)}" onclick="event.stopPropagation()" style="flex:1;min-height:34px;padding:4px 8px;font-size:11px"`)}${btn('pick','+ Add',`data-v="${esc(ex.name)}" onclick="event.stopPropagation()" style="flex:1;min-height:34px;padding:4px 8px;font-size:11px"`,'p')}</div></div>`).join('') || '<div class="g" style="grid-column:1/-1;text-align:center"><small>No exercises found.</small></div>'}</div>` +
       (list.length > libTabLimit ? `<div class="row" style="justify-content:center;margin-top:12px">${btn('libTabMore', `Load More (${(list.length - libTabLimit).toLocaleString()} left)`, 'style="width:100%"')}</div>` : '');
   },
+  JoinGym() {
+    const list = nearbyGyms;
+    const cards = nearbyBusy
+      ? '<div class="g" style="text-align:center;padding:24px"><b>Searching nearby gyms…</b></div>'
+      : (list && list.length
+        ? list.map(g => {
+            const waText = encodeURIComponent(`Hi ${g.ownerName || g.gymName}! I found ${g.gymName} on BodyMaxxing. My name is ${GYM.member.name} (${GYM.member.email || ''}). I want to join your gym!`);
+            const mapsUrl = (g.latitude != null && g.longitude != null)
+              ? `https://www.google.com/maps/dir/?api=1&destination=${g.latitude},${g.longitude}`
+              : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([g.gymName, g.address, g.city, g.pincode].filter(Boolean).join(', '))}`;
+            return `<div class="g" style="padding:15px">
+              <div class="row" style="margin:0 0 6px;align-items:flex-start">
+                <div style="flex:1;min-width:0">
+                  <b style="font-size:17px;font-family:'Anybody',sans-serif;display:block">${esc(g.gymName)}</b>
+                  <small>${esc([g.address, g.city, g.pincode].filter(Boolean).join(', ') || 'Location shared on inquiry')}</small>
+                </div>
+                ${g.distanceKm != null ? `<span class="chip lime" style="flex-shrink:0">${g.distanceKm} km</span>` : (g.city ? `<span class="chip" style="flex-shrink:0">${esc(g.city)}</span>` : '')}
+              </div>
+              <div class="row" style="justify-content:flex-start;gap:6px;margin:8px 0">
+                <span class="chip ok">${g.memberCount || 0} members</span>
+                ${g.monthlyFee ? `<span class="chip">₹${R(g.monthlyFee)}/mo</span>` : ''}
+                ${g.onlineDiscountFlat > 0 ? `<span class="chip lime">₹${R(g.onlineDiscountFlat)} Store Offer</span>` : ''}
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                ${g.waPhone ? `<a href="https://wa.me/${g.waPhone}?text=${waText}" target="_blank" rel="noopener" class="p" style="flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:999px;min-height:42px;font-size:13px;font-weight:800">Join via WhatsApp</a>` : ''}
+                <a href="${mapsUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:999px;min-height:42px;padding:0 14px;background:var(--soft);border:1.5px solid var(--line);color:var(--ink);font-size:13px;font-weight:800">📍 Map</a>
+                ${g.mobile ? `<a href="tel:${esc(g.mobile)}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:999px;min-height:42px;padding:0 14px;background:var(--soft);border:1.5px solid var(--line);color:var(--ink);font-size:13px;font-weight:800">📞</a>` : ''}
+              </div>
+            </div>`;
+          }).join('')
+        : '<div class="g" style="text-align:center;padding:22px"><small>No partner gyms match your search yet. Try clearing the search or check back soon!</small></div>');
+
+    return card('Find a Gym Near You', `<p class="m" style="margin-bottom:10px">Join a BodyMaxxing partner gym to unlock <b>3 daily AI Food Scans</b>, <b>Gym Store pickup</b>, <b>QR Check-In</b>, <b>Leaderboard</b> &amp; <b>Coach Splits</b>.</p>
+      <div class="row" style="margin:0 0 8px">
+        ${btn('useGpsGyms', nearbyHasGps ? '📍 Refresh GPS' : '📍 Use My GPS Location', 'style="flex:1"', 'p')}
+      </div>
+      ${nearbyGpsMsg ? `<small style="display:block;margin-bottom:8px;font-weight:700;color:var(--o)">${esc(nearbyGpsMsg)}</small>` : ''}
+      <div style="display:flex;gap:8px">
+        <input id="gym-q" value="${esc(nearbyQ)}" placeholder="Search gym name, city or pincode…" style="flex:1">
+        ${btn('searchGyms', 'Go', 'style="min-height:46px;padding:0 16px"')}
+      </div>`) +
+      cards +
+      card('Already Have a Gym Token?', `<p class="m" style="margin-bottom:10px">Once your gym owner approves your membership and sends your 8-character token, switch to Gym Member Arena here.</p>${btn('logout', 'Enter Gym Member Token →', 'style="width:100%"', 'p')}`);
+  },
   Gym() {
     const m = GYM.member, g = GYM.gym;
-    const prCard = ['Bench Press','Squat','Deadlift'].map(ex => {
-      const pr = (m.prs || []).find(p => p.exercise === ex);
-      return `<button data-a="logPr" data-v="${ex}"><small>${ex}</small><b>${pr ? pr.weight + ' kg' : 'Set'}</b></button>`;
-    }).join('');
-    if (m.isSolo) {
-      return `<div class="bento">
-          <button class="or wide" data-a="quickCheckin"><small>Home Workout Arena · Free</small><b>${GYM.checkedInToday ? 'Checked In Today ✓' : 'Tap to Log Home Check-In'}</b><small>Streak: ${m.streakCurrent}d (Best ${m.streakMax}d)</small></button>
-          <button class="bl" data-a="split" data-v="Home, No Gym"><small>Quick Plan</small><b>Home Split</b><small>no equipment</small></button>
-          <button class="gn" data-a="go" data-v="Library"><small>1,324 GIFs</small><b>Library</b><small>open demos</small></button>
-        </div>` +
-        card('Personal Records (Synced)', `<div class="tiles">${prCard}</div><small>Tap any lift to save your personal best.</small>`) +
-        card('Joined a BodyMaxxing Gym?', `<p class="m" style="margin-bottom:10px">Ask your gym owner for your 8-character Member Token to unlock QR check-in, live crowd, leaderboard &amp; store pickup.</p>${btn('logout', 'Switch to Gym Token Login', 'style="width:100%"', 'p')}`) +
-        card('My Account ID', `<div class="row"><span>Home ID</span><b style="font-family:monospace">${esc(m.memberToken)}</b></div>`);
-    }
+    if (m.isSolo) return V.JoinGym();
     const typeLabel = t => ({ 'ready-to-sell': 'In Stock', 'prebooking': 'Prebook', 'pt-package': 'PT Plan' }[t] || t);
     const offer = +(g?.onlineDiscountFlat || 0);
     const storeHtml = GYM.products.length ? `<div class="store">${GYM.products.map(p => {
@@ -1051,7 +1110,14 @@ const V = {
   },
   Profile() {
     const k = [...Array(14)].map((_, i) => R(totals(day(back(13 - i))).kcal));
-    return card('Cloud Sync & Account', `<div class="row"><span>${esc(GYM.member.name)}<br><small>${esc(GYM.gym?.gymName || '')} · Token ${esc(GYM.member.memberToken)}</small></span><span class="chip ok">☁ ${syncState}</span></div><div class="row">${btn('syncNow', 'Sync Now', '', 'p')}${btn('logout', 'Sign Out')}</div>`) +
+    const acctSub = GYM.member.isSolo
+      ? `Free Home Plan · ${esc(GYM.member.email || GYM.member.memberToken)}`
+      : `${esc(GYM.gym?.gymName || '')} · Token ${esc(GYM.member.memberToken)}`;
+    const upgradeCard = GYM.member.isSolo
+      ? card('🔒 Free Plan Limits', `<div class="row"><span>AI Food Scans</span><b>0 / day</b></div><div class="row"><span>Default Split</span><b>Home Workout</b></div><div class="row"><span>Gym Store &amp; Leaderboard</span><b>Locked</b></div>${btn('go', '📍 Find & Join a Nearby Gym', 'data-v="JoinGym" style="width:100%;margin-top:8px"', 'p')}`)
+      : '';
+    return card('Cloud Sync & Account', `<div class="row"><span>${esc(GYM.member.name)}<br><small>${acctSub}</small></span><span class="chip ok">☁ ${syncState}</span></div><div class="row">${btn('syncNow', 'Sync Now', '', 'p')}${btn('logout', 'Sign Out')}</div>`) +
+      upgradeCard +
       card('My Trainer Plan', btn('begin', 'Run setup wizard', 'style="width:100%"', 'p') + `<div class="row">${btn('numbers','🧮 My Numbers')}${btn('targets','Daily targets')}</div>`) +
       card('App', btn('themeStudio', '✨ Theme Studio (Sky · Velvet · Solar)', 'style="width:100%;margin-bottom:8px"', 'p') + `<div class="row">${btn('theme', isDark() ? '☀️ Light mode' : '🌙 Dark mode')}${btn('enableNotif', (typeof Notification !== 'undefined' && Notification.permission === 'granted') ? '🔔 Alerts ON' : '🔔 Enable Alerts')}${btn('accent','🎨 Colour')}</div>`) +
       card('Calories, last 14 days', chart(k)) +
@@ -1060,7 +1126,8 @@ const V = {
   }
 };
 
-const NAV = { Home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z', Nutrition:'M7 3v18M4 3v5a3 3 0 006 0V3M18 21V3c-3 2-4 6-3 10h3', Workout:'M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10', Gym:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z', Profile:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0' };
+const NAV = { Home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z', Nutrition:'M7 3v18M4 3v5a3 3 0 006 0V3M18 21V3c-3 2-4 6-3 10h3', Workout:'M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10', Gym:'M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z', JoinGym:'M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z', Profile:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0' };
+const NAV_LABEL = { JoinGym: 'Join Gym' };
 let shown;
 function curThemeStyle() {
   const saved = get('themeStyle', null)?.theme;
@@ -1090,11 +1157,15 @@ function render() {
   }
   $('#app').className = shown === tab ? '' : 'enter';
   shown = tab;
-  $('#app').innerHTML = (tab === 'Home' ? '' : `<h1>${tab}</h1>`) + V[tab]();
+  $('#app').innerHTML = (tab === 'Home' ? '' : `<h1>${NAV_LABEL[tab] || tab}</h1>`) + V[tab]();
   const fab = $('#ig-lib-fab');
   if (fab) fab.hidden = (tab !== 'Home') || !!W || !S.settings.some(x => x.id === 'seen');
-  const navTabs = ['Home','Nutrition','Workout','Gym','Profile'];
-  $('#nav').innerHTML = navTabs.map(k => btn('go', `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${NAV[k]}"/></svg>${k}`, `data-v="${k}"`, k === tab ? 'on' : '')).join('');
+  const navTabs = GYM.member.isSolo ? ['Home','Nutrition','Workout','JoinGym','Profile'] : ['Home','Nutrition','Workout','Gym','Profile'];
+  $('#nav').innerHTML = navTabs.map(k => btn('go', `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${NAV[k]}"/></svg>${NAV_LABEL[k] || k}`, `data-v="${k}"`, k === tab ? 'on' : '')).join('');
+  if (tab === 'JoinGym' && nearbyGyms === null && !nearbyBusy) fetchNearbyGyms();
+  if (tab === 'JoinGym') {
+    $('#gym-q')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nearbyQ = e.target.value; fetchNearbyGyms(); } });
+  }
   if (tab === 'Library') {
     $('#libt-q')?.addEventListener('input', e => { libTabQ = e.target.value; libTabLimit = 36; render(); const iq = $('#libt-q'); if (iq) { iq.focus(); iq.setSelectionRange(iq.value.length, iq.value.length); } });
     $('#libt-d')?.addEventListener('change', e => { libTabDiff = e.target.value; libTabLimit = 36; render(); });
@@ -1141,7 +1212,27 @@ const edit = async f => { const a = active(); f(a); await put('workoutSessions',
 async function eat(items) { lastAdd = []; for (const x of items) { const e = { ...x, id: uid(), date: day(), meal: mealNow() }; await put('foodEntries', e); lastAdd.push(e.id); } render(); toast('Added to ' + mealNow()); }
 
 const A = {
-  go: d => { tab = d.v; render(); scrollTo(0, 0); },
+  go: d => { tab = d.v; if (tab === 'JoinGym' && nearbyGyms === null && !nearbyBusy) fetchNearbyGyms(); render(); scrollTo(0, 0); },
+  searchGyms: () => { nearbyQ = ($('#gym-q')?.value || '').trim(); fetchNearbyGyms(); },
+  useGpsGyms: () => {
+    if (!navigator.geolocation) { nearbyGpsMsg = 'GPS not supported on this device. Search by city or pincode.'; render(); return; }
+    nearbyGpsMsg = 'Detecting your GPS location…';
+    render();
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        nearbyLat = pos.coords.latitude;
+        nearbyLng = pos.coords.longitude;
+        nearbyHasGps = true;
+        nearbyGpsMsg = 'Sorted by distance from your GPS location ✓';
+        fetchNearbyGyms();
+      },
+      () => {
+        nearbyGpsMsg = 'Location permission denied. Search by city or pincode instead.';
+        render();
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  },
   close: () => { if (qrScanner) { try { qrScanner.clear(); } catch {} qrScanner = null; } $('#dlg').close(); },
   syncNow: () => pushCloudSync(false),
   logout: () => $('#logout-form').submit(),
@@ -1183,7 +1274,7 @@ const A = {
     if (step === 0 && !(W.name.trim() && W.age >= 13 && W.age <= 90)) return toast('Enter name and age (13 to 90)');
     if (step === 1 && !(W.h >= 120 && W.h <= 230 && W.w >= 30 && W.w <= 250)) return toast('Check height and weight');
     if (step < 3) { step++; return render(); }
-    await put('settings', { ...W, id: 'user' }); await put('settings', targets()); await put('bodyMeasurements', { id: day(), date: day(), kg: +W.w }); await makePlan(); await buildDiet(W.food || 'Veg'); await put('settings', { id: 'seen' }); W = null; render(); toast('Your plan is ready ✓'); sendAppNotification('Plan Ready!', 'Your daily calories, protein & water targets are synced.');
+    await put('settings', { ...W, id: 'user' }); await put('settings', targets()); await put('bodyMeasurements', { id: day(), date: day(), kg: +W.w }); if (GYM.member.isSolo && (GYM.gymPlan || []).length) { for (const gp of GYM.gymPlan) { await put('workoutPlans', { id: 'd' + gp.dayOfWeek, name: gp.dayTitle, ex: (gp.exercises || []).map(e => ({ name: e.name, sets: +e.sets || 3, reps: +e.reps || 12, rest: +e.rest || 60, essential: !!e.essential })) }); } } else { await makePlan(); } await buildDiet(W.food || 'Veg'); await put('settings', { id: 'seen' }); W = null; render(); toast('Your plan is ready ✓'); sendAppNotification('Plan Ready!', 'Your daily calories, protein & water targets are synced.');
   },
   copyCode: d => navigator.clipboard?.writeText(d.v).then(() => toast('Pickup code copied ✓')),
   openProduct: d => openProductSheet(d.v),
@@ -1435,9 +1526,11 @@ const A = {
       `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${list.map(p => `<div class="g" style="padding:8px;margin:0"><img src="${esc(p.img)}" alt="" style="width:100%;height:130px;object-fit:cover;border-radius:12px"><div class="row" style="margin:4px 0 0"><small>${p.date}</small>${btn('remove','×',`data-s="progressPhotos" data-v="${p.id}" style="min-height:28px;padding:2px 9px;font-size:12px"`)}</div></div>`).join('') || '<div class="g" style="grid-column:1/-1;text-align:center"><small>Upload your first transformation photo above!</small></div>'}</div>`;
 
     const lb = (GYM.leaderboard || []).map((e, i) => ({ ...e, rank: i + 1 }));
-    const boardHtml = lb.length
-      ? lb.map(e => `<div class="g" style="padding:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="display:flex;align-items:center;gap:10px"><span class="chip ${e.rank === 1 ? 'lime' : ''}" style="min-width:34px;text-align:center">${e.rank === 1 ? '🥇' : (e.rank === 2 ? '🥈' : (e.rank === 3 ? '🥉' : '#' + e.rank))}</span><div><b style="font-size:14px">${esc(e.name)} ${e.isYou ? '<span class="chip ok">You</span>' : ''}</b><br><small>${e.count} check-in${e.count === 1 ? '' : 's'} this month</small></div></div><b style="color:var(--o);font-size:16px">${e.count * 10} pts</b></div>`).join('')
-      : '<div class="g" style="text-align:center"><small>Check in at your gym to climb the Best Progress Leaderboard!</small></div>';
+    const boardHtml = GYM.member.isSolo
+      ? `<div class="g" style="text-align:center;padding:18px"><b>🔒 Gym Leaderboard Locked</b><small style="display:block;margin:6px 0 12px">Join a partner gym to compete on the Best Progress Leaderboard.</small>${btn('go', '📍 Find a Nearby Gym', 'data-v="JoinGym" onclick="document.getElementById(\'dlg\').close()" style="width:100%"', 'p')}</div>`
+      : (lb.length
+        ? lb.map(e => `<div class="g" style="padding:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="display:flex;align-items:center;gap:10px"><span class="chip ${e.rank === 1 ? 'lime' : ''}" style="min-width:34px;text-align:center">${e.rank === 1 ? '🥇' : (e.rank === 2 ? '🥈' : (e.rank === 3 ? '🥉' : '#' + e.rank))}</span><div><b style="font-size:14px">${esc(e.name)} ${e.isYou ? '<span class="chip ok">You</span>' : ''}</b><br><small>${e.count} check-in${e.count === 1 ? '' : 's'} this month</small></div></div><b style="color:var(--o);font-size:16px">${e.count * 10} pts</b></div>`).join('')
+        : '<div class="g" style="text-align:center"><small>Check in at your gym to climb the Best Progress Leaderboard!</small></div>');
 
     panel('Progress Photos', `<div class="dlg-handle"></div><div class="row" style="margin:0 0 12px;gap:8px">${btn('photos','My Photos','data-mode="mine" style="flex:1;min-height:38px;font-size:12px"',mode === 'mine' ? 'p' : '')}${btn('photos','🏆 Best Progress','data-mode="board" style="flex:1;min-height:38px;font-size:12px"',mode === 'board' ? 'p' : '')}</div>` + (mode === 'board' ? boardHtml : mineHtml));
   },
@@ -1476,7 +1569,36 @@ function macroDonutSvg(p, c, f, fib = 0) {
   return `<div class="donut-row"><svg width="96" height="96" viewBox="0 0 96 96" style="flex-shrink:0"><circle cx="48" cy="48" r="36" fill="none" stroke="rgba(128,128,128,.16)" stroke-width="12"/>${circles}<text x="48" y="46" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="800">${score}</text><text x="48" y="59" text-anchor="middle" fill="var(--mute)" font-size="8.5" font-weight="700">${rating}</text></svg><div class="donut-legend">${segs.map(s => `<div><span><i class="dot-p" style="background:${s.col}"></i>${s.label}</span><b>${(+s.v).toFixed(1)} ${s.u}</b></div>`).join('')}</div></div>`;
 }
 
+async function fetchNearbyGyms() {
+  nearbyBusy = true;
+  if (tab === 'JoinGym') render();
+  try {
+    const params = new URLSearchParams();
+    if (nearbyQ) params.set('q', nearbyQ);
+    if (nearbyLat != null && nearbyLng != null) {
+      params.set('lat', nearbyLat);
+      params.set('lng', nearbyLng);
+    }
+    const res = await fetch('/member/gyms/nearby?' + params.toString(), { headers: { 'Accept': 'application/json' } });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      nearbyGyms = data.gyms || [];
+      nearbyHasGps = !!data.hasGps;
+    } else {
+      nearbyGyms = [];
+    }
+  } catch {
+    nearbyGyms = [];
+  }
+  nearbyBusy = false;
+  if (tab === 'JoinGym') render();
+}
+
 function openFoodScanner() {
+  if (GYM.member.isSolo) {
+    panel('🔒 AI Plate Scanner', `<div class="dlg-handle"></div><div class="g" style="text-align:center;padding:18px"><b>0 AI Scans on Free Plan</b><small style="display:block;margin:6px 0 14px">Join a BodyMaxxing partner gym near you to unlock 3 daily AI Food Plate Scans, Gym Store pickup &amp; Leaderboard.</small>${btn('go', '📍 Find & Join a Gym', 'data-v="JoinGym" onclick="document.getElementById(\'dlg\').close()" style="width:100%"', 'p')}</div>`);
+    return;
+  }
   scanItems = [];
   scanPreviewUrl = '';
   scanCompressedInfo = '';

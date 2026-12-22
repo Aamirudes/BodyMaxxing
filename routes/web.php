@@ -21,6 +21,8 @@ Route::get('/member/login', [AuthWebController::class, 'showMemberLogin'])->name
 Route::post('/member/login', [AuthWebController::class, 'memberLogin'])->name('member.login.post');
 Route::get('/member/signup', [AuthWebController::class, 'showMemberSignup'])->name('member.signup');
 Route::post('/member/signup', [AuthWebController::class, 'memberSignup'])->name('member.signup.post');
+Route::post('/member/signup/send-otp', [AuthWebController::class, 'sendMemberSignupOtp'])->name('member.signup.send-otp');
+Route::post('/member/signup/verify-otp', [AuthWebController::class, 'verifyMemberSignupOtp'])->name('member.signup.verify-otp');
 
 Route::get('/forgot-password', [AuthWebController::class, 'showForgotPassword'])->name('password.forgot');
 Route::post('/forgot-password', [AuthWebController::class, 'sendOtp'])->name('password.send-otp');
@@ -90,6 +92,7 @@ Route::prefix('owner')->name('owner.')->middleware('web.role:owner')->group(func
 Route::prefix('member')->name('member.')->middleware('web.role:member')->group(function () {
     Route::get('/', [MemberWebController::class, 'dashboard'])->name('dashboard');
     Route::get('/tracker/bootstrap', [MemberWebController::class, 'bootstrap'])->name('tracker.bootstrap');
+    Route::get('/gyms/nearby', [MemberWebController::class, 'nearbyGyms'])->name('gyms.nearby');
     Route::put('/tracker/sync', [MemberWebController::class, 'syncTracker'])->name('tracker.sync');
     Route::post('/checkin/json', [MemberWebController::class, 'checkinJson'])->name('checkin.json');
     Route::post('/ghost-mode/json', [MemberWebController::class, 'ghostModeJson'])->name('ghost-mode.json');

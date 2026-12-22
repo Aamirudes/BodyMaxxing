@@ -40,7 +40,7 @@ class MemberWebController extends Controller
             $leaderboard = collect();
             $products = collect();
             $orders = collect();
-            $gymPlan = [];
+            $gymPlan = $this->buildHomeWorkoutPlan();
         } else {
             $checkedInToday = Attendance::query()
                 ->where('member_id', $member->id)
@@ -139,7 +139,11 @@ class MemberWebController extends Controller
                 ->all()
             : [];
 
-        $scanUsed = Schema::hasTable('daily_food_scans') ? DailyFoodScan::usedToday((int) $member->id) : 0;
+        $scanUsed = (! $isSolo && Schema::hasTable('daily_food_scans')) ? DailyFoodScan::usedToday((int) $member->id) : 0;
+        $scanLimit = $isSolo ? 0 : DailyFoodScan::DAILY_LIMIT;
+        $nearbyGymsCount = $isSolo
+            ? \App\Models\User::query()->where('role', 'owner')->where('status', 'approved')->where('is_locked', false)->count()
+            : 0;
 
         return [
             'member' => [
@@ -180,9 +184,10 @@ class MemberWebController extends Controller
             'adminMeals' => $adminMeals,
             'scanQuota' => [
                 'used' => $scanUsed,
-                'remaining' => max(0, DailyFoodScan::DAILY_LIMIT - $scanUsed),
-                'limit' => DailyFoodScan::DAILY_LIMIT,
+                'remaining' => $isSolo ? 0 : max(0, $scanLimit - $scanUsed),
+                'limit' => $scanLimit,
             ],
+            'nearbyGymsCount' => $nearbyGymsCount,
             'nowHhmm' => $nowHhmm,
             'exerciseLibrary' => $exerciseLibrary,
             'gymPlan' => $gymPlan,
@@ -197,6 +202,138 @@ class MemberWebController extends Controller
 
         return view('member.app', [
             'bootstrap' => $this->buildGymContext($member),
+        ]);
+    }
+
+    private function buildHomeWorkoutPlan(): array
+    {
+        $bodyweight = Schema::hasTable('exercises')
+            ? Exercise::query()
+                ->whereNull('created_by_gym_id')
+                ->where(function ($q) {
+                    $q->whereRaw('LOWER(equipment) LIKE ?', ['%body weight%'])
+                        ->orWhereRaw('LOWER(equipment) LIKE ?', ['%bodyweight%']);
+                })
+                ->orderBy('name')
+                ->get()
+            : collect();
+
+        $pick = function (array $muscles, array $keywords, int $count = 5) use ($bodyweight): array {
+            $selected = [];
+            $used = [];
+
+            foreach ($keywords as $kw) {
+                if (count($selected) >= $count) {
+                    break;
+                }
+                $hit = $bodyweight->first(function (Exercise $e) use ($kw, $used) {
+                    return ! isset($used[$e->id]) && str_contains(strtolower($e->name), strtolower($kw));
+                });
+                if ($hit) {
+                    $used[$hit->id] = true;
+                    $selected[] = ['name' => $hit->name, 'sets' => 3, 'reps' => 12, 'rest' => 60, 'essential' => true];
+                }
+            }
+
+            if (count($selected) < $count && ! empty($muscles)) {
+                foreach ($bodyweight as $e) {
+                    if (count($selected) >= $count) {
+                        break;
+                    }
+                    if (! isset($used[$e->id]) && in_array(strtolower((string) $e->muscle_group), array_map('strtolower', $muscles), true)) {
+                        $used[$e->id] = true;
+                        $selected[] = ['name' => $e->name, 'sets' => 3, 'reps' => 12, 'rest' => 60, 'essential' => false];
+                    }
+                }
+            }
+
+            return $selected;
+        };
+
+        $fallbackDay = fn (array $names) => array_map(fn ($n) => ['name' => $n, 'sets' => 3, 'reps' => 12, 'rest' => 60, 'essential' => true], $names);
+
+        return [
+            ['dayOfWeek' => 0, 'splitName' => 'Home Workout', 'dayTitle' => 'Rest & Mobility', 'exercises' => []],
+            ['dayOfWeek' => 1, 'splitName' => 'Home Workout', 'dayTitle' => 'Home Push', 'exercises' => $pick(['Chest', 'Shoulders', 'Triceps'], ['push-up', 'diamond push', 'pike', 'dip', 'incline push'], 5) ?: $fallbackDay(['Push-up', 'Diamond Push-up', 'Pike Push-up', 'Triceps Dip'])],
+            ['dayOfWeek' => 2, 'splitName' => 'Home Workout', 'dayTitle' => 'Home Legs & Glutes', 'exercises' => $pick(['Legs', 'Quadriceps', 'Glutes', 'Hamstrings', 'Calves'], ['squat', 'lunge', 'glute bridge', 'calf raise', 'split squat'], 5) ?: $fallbackDay(['Bodyweight Squat', 'Walking Lunge', 'Glute Bridge', 'Calf Raise'])],
+            ['dayOfWeek' => 3, 'splitName' => 'Home Workout', 'dayTitle' => 'Home Core & Cardio', 'exercises' => $pick(['Abs', 'Waist', 'Cardio'], ['plank', 'mountain climber', 'jumping jack', 'crunch', 'leg raise', 'burpee'], 5) ?: $fallbackDay(['Plank', 'Mountain Climber', 'Jumping Jack', 'Crunch', 'Leg Raise'])],
+            ['dayOfWeek' => 4, 'splitName' => 'Home Workout', 'dayTitle' => 'Active Recovery', 'exercises' => []],
+            ['dayOfWeek' => 5, 'splitName' => 'Home Workout', 'dayTitle' => 'Home Full Body', 'exercises' => $pick(['Chest', 'Legs', 'Back', 'Abs', 'Cardio'], ['burpee', 'push-up', 'jump squat', 'mountain climber', 'superman'], 5) ?: $fallbackDay(['Burpee', 'Push-up', 'Jump Squat', 'Mountain Climber', 'Plank'])],
+            ['dayOfWeek' => 6, 'splitName' => 'Home Workout', 'dayTitle' => 'Home Pull & Arms', 'exercises' => $pick(['Back', 'Biceps', 'Shoulders'], ['pull-up', 'chin-up', 'inverted row', 'superman', 'chin up'], 4) ?: $fallbackDay(['Superman', 'Inverted Row', 'Wall Angel', 'Diamond Push-up'])],
+        ];
+    }
+
+    public function nearbyGyms(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q', ''));
+        $latRaw = $request->query('lat');
+        $lngRaw = $request->query('lng');
+        $hasGps = is_numeric($latRaw) && is_numeric($lngRaw)
+            && (float) $latRaw >= -90 && (float) $latRaw <= 90
+            && (float) $lngRaw >= -180 && (float) $lngRaw <= 180;
+        $userLat = $hasGps ? (float) $latRaw : null;
+        $userLng = $hasGps ? (float) $lngRaw : null;
+
+        $query = \App\Models\User::query()
+            ->where('role', 'owner')
+            ->where('status', 'approved')
+            ->where('is_locked', false)
+            ->withCount('members');
+
+        if ($q !== '') {
+            $like = '%'.strtolower($q).'%';
+            $query->where(function ($sub) use ($like) {
+                $sub->whereRaw('LOWER(gym_name) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(COALESCE(gym_city, \'\')) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(COALESCE(gym_address, \'\')) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(COALESCE(gym_pincode, \'\')) LIKE ?', [$like]);
+            });
+        }
+
+        $haversine = function (float $lat1, float $lon1, float $lat2, float $lon2): float {
+            $r = 6371.0;
+            $dLat = deg2rad($lat2 - $lat1);
+            $dLon = deg2rad($lon2 - $lon1);
+            $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLon / 2) ** 2;
+
+            return round($r * (2 * atan2(sqrt($a), sqrt(max(0.0, 1 - $a)))), 1);
+        };
+
+        $gyms = $query->get()->map(function (\App\Models\User $gym) use ($hasGps, $userLat, $userLng, $haversine) {
+            $gLat = $gym->gym_latitude !== null ? (float) $gym->gym_latitude : null;
+            $gLng = $gym->gym_longitude !== null ? (float) $gym->gym_longitude : null;
+            $distanceKm = ($hasGps && $gLat !== null && $gLng !== null)
+                ? $haversine($userLat, $userLng, $gLat, $gLng)
+                : null;
+
+            return [
+                'id' => (string) $gym->id,
+                'gymName' => $gym->gym_name,
+                'ownerName' => $gym->owner_name,
+                'address' => $gym->gym_address,
+                'city' => $gym->gym_city,
+                'pincode' => $gym->gym_pincode,
+                'latitude' => $gLat,
+                'longitude' => $gLng,
+                'distanceKm' => $distanceKm,
+                'monthlyFee' => $gym->monthly_membership_fee !== null ? (int) $gym->monthly_membership_fee : null,
+                'onlineDiscountFlat' => (float) ($gym->online_discount_flat ?? 0),
+                'memberCount' => (int) ($gym->members_count ?? 0),
+                'mobile' => $gym->mobile,
+                'waPhone' => preg_replace('/[^0-9]/', '', (string) $gym->mobile),
+            ];
+        });
+
+        if ($hasGps) {
+            $gyms = $gyms->sortBy(fn ($g) => $g['distanceKm'] === null ? 999999 : $g['distanceKm'])->values();
+        } else {
+            $gyms = $gyms->sortByDesc('memberCount')->values();
+        }
+
+        return response()->json([
+            'ok' => true,
+            'hasGps' => $hasGps,
+            'gyms' => $gyms->all(),
         ]);
     }
 

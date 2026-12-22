@@ -728,14 +728,47 @@ class GymBudsFlowTest extends TestCase
 
     public function test_solo_home_workout_free_signup_and_arena(): void
     {
+        \Illuminate\Support\Facades\Mail::fake();
+
         $this->get('/')->assertOk()->assertSee('Start free home workout');
         $this->get('/member/login')->assertOk()->assertSee('Free / Home User')->assertSee('Create Free Home Account');
-        $this->get('/member/signup')->assertOk()->assertSee('Start Home Workout');
+        $this->get('/member/signup')->assertOk()->assertSee('Start Home Workout')->assertSee('Send Email OTP');
 
-        // Sign up free with email + password (no gym token!)
+        // 1. Direct signup WITHOUT OTP verification must be rejected (prevents fake accounts)
+        $this->post('/member/signup', [
+            'name' => 'Fake Bot',
+            'email' => 'bot@fake.test',
+            'password' => 'botpass123',
+        ])->assertRedirect();
+        $this->assertFalse(\App\Models\Member::query()->where('email', 'bot@fake.test')->exists());
+
+        // 2. Send real-time email OTP & reject wrong OTP
+        $this->postJson('/member/signup/send-otp', ['email' => 'kabir@home.test'])
+            ->assertOk()
+            ->assertJsonPath('ok', true);
+
+        $sentOtp = null;
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\PasswordResetOtpMail::class, function ($mail) use (&$sentOtp) {
+            $sentOtp = $mail->otp;
+
+            return $mail->hasTo('kabir@home.test');
+        });
+        $this->assertMatchesRegularExpression('/^\d{6}$/', (string) $sentOtp);
+
+        $this->postJson('/member/signup/verify-otp', [
+            'email' => 'kabir@home.test',
+            'otp' => '000000',
+        ])->assertStatus(422);
+
+        $this->postJson('/member/signup/verify-otp', [
+            'email' => 'kabir@home.test',
+            'otp' => $sentOtp,
+        ])->assertOk()->assertJsonPath('verified', true);
+
+        // 3. Verified email can complete signup
         $this->post('/member/signup', [
             'name' => 'Kabir Home',
-            'identifier' => 'kabir@home.test',
+            'email' => 'kabir@home.test',
             'password' => 'homepass12',
         ])->assertRedirect(route('member.dashboard'));
 
@@ -744,10 +777,25 @@ class GymBudsFlowTest extends TestCase
         $this->assertNull($solo->gym_id);
         $this->assertTrue($solo->isActive());
 
-        // Loads full Member Arena cleanly with Home Mode
+        // 4. Bootstrap gives 0 AI scan limit & 7-day Home Workout default split
+        $boot = $this->getJson('/member/tracker/bootstrap')->assertOk()->json();
+        $this->assertSame(0, $boot['scanQuota']['limit']);
+        $this->assertSame(0, $boot['scanQuota']['remaining']);
+        $this->assertCount(7, $boot['gymPlan']);
+        $this->assertSame('Home Workout', $boot['gymPlan'][1]['splitName']);
+
+        // AI scanner endpoint strictly blocks solo users with 403 (0 limit)
+        $this->postJson('/member/scan-food', [
+            'image' => base64_encode('fake'),
+            'mimeType' => 'image/jpeg',
+        ])->assertStatus(403)->assertJsonPath('upgradeRequired', true)->assertJsonPath('dailyLimit', 0);
+
+        // 5. Loads full Member Arena cleanly with Home Mode & Join Gym GPS page
         $this->get('/member')->assertOk()
             ->assertSee('Home Mode')
-            ->assertSee('FREE HOME WORKOUT ARENA');
+            ->assertSee('Home Workout Active')
+            ->assertSee('Join Gym')
+            ->assertSee('0 scans on Free Plan');
 
         // Home check-in increments streak without requiring gym QR or attendances row
         $this->postJson('/member/checkin/json', [])
@@ -762,7 +810,49 @@ class GymBudsFlowTest extends TestCase
             'payment_method' => 'pay_at_gym',
         ])->assertStatus(422);
 
-        // Logout & sign back in with solo email + password
+        // 6. Nearby gyms GPS API sorts approved gyms nearest-first
+        User::query()->create([
+            'role' => 'owner',
+            'gym_name' => 'Far Gym',
+            'owner_name' => 'Far Owner',
+            'mobile' => '+919111222333',
+            'password' => Hash::make('pass1234'),
+            'status' => 'approved',
+            'gym_city' => 'Delhi',
+            'gym_latitude' => 28.6139,
+            'gym_longitude' => 77.2090,
+            'monthly_membership_fee' => 1200,
+            'expiry_date' => now()->addDays(30),
+        ]);
+        User::query()->create([
+            'role' => 'owner',
+            'gym_name' => 'Near Gym',
+            'owner_name' => 'Near Owner',
+            'mobile' => '+919111222444',
+            'password' => Hash::make('pass1234'),
+            'status' => 'approved',
+            'gym_address' => 'MI Road',
+            'gym_city' => 'Jaipur',
+            'gym_pincode' => '302001',
+            'gym_latitude' => 26.9150,
+            'gym_longitude' => 75.7900,
+            'monthly_membership_fee' => 999,
+            'expiry_date' => now()->addDays(30),
+        ]);
+
+        $nearby = $this->getJson('/member/gyms/nearby?lat=26.9124&lng=75.7873')
+            ->assertOk()
+            ->assertJsonPath('hasGps', true)
+            ->json();
+        $this->assertSame('Near Gym', $nearby['gyms'][0]['gymName']);
+        $this->assertLessThan($nearby['gyms'][1]['distanceKm'], $nearby['gyms'][0]['distanceKm']);
+
+        // Search filter by city
+        $filtered = $this->getJson('/member/gyms/nearby?q=jaipur')->assertOk()->json();
+        $this->assertCount(1, $filtered['gyms']);
+        $this->assertSame('Near Gym', $filtered['gyms'][0]['gymName']);
+
+        // 7. Logout & sign back in with solo email + password
         $this->post('/logout');
         $this->post('/member/login', [
             'solo_login' => 1,
@@ -770,13 +860,22 @@ class GymBudsFlowTest extends TestCase
             'password' => 'homepass12',
         ])->assertRedirect(route('member.dashboard'));
 
-        // Can also sign up with flexible 10-digit mobile number
+        // 8. Owner can update gym GPS location on payment settings page
         $this->post('/logout');
-        $this->post('/member/signup', [
-            'name' => 'Maya Home',
-            'identifier' => '98765 12345',
-            'password' => 'mayapass12',
-        ])->assertRedirect(route('member.dashboard'));
-        $this->assertTrue(\App\Models\Member::query()->where('whatsapp_number', '+919876512345')->where('is_solo', true)->exists());
+        $this->post('/login', ['identifier' => '+919111222444', 'password' => 'pass1234'])
+            ->assertRedirect(route('owner.dashboard'));
+        $this->get('/owner/payment-settings')->assertOk()->assertSee('Nearby Gym Listing');
+        $this->post('/owner/payment-settings', [
+            'upi_id' => 'neargym@ybl',
+            'gym_address' => 'Tonk Road',
+            'gym_city' => 'Jaipur',
+            'gym_pincode' => '302015',
+            'gym_latitude' => 26.8850,
+            'gym_longitude' => 75.8050,
+            'monthly_membership_fee' => 1099,
+        ])->assertRedirect();
+        $nearOwner = User::query()->where('mobile', '+919111222444')->firstOrFail();
+        $this->assertSame('Tonk Road', $nearOwner->gym_address);
+        $this->assertSame(1099, $nearOwner->monthly_membership_fee);
     }
 }

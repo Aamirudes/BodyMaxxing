@@ -15,6 +15,12 @@ class User extends Authenticatable
     protected $fillable = [
         'role',
         'gym_name',
+        'gym_address',
+        'gym_city',
+        'gym_pincode',
+        'gym_latitude',
+        'gym_longitude',
+        'monthly_membership_fee',
         'owner_name',
         'mobile',
         'email',
@@ -61,6 +67,9 @@ class User extends Authenticatable
             'successful_owner_referrals' => 'integer',
             'renewal_expected_fee' => 'integer',
             'online_discount_flat' => 'float',
+            'gym_latitude' => 'float',
+            'gym_longitude' => 'float',
+            'monthly_membership_fee' => 'integer',
         ];
     }
 
@@ -113,6 +122,12 @@ class User extends Authenticatable
             'id' => (string) $this->id,
             'role' => $this->role,
             'gymName' => $this->gym_name,
+            'gymAddress' => $this->gym_address,
+            'gymCity' => $this->gym_city,
+            'gymPincode' => $this->gym_pincode,
+            'gymLatitude' => $this->gym_latitude !== null ? (float) $this->gym_latitude : null,
+            'gymLongitude' => $this->gym_longitude !== null ? (float) $this->gym_longitude : null,
+            'monthlyMembershipFee' => $this->monthly_membership_fee !== null ? (int) $this->monthly_membership_fee : null,
             'ownerName' => $this->owner_name,
             'mobile' => $this->mobile,
             'email' => $this->email,

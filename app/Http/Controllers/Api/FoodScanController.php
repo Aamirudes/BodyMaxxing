@@ -23,8 +23,18 @@ class FoodScanController extends Controller
             'mimeType' => 'nullable|string|in:image/jpeg,image/jpg,image/png,image/webp',
         ]);
 
-        // Enforce strict 3 scans/day limit per member (resets every day at 12:00 AM IST)
+        // Normal / free solo users have 0 AI scan limit; gym members get 3/day (resets at 12:00 AM IST)
         $member = $request->attributes->get('web_member') ?? $request->attributes->get('auth_member');
+        if ($member && $member->isSolo()) {
+            return response()->json([
+                'message' => 'AI Food Plate Scanner is exclusively for Gym Members (0 scans on Free plan). Join a nearby partner gym to unlock 3 daily AI scans!',
+                'scansUsed' => 0,
+                'scansRemaining' => 0,
+                'dailyLimit' => 0,
+                'upgradeRequired' => true,
+            ], 403);
+        }
+
         $trackQuota = $member && Schema::hasTable('daily_food_scans');
         if ($trackQuota) {
             $used = DailyFoodScan::usedToday((int) $member->id);

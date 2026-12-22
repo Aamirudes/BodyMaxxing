@@ -85,13 +85,13 @@ label{display:block;margin:9px 0;color:var(--mute);font-size:13px}
 #toast{position:fixed;inset:calc(12px + env(safe-area-inset-top)) 20px auto;width:auto;border:0;padding:13px;border-radius:16px;background:#0f2d4e;color:#fff;text-align:center;z-index:99;max-width:440px;margin:auto}#toast:not(:popover-open){display:none}
 #rest{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:6}
 .welcome{text-align:center;padding-top:4vh}.welcome h1{font-size:38px}.welcome svg{width:100%;max-height:38vh;margin:14px 0}.welcome>.p{width:100%;min-height:58px}body:has(.welcome) nav{display:none}
-body.dark{--ink:#eef6ff;--mute:#a9bdd4;--soft:#1b314c;--card:#122339;--line:#24405f;background:#0a1626;color-scheme:dark}
-body.dark .syncpill{background:#122339;border-color:#24405f;color:#eef6ff}
-body.dark .chip{background:#1b314c;color:#eef6ff}
+body.dark{--ink:#f5f5f7;--mute:#a1a1aa;--soft:#18181b;--card:#0e0e10;--line:#27272a;background:#000000;color-scheme:dark}
+body.dark .syncpill{background:#111113;border-color:#27272a;color:#f5f5f7}
+body.dark .chip{background:#18181b;color:#f5f5f7;border-color:#27272a}
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 90% 18%,#7dcbffaa,transparent 38%),radial-gradient(circle at 5% 55%,#9ad8ffaa,transparent 40%),radial-gradient(circle at 85% 88%,#aee0ff99,transparent 40%)}
 .g,.days button:not(.on),.tiles button:not(.p),.bento>*:not(.or):not(.bl):not(.gn),nav{background:#ffffff80;border:1px solid #fff;box-shadow:inset 0 1px #fff,0 8px 24px #3b82c426}
 .g,.bento>*,nav{backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
-body.dark:before{opacity:.16}body.dark .g,body.dark .days button:not(.on),body.dark .tiles button:not(.p),body.dark .bento>*:not(.or):not(.bl):not(.gn),body.dark nav{background:#ffffff12;border-color:#ffffff24;box-shadow:none}body.dark nav{background:#122339ee}body.dark .bento .or,body.dark .macros{background:var(--o)}body.dark .bento .bl{background:linear-gradient(160deg,#2f86ff,#0b55e0)}
+body.dark:before{opacity:0}body.dark .g,body.dark .days button:not(.on),body.dark .tiles button:not(.p),body.dark .bento>*:not(.or):not(.bl):not(.gn){background:#0e0e10;border-color:#27272a;box-shadow:none}body.dark nav{background:rgba(12,12,14,.94);border-color:#27272a;box-shadow:0 8px 28px rgba(0,0,0,.65)}body.dark .bento .or,body.dark .macros{background:var(--o)}body.dark .bento .bl{background:linear-gradient(160deg,#2f86ff,#0b55e0)}
 dialog .g,.tiles button{backdrop-filter:none;-webkit-backdrop-filter:none}
 
 /* =========================================================
@@ -450,6 +450,42 @@ body[data-theme="solar"] .ai-banner{background:#161310!important;color:#fffaf0!i
 /* Visual Theme Picker Cards */
 .ts-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:16px;border:2px solid var(--line);background:var(--soft);margin-bottom:9px;min-height:0}
 .ts-card.on{border-color:var(--o);box-shadow:0 0 0 3px rgba(232,89,12,.18)}
+
+/* Instagram-style floating Library Story Card */
+.ig-lib-btn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-bottom:12px;text-align:left;min-height:0;box-shadow:0 6px 20px rgba(15,31,51,.08)}
+.ig-ring{width:54px;height:54px;border-radius:999px;padding:3px;flex-shrink:0;background:conic-gradient(#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75);display:grid;place-items:center;animation:igSpin 7s linear infinite}
+.ig-ring-in{width:100%;height:100%;border-radius:999px;background:var(--card);border:2px solid var(--card);display:grid;place-items:center;font-size:22px;animation:igCounter 7s linear infinite}
+@keyframes igSpin{to{transform:rotate(360deg)}}
+@keyframes igCounter{to{transform:rotate(-360deg)}}
+
+/* Admin Scheduled Meal Cards */
+.meal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .14s,border-color .14s}
+.mcard:active{transform:scale(.97)}
+.mcard:hover{border-color:var(--o)}
+.mcard .mimg{height:118px;width:100%;background:#fff;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden;border-bottom:1px solid var(--line);flex-shrink:0}
+.mcard .mimg img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+body.dark .mcard .mimg{background:#18181b}
+.mcard .mb{padding:9px 10px}
+
+/* Circular Macro Graph & Score Ring */
+.donut-row{display:flex;align-items:center;justify-content:space-around;gap:12px;padding:12px;border-radius:18px;background:var(--soft);border:1px solid var(--line);margin:10px 0}
+.donut-legend{display:grid;gap:5px;font-size:12px;flex:1}
+.donut-legend div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dot-p{width:9px;height:9px;border-radius:99px;display:inline-block;margin-right:6px}
+.dlg-handle{width:42px;height:4.5px;border-radius:99px;background:var(--line);margin:-8px auto 12px;cursor:grab}
+
+/* Floating Eat button inside Meal Quick View */
+.eat-fab{position:sticky;bottom:0;width:100%;min-height:50px;border-radius:999px;font-weight:800;font-size:15px;box-shadow:0 10px 26px rgba(232,89,12,.38);margin-top:12px}
+
+/* Library Grid */
+.lib-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.lib-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.lib-card .lt{width:100%;height:110px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line)}
+.lib-card .lt img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.lib-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:8px 0}
+.lib-pills::-webkit-scrollbar{display:none}
+.lib-pills button{min-height:34px;padding:5px 12px;border-radius:999px;font-size:12px;white-space:nowrap;flex-shrink:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}body:before,body:after{animation:none!important}}
 </style>
 </head>
@@ -470,7 +506,9 @@ const STORES = 'profile foods foodEntries recipes workoutPlans workoutSessions e
 const DB_NAME = 'bodymaxxing_' + BOOT.member.id;
 const $ = s => document.querySelector(s), S = {};
 let db, tab = 'Home', restEnd = 0, audio, syncTimer = null, syncState = BOOT.syncedAt ? 'Synced ✓' : 'Local';
-let GYM = { member: BOOT.member, gym: BOOT.gym, checkedInToday: BOOT.checkedInToday, activeCount: BOOT.activeCount, socialFeed: BOOT.socialFeed || [], leaderboard: BOOT.leaderboard || [], monthLabel: BOOT.monthLabel, products: BOOT.products || [], orders: BOOT.orders || [], exerciseLibrary: BOOT.exerciseLibrary || [], gymPlan: BOOT.gymPlan || [] };
+let GYM = { member: BOOT.member, gym: BOOT.gym, checkedInToday: BOOT.checkedInToday, activeCount: BOOT.activeCount, socialFeed: BOOT.socialFeed || [], leaderboard: BOOT.leaderboard || [], monthLabel: BOOT.monthLabel, products: BOOT.products || [], orders: BOOT.orders || [], adminMeals: BOOT.adminMeals || [], scanQuota: BOOT.scanQuota || { used: 0, remaining: 3, limit: 3 }, exerciseLibrary: BOOT.exerciseLibrary || [], gymPlan: BOOT.gymPlan || [] };
+let mealFilterMode = 'now';
+let libTabQ = '', libTabMuscle = '', libTabDiff = '', libTabLimit = 36;
 const EX_ALIAS = {
   'bench press': 'barbell bench press',
   'overhead press': 'barbell seated overhead press',
@@ -788,11 +826,13 @@ const V = {
     const tile = (act, label, val, cls = '', extra = '') => `<button class="${cls}" data-a="${act}" ${extra}><small>${label}</small><b>${val}</b></button>`;
     const displayName = esc(get('user', { name: GYM.member.name }).name);
     const gymBanner = `<div class="g" style="padding:12px 14px"><div class="row" style="margin:0"><div><span class="chip ${GYM.member.isActive ? 'ok' : 'bad'}">${GYM.member.isActive ? 'Gym Active' : 'Expired'}</span> <span class="chip lime">🔥 ${GYM.member.streakCurrent}d</span><br><small>${esc(GYM.gym?.gymName || '')} · ${GYM.activeCount} training now</small></div>${btn('quickCheckin', GYM.checkedInToday ? 'Checked In ✓' : 'Check In', '', GYM.checkedInToday ? '' : 'p')}</div></div>`;
+    const igLibraryCard = `<button type="button" class="ig-lib-btn" data-a="go" data-v="Library"><div class="ig-ring"><div class="ig-ring-in">🏋️</div></div><div style="flex:1;min-width:0"><b style="font-size:15px;display:block">Workout Library</b><small>${((GYM.exerciseLibrary||[]).length || 0).toLocaleString()} exercises with animated GIFs</small></div><span class="chip lime" style="flex-shrink:0">Open ›</span></button>`;
     return `<div class="head"><div><h1 style="margin:0">Hi ${displayName}!</h1><p class="m">Let's get bigger 💪 <span id="sync-pill" class="syncpill">☁ ${syncState}</span></p></div><div style="display:flex;gap:8px;align-items:center">${btn('themeStudio','✨','aria-label="Themes" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"')}${btn('go','☺','data-v="Profile" aria-label="Profile"')}</div></div><div style="height:12px"></div>` +
       gymBanner +
+      igLibraryCard +
       `<div class="days">${[6,5,4,3,2,1,0].map(n => { const d = back(n); return btn('dayview', `${d.toLocaleDateString('en',{weekday:'short'})}<b>${d.getDate()}</b>`, `data-v="${day(d)}"`, n ? '' : 'on'); }).join('')}</div>` +
       quickBar +
-      `<button data-a="scanFood" class="g ai-banner" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0f2d4e,#1f6bff);color:#fff;border-color:#ffffff66;padding:14px 16px;margin-bottom:12px"><span style="text-align:left"><b style="display:block;font-size:16px">📸 AI Food Plate Scanner</b><small style="color:#dbeafe">Snap thali, roti, dal or meal → instant macros</small></span><span class="chip lime">AI</span></button>` +
+      `<button data-a="scanFood" class="g ai-banner" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0f2d4e,#1f6bff);color:#fff;border-color:#ffffff66;padding:14px 16px;margin-bottom:12px"><span style="text-align:left"><b style="display:block;font-size:16px">📸 AI Food Plate Scanner</b><small style="color:#dbeafe">${GYM.scanQuota?.remaining ?? 3}/3 scans left today · resets 12 AM</small></span><span class="chip lime">AI</span></button>` +
       `<div class="bento">
         <button class="or tall" data-a="addFood"><small>Calories</small><div class="ring" style="--v:${Math.min(100, t.kcal / g.kcal * 100)}"><div><b>${R(Math.abs(g.kcal - t.kcal))}</b><small>${t.kcal > g.kcal ? 'over' : 'left'}</small></div></div><small>Tap to add food</small></button>
         ${tile('sleep', 'Sleep', sl ? (sl.min / 60).toFixed(1) + ' h' : 'Add')}
@@ -806,7 +846,15 @@ const V = {
   },
   Nutrition() {
     const t = totals(day());
-    return card('', `<div class="row" style="margin:0">${btn('scanFood', '📸 Scan Food Plate', 'style="flex:1"', 'p')}${btn('diet', '🍱 My Diet')}</div>`) + quick() + plate() +
+    const remScans = GYM.scanQuota?.remaining ?? 3;
+    const allAdmin = GYM.adminMeals || [];
+    const liveAdmin = allAdmin.filter(m => m.isVisibleNow);
+    const shownMeals = mealFilterMode === 'all' ? allAdmin : liveAdmin;
+    const adminMealsCard = allAdmin.length ? card('Curated Meals', `<div class="row" style="margin:0 0 8px"><small>${mealFilterMode === 'all' ? 'All scheduled meals' : 'Available right now'}</small><div style="display:flex;gap:6px">${btn('mealMode', `Now (${liveAdmin.length})`, 'data-v="now" style="min-height:30px;padding:4px 10px;font-size:11px"', mealFilterMode === 'now' ? 'p' : '')}${btn('mealMode', `All (${allAdmin.length})`, 'data-v="all" style="min-height:30px;padding:4px 10px;font-size:11px"', mealFilterMode === 'all' ? 'p' : '')}</div></div>` + (shownMeals.length ? `<div class="meal-grid">${shownMeals.map(m => `<div role="button" tabindex="0" class="mcard" data-a="openMeal" data-v="${esc(m.id)}"><div class="mimg">${m.imageUrl ? `<img src="${esc(m.imageUrl)}" alt="${esc(m.name)}">` : `<span style="font-size:32px">🍱</span>`}</div><div class="mb"><small style="color:var(--o);font-weight:700;font-size:10px;text-transform:uppercase">${esc(m.category)}</small><b style="display:block;font-size:13.5px;line-height:1.25;margin:1px 0">${esc(m.name)}</b><small style="font-weight:700;color:var(--ink)">${R(m.calories)} kcal</small></div></div>`).join('')}</div>` : '<small>No meals scheduled for this time slot. Tap "All" to browse.</small>')) : '';
+
+    return card('', `<div class="row" style="margin:0">${btn('scanFood', `📸 Scan Food (${remScans}/3 left)`, 'style="flex:1"', 'p')}${btn('diet', '🍱 My Diet')}</div>`) +
+      adminMealsCard +
+      quick() + plate() +
       card('', btn('addFood', 'Add food', 'style="width:100%"', 'p') + `<div class="row">${btn('custom', 'New custom food')}<small>${R(t.kcal)} kcal today</small></div>`) +
       ['Breakfast','Lunch','Dinner','Snacks'].map(m => card(m, t.e.filter(x => x.meal === m).map(x => `<div class="row"><span>${esc(x.name)}<br><small>${x.g} g, ${R(x.kcal)} kcal, P ${R(x.p)} C ${R(x.c)} F ${R(x.f)}</small></span>${btn('editFood', 'Edit', `data-v="${x.id}"`)}</div>`).join('') || '<small>Nothing logged.</small>')).join('') +
       card('Last 7 days', [...Array(7)].map((_, i) => { const d = back(i), n = totals(day(d)); return `<div class="row"><small>${day(d)}</small><span>${R(n.kcal)} kcal, ${R(n.p)} g protein</span></div>`; }).join('')) +
@@ -815,22 +863,36 @@ const V = {
   Workout() {
     const a = active();
     if (a) {
-      return coach() + card(esc(a.name), `<div class="row">${btn('finish','Finish','','p')}${btn('discard','Discard')}</div>`) + a.ex.map((e, i) => {
+      return card(esc(a.name), `<div class="row">${btn('finish','Finish','','p')}${btn('discard','Discard')}</div>`) + a.ex.map((e, i) => {
         const prev = history(e.name)[0];
         const info = findEx(e.name);
-        return card(`<span style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="display:flex;align-items:center;gap:10px;min-width:0">${window.renderBmThumb ? window.renderBmThumb(info || { name: e.name }) : ''}<span style="overflow:hidden;text-overflow:ellipsis">${esc(e.name)}</span></span>${btn('demoEx', info?.gifUrl ? '▶ GIF' : '▶ Demo', `data-n="${esc(e.name)}" style="min-height:32px;padding:4px 10px;font-size:12px;flex-shrink:0"`, 'p')}</span>`, `<small>Last: ${prev ? prev.map(s => s.kg + '×' + s.reps).join(', ') : 'none'}<br>${records(e.name)}</small>` + e.sets.map((s, j) => `<div class="row"><label>kg<input type="number" inputmode="decimal" min="0" value="${s.kg}" data-f="kg" data-i="${i}" data-j="${j}"></label><label>reps<input type="number" inputmode="numeric" min="0" value="${s.reps}" data-f="reps" data-i="${i}" data-j="${j}"></label>${btn('tick', s.done ? '✓' : 'Done', `data-i="${i}" data-j="${j}"`, s.done ? 'p' : '')}${btn('delSet', '×', `data-i="${i}" data-j="${j}"`)}</div>`).join('') + btn('addSet', 'Add set', `data-i="${i}"`));
+        return card(`<span style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="display:flex;align-items:center;gap:10px;min-width:0">${window.renderBmThumb ? window.renderBmThumb(info || { name: e.name }) : ''}<span style="overflow:hidden;text-overflow:ellipsis">${esc(e.name)}</span></span>${btn('demoEx', 'Info', `data-n="${esc(e.name)}" style="min-height:32px;padding:4px 12px;font-size:12px;flex-shrink:0"`, 'p')}</span>`, `<small>Last: ${prev ? prev.map(s => s.kg + '×' + s.reps).join(', ') : 'none'}<br>${records(e.name)}</small>` + e.sets.map((s, j) => `<div class="row"><label>kg<input type="number" inputmode="decimal" min="0" value="${s.kg}" data-f="kg" data-i="${i}" data-j="${j}"></label><label>reps<input type="number" inputmode="numeric" min="0" value="${s.reps}" data-f="reps" data-i="${i}" data-j="${j}"></label>${btn('tick', s.done ? '✓' : 'Done', `data-i="${i}" data-j="${j}"`, s.done ? 'p' : '')}${btn('delSet', '×', `data-i="${i}" data-j="${j}"`)}</div>`).join('') + btn('addSet', 'Add set', `data-i="${i}"`));
       }).join('');
     }
     const todayGym = (GYM.gymPlan || []).find(gp => gp.dayOfWeek === new Date().getDay());
-    const gymBanner = (GYM.gymPlan || []).length ? card('⭐ ' + esc(GYM.gym?.gymName || 'Gym') + ' Essential Plan', `<p class="m" style="margin-bottom:8px">Split: <b>${esc(GYM.gymPlan[0]?.splitName || 'Custom')}</b>${todayGym ? ` · Today: <b>${esc(todayGym.dayTitle)}</b> (${todayGym.exercises.length} exercises)` : ''}</p><div class="row">${btn('applyGymPlan', 'Use Gym Coach Plan', 'style="flex:1"', 'p')}${btn('lib', '120+ Demos')}</div>`) : '';
-    return gymBanner + card('', `<div class="row">${btn('splits','🔁 Change split','','p')}${btn('lib','📚 ' + ((GYM.exerciseLibrary||[]).length || '120+') + ' Exercises')}</div>`) + coach() +
+    const gymBanner = (GYM.gymPlan || []).length ? card('⭐ ' + esc(GYM.gym?.gymName || 'Gym') + ' Essential Plan', `<p class="m" style="margin-bottom:8px">Split: <b>${esc(GYM.gymPlan[0]?.splitName || 'Custom')}</b>${todayGym ? ` · Today: <b>${esc(todayGym.dayTitle)}</b> (${todayGym.exercises.length} exercises)` : ''}</p><div class="row">${btn('applyGymPlan', 'Use Gym Coach Plan', 'style="flex:1"', 'p')}${btn('go', 'Library', 'data-v="Library"')}</div>`) : '';
+    return gymBanner + card('', `<div class="row">${btn('splits','🔁 Change split','','p')}${btn('go','📚 Library','data-v="Library"')}</div>`) +
       PLAN.map((_, i) => (new Date().getDay() + i) % 7).map(d => {
         const p = plan(d);
         return card(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d] + ': ' + esc(p.name), p.ex.map((e, i) => {
           const info = findEx(e.name);
-          return `<div class="row" style="flex-wrap:nowrap">${window.renderBmThumb ? window.renderBmThumb(info || { name: e.name }) : ''}<span style="flex:1;min-width:0">${e.essential ? '⭐ ' : ''}<b>${esc(e.name)}</b><br><small>${e.sets} × ${e.reps}, rest ${e.rest}s${e.notes ? ' · ' + esc(e.notes) : ''}</small></span><span style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">${btn('demoEx', info?.gifUrl ? '▶ GIF' : '▶ Demo', `data-n="${esc(e.name)}" style="min-height:30px;padding:3px 9px;font-size:11px"`, 'p')}${btn('editEx', 'Edit', `data-d="${d}" data-i="${i}" style="min-height:28px;padding:2px 9px;font-size:11px"`)}</span></div>`;
+          return `<div class="row" style="flex-wrap:nowrap">${window.renderBmThumb ? window.renderBmThumb(info || { name: e.name }) : ''}<span style="flex:1;min-width:0">${e.essential ? '⭐ ' : ''}<b>${esc(e.name)}</b><br><small>${e.sets} × ${e.reps}, rest ${e.rest}s${e.notes ? ' · ' + esc(e.notes) : ''}</small></span><span style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">${btn('demoEx', 'Info', `data-n="${esc(e.name)}" style="min-height:30px;padding:3px 12px;font-size:11px"`, 'p')}${btn('editEx', 'Edit', `data-d="${d}" data-i="${i}" style="min-height:28px;padding:2px 9px;font-size:11px"`)}</span></div>`;
         }).join('') + `<div class="row">${p.ex.length ? btn('start', 'Start', `data-d="${d}"`, 'p') : ''}${btn('editEx', 'Add exercise', `data-d="${d}" data-i="-1"`)}${btn('renameDay', 'Rename', `data-d="${d}"`)}</div>`);
       }).join('');
+  },
+  Library() {
+    const src = (GYM.exerciseLibrary && GYM.exerciseLibrary.length) ? GYM.exerciseLibrary : [];
+    const groups = [...new Set(src.map(e => e.muscleGroup))];
+    const ql = libTabQ.toLowerCase();
+    const list = src.filter(e =>
+      (!libTabMuscle || e.muscleGroup === libTabMuscle) &&
+      (!libTabDiff || e.difficulty === libTabDiff) &&
+      (!ql || e.name.toLowerCase().includes(ql) || (e.equipment || '').toLowerCase().includes(ql) || (e.muscleGroup || '').toLowerCase().includes(ql))
+    );
+    const slice = list.slice(0, libTabLimit);
+    return card('', `<div class="row" style="margin:0 0 8px">${btn('go','← Home','data-v="Home" style="min-height:36px;padding:6px 12px;font-size:12px"')}<small><b>${list.length.toLocaleString()}</b> exercises</small></div><input id="libt-q" value="${esc(libTabQ)}" placeholder="Search exercises, muscle, equipment…" style="margin-bottom:6px"><select id="libt-d" style="min-height:40px;font-size:13px"><option value="">All levels</option><option ${libTabDiff==='Beginner'?'selected':''}>Beginner</option><option ${libTabDiff==='Intermediate'?'selected':''}>Intermediate</option><option ${libTabDiff==='Advanced'?'selected':''}>Advanced</option></select><div class="lib-pills"><button type="button" data-a="libTabMg" data-v="" class="${!libTabMuscle ? 'p' : ''}">All</button>${groups.map(g => `<button type="button" data-a="libTabMg" data-v="${esc(g)}" class="${libTabMuscle === g ? 'p' : ''}">${esc(g)}</button>`).join('')}</div>`) +
+      `<div class="lib-grid">${slice.map(ex => `<div class="lib-card"><div class="lt">${ex.thumbUrl || ex.gifUrl ? `<img src="${esc(ex.thumbUrl || ex.gifUrl)}" loading="lazy" alt="${esc(ex.name)}">` : `<span style="font-size:28px">💪</span>`}</div><b style="font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(ex.name)}</b><small style="font-size:10.5px">${esc(ex.muscleGroup)}</small><div style="display:flex;gap:6px;margin-top:auto">${btn('demoEx','Info',`data-n="${esc(ex.name)}" style="flex:1;min-height:34px;padding:4px 8px;font-size:11px"`)}${btn('pick','+ Add',`data-v="${esc(ex.name)}" style="flex:1;min-height:34px;padding:4px 8px;font-size:11px"`,'p')}</div></div>`).join('') || '<div class="g" style="grid-column:1/-1;text-align:center"><small>No exercises found.</small></div>'}</div>` +
+      (list.length > libTabLimit ? `<div class="row" style="justify-content:center;margin-top:12px">${btn('libTabMore', `Load More (${(list.length - libTabLimit).toLocaleString()} left)`, 'style="width:100%"')}</div>` : '');
   },
   Gym() {
     const m = GYM.member, g = GYM.gym;
@@ -899,7 +961,12 @@ function render() {
   $('#app').className = shown === tab ? '' : 'enter';
   shown = tab;
   $('#app').innerHTML = (tab === 'Home' ? '' : `<h1>${tab}</h1>`) + V[tab]();
-  $('#nav').innerHTML = Object.keys(V).map(k => btn('go', `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${NAV[k]}"/></svg>${k}`, `data-v="${k}"`, k === tab ? 'on' : '')).join('');
+  const navTabs = ['Home','Nutrition','Workout','Gym','Profile'];
+  $('#nav').innerHTML = navTabs.map(k => btn('go', `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${NAV[k]}"/></svg>${k}`, `data-v="${k}"`, k === tab ? 'on' : '')).join('');
+  if (tab === 'Library') {
+    $('#libt-q')?.addEventListener('input', e => { libTabQ = e.target.value; libTabLimit = 36; render(); const iq = $('#libt-q'); if (iq) { iq.focus(); iq.setSelectionRange(iq.value.length, iq.value.length); } });
+    $('#libt-d')?.addEventListener('change', e => { libTabDiff = e.target.value; libTabLimit = 36; render(); });
+  }
 }
 
 function sheet(title, fields, save, extra = '') {
@@ -1006,6 +1073,37 @@ const A = {
   psBackView: () => { psState.step = 'view'; renderProductSheetView(); },
   psPayMethod: d => { psState.paymentMethod = d.v; renderProductSheetView(); },
   psSubmit: () => submitPickupOrder(),
+  mealMode: d => { mealFilterMode = d.v; render(); },
+  openMeal: d => {
+    const m = (GYM.adminMeals || []).find(x => String(x.id) === String(d.v));
+    if (!m) return;
+    const dlg = $('#dlg');
+    dlg.innerHTML = `<div class="dlg-handle"></div><div style="text-align:center">${m.imageUrl ? `<div style="height:190px;background:#fff;border-radius:18px;display:flex;align-items:center;justify-content:center;padding:10px;border:1px solid var(--line);margin-bottom:12px"><img src="${esc(m.imageUrl)}" style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain"></div>` : ''}<span class="chip lime">${esc(m.category)}</span><h2 style="font-size:21px;margin:8px 0 2px">${esc(m.name)}</h2><small>${esc(m.servingLabel)} · <b style="color:var(--o)">${R(m.calories)} kcal</b></small></div>${macroDonutSvg(m.protein_g, m.carbs_g, m.fat_g, m.fiber_g)}<button type="button" class="p eat-fab" data-a="eatAdminMeal" data-v="${esc(m.id)}">Eat · +${R(m.calories)} kcal</button>`;
+    dlg.open || dlg.showModal();
+  },
+  eatAdminMeal: async d => {
+    const m = (GYM.adminMeals || []).find(x => String(x.id) === String(d.v));
+    if (!m) return;
+    await put('foodEntries', {
+      id: uid(),
+      date: day(),
+      meal: m.category || mealNow(),
+      foodId: 'admin:' + m.id,
+      name: m.name,
+      g: 100,
+      kcal: +m.calories || 0,
+      p: +m.protein_g || 0,
+      c: +m.carbs_g || 0,
+      f: +m.fat_g || 0,
+      fiber: +m.fiber_g || 0,
+      portion: m.servingLabel || '1 serving'
+    });
+    $('#dlg').close();
+    render();
+    toast(`Logged ${m.name} (+${R(m.calories)} kcal) ✓`);
+  },
+  libTabMg: d => { libTabMuscle = d.v; libTabLimit = 36; render(); },
+  libTabMore: () => { libTabLimit += 36; render(); },
   addFood: () => foodSheet(),
   scanFood: () => openFoodScanner(),
   scanPickCam: () => $('#scan-cam')?.click(),
@@ -1100,10 +1198,11 @@ const A = {
     library('', '', '', true);
   },
   demoEx: d => {
-    const ex = findEx(d.n) || { name: d.n, muscleGroup: 'Full Body', equipment: 'Gym', difficulty: 'Beginner', movementPattern: 'press', tempo: '2-1-2-0', formCues: [CUES[d.n] || 'Control the weight smoothly through full range of motion.'], mistakes: '' };
+    const ex = findEx(d.n) || { name: d.n, muscleGroup: 'Full Body', equipment: 'Gym', difficulty: 'Beginner', movementPattern: 'press', tempo: '2-1-2-0' };
     const demoHtml = window.renderBmDemo ? window.renderBmDemo(ex) : '';
-    const cues = (ex.formCues || []).map((c, i) => `<div class="row" style="margin:4px 0"><span><b style="color:var(--o)">${i + 1}.</b> ${esc(c)}</span></div>`).join('');
-    panel(esc(ex.name), `${demoHtml}<div class="row" style="margin-top:10px;justify-content:flex-start"><span class="chip lime">${esc(ex.muscleGroup)}</span><span class="chip">${esc(ex.equipment || 'Gym')}</span><span class="chip">${esc(ex.difficulty || 'Beginner')}</span></div>${ex.secondaryMuscles ? `<small>Also works: ${esc(ex.secondaryMuscles)}</small>` : ''}<div class="g" style="margin-top:10px"><h2>How to Perform</h2>${cues || '<small>Control each rep with steady breathing.</small>'}${ex.mistakes ? `<p style="margin-top:8px;font-size:12px;color:#b45309"><b>Avoid:</b> ${esc(ex.mistakes)}</p>` : ''}</div>${btn('pick', '+ Add to My Workout', `data-v="${esc(ex.name)}" style="width:100%"`, 'p')}`);
+    const dlg = $('#dlg');
+    dlg.innerHTML = `<div class="dlg-handle"></div><div class="row" style="margin:0 0 8px"><h2 style="margin:0;font-size:18px;flex:1;min-width:0">${esc(ex.name)}</h2>${btn('close','×','style="min-height:36px;width:36px;padding:0;border-radius:99px"')}</div>${demoHtml}<div class="row" style="margin:12px 0;justify-content:flex-start"><span class="chip lime">${esc(ex.muscleGroup)}</span><span class="chip">${esc(ex.equipment || 'Gym')}</span><span class="chip">${esc(ex.difficulty || 'Beginner')}</span></div>${ex.secondaryMuscles ? `<small style="display:block;margin-bottom:10px">Also works: ${esc(ex.secondaryMuscles)}</small>` : ''}${btn('pick', '+ Add to My Workout', `data-v="${esc(ex.name)}" style="width:100%"`, 'p')}`;
+    dlg.open || dlg.showModal();
   },
   applyGymPlan: async () => {
     if (!GYM.gymPlan || !GYM.gymPlan.length) return toast('Your gym owner has not set a plan yet');
@@ -1161,28 +1260,57 @@ const A = {
 
 let scanItems = [], scanPreviewUrl = '', scanCompressedInfo = '';
 
+function macroDonutSvg(p, c, f, fib = 0) {
+  const vp = Math.max(0, +p || 0), vc = Math.max(0, +c || 0), vf = Math.max(0, +f || 0), vfib = Math.max(0, +fib || 0);
+  const sumG = Math.max(0.1, vp + vc + vf + vfib);
+  const circ = 2 * Math.PI * 36;
+  const segs = [
+    { v: vp, col: '#22c55e', label: 'Protein', u: 'g' },
+    { v: vc, col: '#3b82f6', label: 'Carbs', u: 'g' },
+    { v: vf, col: '#f97316', label: 'Fat', u: 'g' },
+    { v: vfib, col: '#a855f7', label: 'Fiber', u: 'g' },
+  ];
+  let off = 0;
+  const circles = segs.map(s => {
+    const len = (s.v / sumG) * circ;
+    const svg = `<circle cx="48" cy="48" r="36" fill="none" stroke="${s.col}" stroke-width="12" stroke-dasharray="${len.toFixed(1)} ${(circ - len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 48 48)"/>`;
+    off += len;
+    return svg;
+  }).join('');
+  const score = Math.min(100, Math.round(50 + Math.min(35, vp * 1.1) + Math.min(15, vfib * 2.5) - Math.max(0, vf - 25) * 0.8));
+  const rating = score >= 82 ? 'Great' : (score >= 65 ? 'Balanced' : 'Light');
+  return `<div class="donut-row"><svg width="96" height="96" viewBox="0 0 96 96" style="flex-shrink:0"><circle cx="48" cy="48" r="36" fill="none" stroke="rgba(128,128,128,.16)" stroke-width="12"/>${circles}<text x="48" y="46" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="800">${score}</text><text x="48" y="59" text-anchor="middle" fill="var(--mute)" font-size="8.5" font-weight="700">${rating}</text></svg><div class="donut-legend">${segs.map(s => `<div><span><i class="dot-p" style="background:${s.col}"></i>${s.label}</span><b>${(+s.v).toFixed(1)} ${s.u}</b></div>`).join('')}</div></div>`;
+}
+
 function openFoodScanner() {
   scanItems = [];
   scanPreviewUrl = '';
   scanCompressedInfo = '';
+  const remScans = GYM.scanQuota?.remaining ?? 3;
+  const lim = GYM.scanQuota?.limit ?? 3;
   const d = $('#dlg');
   d.innerHTML = `
-    <h2>📸 AI Food Plate Scanner</h2>
-    <p class="m" style="margin-bottom:12px">Take a photo of your plate (thali, roti, dal, sabzi, rice, or any meal) — Gemini 2.5 Flash estimates portions, calories &amp; macros including cooking oils.</p>
+    <div class="dlg-handle"></div>
+    <div class="row" style="margin:0 0 12px">
+      <h2 style="margin:0;font-size:19px">AI Plate Scanner</h2>
+      <span class="chip ${remScans > 0 ? 'lime' : 'bad'}">${remScans}/${lim} left · 12 AM</span>
+    </div>
     <input id="scan-cam" type="file" accept="image/*" capture="environment" hidden>
     <input id="scan-file" type="file" accept="image/*" hidden>
     <div id="scan-stage">
-      <div class="row">
-        <button type="button" class="p" data-a="scanPickCam" style="flex:1">📷 Take Photo</button>
-        <button type="button" data-a="scanPickFile" style="flex:1">🖼️ Upload Image</button>
-      </div>
-      <div class="g" style="margin-top:12px;text-align:center">
-        <small>Tip: Shoot from slightly above in good lighting so every dish/katori is visible. Images are automatically compressed to max 800px before upload.</small>
-      </div>
+      ${remScans > 0 ? `
+      <div class="row" style="margin:0">
+        <button type="button" class="p" data-a="scanPickCam" style="flex:1;min-height:54px">📷 Camera</button>
+        <button type="button" data-a="scanPickFile" style="flex:1;min-height:54px">🖼️ Gallery</button>
+      </div>` : `
+      <div class="g" style="text-align:center;padding:18px;border-color:#fca5a5">
+        <b style="color:#dc2626">Daily limit reached (3/3)</b>
+        <small style="display:block;margin-top:4px">Resets automatically at 12:00 AM tonight.</small>
+      </div>`}
     </div>
-    <div class="row" style="margin-top:10px"><button type="button" data-a="close" style="width:100%">Close</button></div>`;
-  $('#scan-cam').onchange = e => e.target.files[0] && handleScanFile(e.target.files[0]);
-  $('#scan-file').onchange = e => e.target.files[0] && handleScanFile(e.target.files[0]);
+    <div class="row" style="margin-top:12px"><button type="button" data-a="close" style="width:100%">Close</button></div>`;
+  $('#scan-cam')?.addEventListener('change', e => e.target.files[0] && handleScanFile(e.target.files[0]));
+  $('#scan-file')?.addEventListener('change', e => e.target.files[0] && handleScanFile(e.target.files[0]));
   d.open || d.showModal();
 }
 
@@ -1237,7 +1365,13 @@ async function handleScanFile(file) {
     });
     const data = await res.json();
     if (!res.ok) {
+      if (typeof data.scansRemaining === 'number') {
+        GYM.scanQuota = { used: data.scansUsed ?? 3, remaining: data.scansRemaining, limit: data.dailyLimit ?? 3 };
+      }
       throw new Error(data.message || `Scan failed (${res.status}).`);
+    }
+    if (typeof data.scansRemaining === 'number') {
+      GYM.scanQuota = { used: data.scansUsed, remaining: data.scansRemaining, limit: data.dailyLimit ?? 3 };
     }
 
     scanItems = (data.items || []).map(it => ({
@@ -1279,14 +1413,10 @@ function renderScanReview() {
   const tot = scanTotals();
   const mealOpts = MEALS.map(m => `<option value="${m}" ${m === mealNow() ? 'selected' : ''}>${m}</option>`).join('');
   stage.innerHTML = `
-    ${scanPreviewUrl ? `<div style="position:relative;margin-bottom:10px"><img src="${scanPreviewUrl}" style="width:100%;height:140px;object-fit:cover;border-radius:14px"><span class="chip" style="position:absolute;bottom:8px;right:8px">${esc(scanCompressedInfo)}</span></div>` : ''}
-    <div class="g macros" style="padding:12px;margin-bottom:10px">
-      <div>Calories<b>${tot.kcal}</b></div>
-      <div>Protein<b>${tot.p} g</b></div>
-      <div>Carbs<b>${tot.c} g</b></div>
-    </div>
+    ${scanPreviewUrl ? `<div style="position:relative;margin-bottom:8px"><img src="${scanPreviewUrl}" style="width:100%;height:140px;object-fit:contain;background:#fff;border-radius:14px;border:1px solid var(--line);padding:4px"><span class="chip lime" style="position:absolute;bottom:8px;right:8px">${tot.kcal} kcal</span></div>` : ''}
+    ${macroDonutSvg(tot.p, tot.c, tot.f, tot.fib)}
     <div class="row" style="margin:6px 0 10px">
-      <small>Fat: <b>${tot.f} g</b> · Fiber: <b>${tot.fib} g</b></small>
+      <small><b>${tot.kcal} kcal</b> total</small>
       <select id="scan-meal" style="width:auto;min-height:38px;padding:4px 10px">${mealOpts}</select>
     </div>
     <div id="scan-items-list">
@@ -1330,8 +1460,8 @@ function renderScanReview() {
       const m = $(`#scan-m-${i}`);
       if (m) m.innerHTML = `<b>${R(it.calories)} kcal</b> · P ${it.protein_g}g · C ${it.carbs_g}g · F ${it.fat_g}g · Fib ${it.fiber_g}g`;
       const t = scanTotals();
-      const box = stage.querySelector('.macros');
-      if (box) box.innerHTML = `<div>Calories<b>${t.kcal}</b></div><div>Protein<b>${t.p} g</b></div><div>Carbs<b>${t.c} g</b></div>`;
+      const box = stage.querySelector('.donut-row');
+      if (box) box.outerHTML = macroDonutSvg(t.p, t.c, t.f, t.fib);
     };
   });
 }
@@ -1521,6 +1651,36 @@ async function submitPickupOrder() {
 }
 
 $('#pSheet')?.addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+// Swipe-down-to-close gesture on #dlg popup
+(function(){
+  const d = $('#dlg');
+  if (!d) return;
+  let sy = 0, dy = 0, dragging = false;
+  d.addEventListener('touchstart', e => {
+    if (d.scrollTop <= 0) { sy = e.touches[0].clientY; dy = 0; dragging = true; }
+  }, { passive: true });
+  d.addEventListener('touchmove', e => {
+    if (!dragging) return;
+    dy = e.touches[0].clientY - sy;
+    if (dy > 0) {
+      d.style.transition = 'none';
+      d.style.transform = `translateY(${dy}px)`;
+    }
+  }, { passive: true });
+  d.addEventListener('touchend', () => {
+    if (!dragging) return;
+    dragging = false;
+    d.style.transition = 'transform .2s ease-out';
+    if (dy > 80) {
+      d.style.transform = 'translateY(100%)';
+      setTimeout(() => { d.close(); d.style.transform = ''; d.style.transition = ''; }, 180);
+    } else {
+      d.style.transform = '';
+      setTimeout(() => { d.style.transition = ''; }, 200);
+    }
+  });
+})();
 
 document.addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b) return; try { await A[b.dataset.a](b.dataset); } catch (x) { toast('Error: ' + x.message); } });
 document.addEventListener('input', e => { const k = e.target.dataset.w; if (k && W) W[k] = e.target.value; });

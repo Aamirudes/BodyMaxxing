@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminCode;
+use App\Models\AdminMeal;
 use App\Models\Exercise;
 use App\Models\Member;
 use App\Models\Setting;
@@ -351,5 +352,72 @@ class AdminWebController extends Controller
         $exercise->delete();
 
         return back()->with('success', 'Exercise removed from master library.');
+    }
+
+    public function meals(): View
+    {
+        $nowHhmm = now()->timezone(config('gymbuds.timezone', 'Asia/Kolkata'))->format('H:i');
+
+        return view('admin.meals', [
+            'meals' => AdminMeal::query()->orderBy('category')->latest()->get(),
+            'categories' => AdminMeal::CATEGORIES,
+            'nowHhmm' => $nowHhmm,
+        ]);
+    }
+
+    public function storeMeal(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:120',
+            'category' => 'required|in:Breakfast,Lunch,Snacks,Dinner',
+            'serving_label' => 'nullable|string|max:80',
+            'calories' => 'required|numeric|min:0|max:10000',
+            'protein_g' => 'nullable|numeric|min:0|max:500',
+            'carbs_g' => 'nullable|numeric|min:0|max:1000',
+            'fat_g' => 'nullable|numeric|min:0|max:500',
+            'fiber_g' => 'nullable|numeric|min:0|max:200',
+            'show_from' => 'required|regex:/^\d{2}:\d{2}$/',
+            'show_until' => 'required|regex:/^\d{2}:\d{2}$/',
+            'image_url' => 'nullable|url|max:500',
+            'image_file' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:'.config('gymbuds.max_upload_kb', 5120),
+        ]);
+
+        $imageUrl = trim((string) $request->input('image_url', '')) ?: null;
+        if ($request->hasFile('image_file')) {
+            $imageUrl = $this->uploads->store($request->file('image_file'), 'meals');
+        }
+
+        AdminMeal::query()->create([
+            'name' => trim((string) $request->input('name')),
+            'category' => $request->input('category'),
+            'image_url' => $imageUrl,
+            'serving_label' => trim((string) $request->input('serving_label', '1 serving')) ?: '1 serving',
+            'calories' => (float) $request->input('calories'),
+            'protein_g' => (float) ($request->input('protein_g') ?: 0),
+            'carbs_g' => (float) ($request->input('carbs_g') ?: 0),
+            'fat_g' => (float) ($request->input('fat_g') ?: 0),
+            'fiber_g' => (float) ($request->input('fiber_g') ?: 0),
+            'show_from' => $request->input('show_from'),
+            'show_until' => $request->input('show_until'),
+            'is_active' => true,
+        ]);
+
+        return back()->with('success', 'Meal uploaded and scheduled for members!');
+    }
+
+    public function toggleMeal(AdminMeal $meal): RedirectResponse
+    {
+        $meal->is_active = ! $meal->is_active;
+        $meal->save();
+
+        return back()->with('success', $meal->is_active ? "{$meal->name} enabled." : "{$meal->name} hidden.");
+    }
+
+    public function deleteMeal(AdminMeal $meal): RedirectResponse
+    {
+        $this->uploads->delete($meal->image_url);
+        $meal->delete();
+
+        return back()->with('success', 'Meal deleted.');
     }
 }

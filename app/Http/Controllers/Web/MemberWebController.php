@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdminMeal;
 use App\Models\Attendance;
+use App\Models\DailyFoodScan;
 use App\Models\Exercise;
 use App\Models\GymWorkoutPlan;
 use App\Models\Member;
@@ -115,6 +117,16 @@ class MemberWebController extends Controller
                 ->all();
         }
 
+        $nowHhmm = Carbon::now($tz)->format('H:i');
+        $adminMeals = Schema::hasTable('admin_meals')
+            ? AdminMeal::query()->where('is_active', true)->orderBy('category')->latest()->get()
+                ->map(fn (AdminMeal $am) => $am->toApiArray($nowHhmm))
+                ->values()
+                ->all()
+            : [];
+
+        $scanUsed = Schema::hasTable('daily_food_scans') ? DailyFoodScan::usedToday((int) $member->id) : 0;
+
         return [
             'member' => [
                 'id' => (string) $member->id,
@@ -149,6 +161,13 @@ class MemberWebController extends Controller
             'monthLabel' => Carbon::now($tz)->format('F Y'),
             'products' => $products,
             'orders' => $orders,
+            'adminMeals' => $adminMeals,
+            'scanQuota' => [
+                'used' => $scanUsed,
+                'remaining' => max(0, DailyFoodScan::DAILY_LIMIT - $scanUsed),
+                'limit' => DailyFoodScan::DAILY_LIMIT,
+            ],
+            'nowHhmm' => $nowHhmm,
             'exerciseLibrary' => $exerciseLibrary,
             'gymPlan' => $gymPlan,
             'tracker' => $tracker?->decodedData(),

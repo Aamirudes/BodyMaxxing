@@ -15,6 +15,8 @@ Route::post('/login', [AuthWebController::class, 'login'])->name('login.post');
 Route::get('/admin/login', [AuthWebController::class, 'showAdminLogin'])->name('admin.login');
 Route::get('/register', [AuthWebController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthWebController::class, 'register'])->name('register.post');
+Route::post('/register/send-otp', [AuthWebController::class, 'sendRegistrationOtp'])->name('register.send-otp');
+Route::post('/register/verify-otp', [AuthWebController::class, 'verifyRegistrationOtp'])->name('register.verify-otp');
 Route::get('/member/login', [AuthWebController::class, 'showMemberLogin'])->name('member.login');
 Route::post('/member/login', [AuthWebController::class, 'memberLogin'])->name('member.login.post');
 
@@ -44,6 +46,10 @@ Route::prefix('admin')->name('admin.')->middleware('web.role:admin')->group(func
     Route::post('/exercises', [AdminWebController::class, 'storeExercise'])->name('exercises.store');
     Route::post('/exercises/{exercise}', [AdminWebController::class, 'updateExercise'])->name('exercises.update');
     Route::delete('/exercises/{exercise}', [AdminWebController::class, 'deleteExercise'])->name('exercises.delete');
+    Route::get('/meals', [AdminWebController::class, 'meals'])->name('meals');
+    Route::post('/meals', [AdminWebController::class, 'storeMeal'])->name('meals.store');
+    Route::post('/meals/{meal}/toggle', [AdminWebController::class, 'toggleMeal'])->name('meals.toggle');
+    Route::delete('/meals/{meal}', [AdminWebController::class, 'deleteMeal'])->name('meals.delete');
     Route::get('/settings', [AdminWebController::class, 'settings'])->name('settings');
     Route::post('/settings', [AdminWebController::class, 'updateSettings'])->name('settings.update');
 });

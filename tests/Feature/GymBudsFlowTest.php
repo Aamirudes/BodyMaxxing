@@ -481,17 +481,118 @@ class GymBudsFlowTest extends TestCase
 
         // Verify web session route + UI markup
         $this->post('/member/login', ['member_token' => 'SCAN1234'])->assertRedirect(route('member.dashboard'));
-        $this->get('/member')->assertOk()->assertSee('Scan Food Plate')->assertSee('capture="environment"', false);
+        $this->get('/member')->assertOk()->assertSee('AI Plate Scanner')->assertSee('capture="environment"', false)->assertSee('macroDonutSvg', false);
         $this->postJson('/member/scan-food', [
             'image' => base64_encode('fake-jpeg-bytes'),
             'mimeType' => 'image/jpeg',
-        ])->assertOk()->assertJsonPath('total_calories', 430);
+        ])->assertOk()->assertJsonPath('total_calories', 430)->assertJsonPath('scansRemaining', 1);
 
-        // Verify 429 rate-limit message
+        // Verify 429 rate-limit message from Gemini
         $this->postJson('/member/scan-food', [
             'image' => base64_encode('fake-jpeg-bytes'),
             'mimeType' => 'image/jpeg',
         ])->assertStatus(429)->assertJsonFragment(['message' => 'AI scanner free API rate limit reached (429). Please wait a minute and try again.']);
+    }
+
+    public function test_welcome_register_wizard_admin_meals_scan_limit_and_member_library(): void
+    {
+        // 1. Welcome page: no Admin Portal link, slide switch, liquid glass bubbles, pure black dark mode
+        $this->get('/')->assertOk()
+            ->assertDontSee('Admin Portal')
+            ->assertSee('bm-switch', false)
+            ->assertSee('bm-glass-bubble', false)
+            ->assertSee('#000000', false);
+
+        // 2. Register wizard: flexible 10-digit mobile, no confirm password / referral / identity proof
+        $this->get('/register')->assertOk()
+            ->assertDontSee('password_confirmation', false)
+            ->assertDontSee('identity_proof', false)
+            ->assertDontSee('owner_referral_code', false)
+            ->assertSee('toggleRegPass', false);
+
+        // Real-time email OTP endpoints
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->postJson('/register/send-otp', ['email' => 'wizard@gym.test'])->assertOk()->assertJsonPath('ok', true);
+        $otp = session('reg_otp_code');
+        $this->assertNotEmpty($otp);
+        $this->postJson('/register/verify-otp', ['email' => 'wizard@gym.test', 'otp' => '000000'])->assertStatus(422);
+        $this->postJson('/register/verify-otp', ['email' => 'wizard@gym.test', 'otp' => $otp])->assertOk()->assertJsonPath('verified', true);
+
+        // Register submits cleanly without +91, confirm password, referral, or identity proof
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $proof = \Illuminate\Http\UploadedFile::fake()->image('pay.jpg');
+        $this->post('/register', [
+            'gym_name' => 'Wizard Gym',
+            'owner_name' => 'Aryan',
+            'mobile' => '98765 43210',
+            'email' => 'wizard@gym.test',
+            'password' => 'secret12',
+            'payment_proof' => $proof,
+        ])->assertRedirect(route('login'));
+        $this->assertTrue(User::query()->where('mobile', '+919876543210')->exists());
+
+        // 3. Admin creates scheduled meal
+        $admin = $this->createAdmin();
+        $this->post('/login', ['identifier' => 'admin', 'password' => 'StrongPass123!', 'is_admin' => 1])
+            ->assertRedirect(route('admin.dashboard'));
+        $this->get('/admin/meals')->assertOk()->assertSee('Meals &amp; Diet Library', false);
+        $this->post('/admin/meals', [
+            'name' => 'High Protein Dal Bowl',
+            'category' => 'Lunch',
+            'serving_label' => '1 bowl',
+            'calories' => 380,
+            'protein_g' => 22,
+            'carbs_g' => 45,
+            'fat_g' => 8,
+            'fiber_g' => 9,
+            'show_from' => '00:00',
+            'show_until' => '23:59',
+        ])->assertRedirect();
+        $this->assertTrue(\App\Models\AdminMeal::query()->where('name', 'High Protein Dal Bowl')->exists());
+        $this->post('/logout');
+
+        // 4. Member sees curated meal, Workout Library card, Info button, no How to Perform, 3/day scan quota
+        $owner = User::query()->where('mobile', '+919876543210')->firstOrFail();
+        $owner->status = 'approved';
+        $owner->expiry_date = now()->addDays(30);
+        $owner->save();
+        $member = \App\Models\Member::query()->create([
+            'gym_id' => $owner->id,
+            'name' => 'Karan',
+            'whatsapp_number' => '+919999888877',
+            'joining_date' => now(),
+            'expiry_date' => now()->addDays(30),
+            'member_token' => 'QUOTA123',
+            'referral_code' => 'MEM-QUOTA',
+        ]);
+
+        $this->post('/member/login', ['member_token' => 'QUOTA123'])->assertRedirect(route('member.dashboard'));
+        $this->get('/member')->assertOk()
+            ->assertSee('Workout Library')
+            ->assertSee('ig-ring', false)
+            ->assertSee('Curated Meals')
+            ->assertDontSee('How to Perform');
+
+        // 3 scans allowed, 4th blocked with midnight reset message
+        $okJson = ['candidates' => [['content' => ['parts' => [['text' => json_encode(['items' => [], 'total_calories' => 100, 'total_protein_g' => 5, 'total_carbs_g' => 10, 'total_fat_g' => 3])]]]]]];
+        \Illuminate\Support\Facades\Http::fake([
+            'generativelanguage.googleapis.com/*' => \Illuminate\Support\Facades\Http::sequence()
+                ->push($okJson, 200)
+                ->push($okJson, 200)
+                ->push($okJson, 200),
+        ]);
+        for ($i = 1; $i <= 3; $i++) {
+            $this->postJson('/member/scan-food', ['image' => base64_encode('img'), 'mimeType' => 'image/jpeg'])
+                ->assertOk()
+                ->assertJsonPath('scansUsed', $i)
+                ->assertJsonPath('scansRemaining', 3 - $i);
+        }
+        $this->postJson('/member/scan-food', ['image' => base64_encode('img'), 'mimeType' => 'image/jpeg'])
+            ->assertStatus(429)
+            ->assertJsonFragment(['scansRemaining' => 0]);
+
+        $this->assertNotNull($admin->id);
+        $this->assertNotNull($member->id);
     }
 
     public function test_store_quick_view_self_pickup_checkout_and_owner_order_lifecycle(): void

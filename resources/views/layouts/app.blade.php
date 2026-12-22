@@ -58,10 +58,10 @@
                 radial-gradient(circle at 84% 92%,#c5e7ff66,transparent 38%);
         }
         body.dark{
-            --ink:#eef6ff;--mute:#9ab0c9;--soft:#182b43;--card:#112034;--line:rgba(255,255,255,.10);--bg:#091524;
-            background:#091524;color-scheme:dark;
+            --ink:#f5f5f7;--mute:#a1a1aa;--soft:#18181b;--card:#0e0e10;--line:rgba(255,255,255,.11);--bg:#000000;
+            background:#000000;color-scheme:dark;
         }
-        body.dark:before{opacity:.14}
+        body.dark:before{opacity:0}
         .card{
             background:rgba(255,255,255,.72);
             border:1px solid rgba(255,255,255,.95);
@@ -71,9 +71,9 @@
             -webkit-backdrop-filter:blur(16px) saturate(1.4);
         }
         body.dark .card{
-            background:rgba(17,32,52,.78);
-            border-color:rgba(255,255,255,.09);
-            box-shadow:0 4px 20px rgba(0,0,0,.22);
+            background:#0e0e10;
+            border-color:rgba(255,255,255,.10);
+            box-shadow:0 4px 20px rgba(0,0,0,.55);
         }
         .glass-nav{
             background:rgba(255,255,255,.78);
@@ -83,9 +83,9 @@
             -webkit-backdrop-filter:blur(20px) saturate(1.5);
         }
         body.dark .glass-nav{
-            background:rgba(13,26,43,.88);
-            border-color:rgba(255,255,255,.09);
-            box-shadow:0 8px 28px rgba(0,0,0,.35);
+            background:rgba(8,8,10,.92);
+            border-color:rgba(255,255,255,.10);
+            box-shadow:0 8px 28px rgba(0,0,0,.65);
         }
         .bento-orange{
             background:linear-gradient(145deg,#f0671a,#df5209);color:#fff;
@@ -538,6 +538,7 @@ try {
                 ]],
                 ['label' => 'System', 'items' => [
                     ['route' => 'admin.exercises', 'label' => 'Exercises & GIFs', 'icon' => 'M4 8h2v8H4V8zm14 0h2v8h-2V8zM2 10h2v4H2v-4zm18 0h2v4h-2v-4zM6 11h12v2H6v-2z'],
+                    ['route' => 'admin.meals', 'label' => 'Meals & Diet', 'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
                     ['route' => 'admin.settings', 'label' => 'UPI & Settings', 'icon' => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'],
                 ]],
             ],

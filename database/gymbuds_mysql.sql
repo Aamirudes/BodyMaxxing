@@ -285,6 +285,38 @@ CREATE TABLE IF NOT EXISTS `exercises` (
   CONSTRAINT `exercises_created_by_gym_id_foreign` FOREIGN KEY (`created_by_gym_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `admin_meals` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `category` varchar(20) NOT NULL DEFAULT 'Lunch',
+  `image_url` varchar(500) DEFAULT NULL,
+  `serving_label` varchar(80) NOT NULL DEFAULT '1 serving',
+  `calories` decimal(8,1) NOT NULL DEFAULT 0.0,
+  `protein_g` decimal(7,1) NOT NULL DEFAULT 0.0,
+  `carbs_g` decimal(7,1) NOT NULL DEFAULT 0.0,
+  `fat_g` decimal(7,1) NOT NULL DEFAULT 0.0,
+  `fiber_g` decimal(7,1) NOT NULL DEFAULT 0.0,
+  `show_from` varchar(5) NOT NULL DEFAULT '00:00',
+  `show_until` varchar(5) NOT NULL DEFAULT '23:59',
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `admin_meals_is_active_category_index` (`is_active`,`category`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `daily_food_scans` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `member_id` bigint unsigned NOT NULL,
+  `scan_date` varchar(10) NOT NULL,
+  `scan_count` tinyint unsigned NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `daily_food_scans_member_id_scan_date_unique` (`member_id`,`scan_date`),
+  CONSTRAINT `daily_food_scans_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `gym_workout_plans` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `gym_id` bigint unsigned NOT NULL,

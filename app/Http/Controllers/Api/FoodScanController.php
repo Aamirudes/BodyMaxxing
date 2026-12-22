@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\DailyFoodScan;
 use App\Services\FoodPlateScannerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 
 class FoodScanController extends Controller
@@ -21,6 +23,21 @@ class FoodScanController extends Controller
             'mimeType' => 'nullable|string|in:image/jpeg,image/jpg,image/png,image/webp',
         ]);
 
+        // Enforce strict 3 scans/day limit per member (resets every day at 12:00 AM IST)
+        $member = $request->attributes->get('web_member') ?? $request->attributes->get('auth_member');
+        $trackQuota = $member && Schema::hasTable('daily_food_scans');
+        if ($trackQuota) {
+            $used = DailyFoodScan::usedToday((int) $member->id);
+            if ($used >= DailyFoodScan::DAILY_LIMIT) {
+                return response()->json([
+                    'message' => 'Daily limit reached (3/3 camera scans used). Resets at 12:00 AM midnight.',
+                    'scansUsed' => $used,
+                    'scansRemaining' => 0,
+                    'dailyLimit' => DailyFoodScan::DAILY_LIMIT,
+                ], 429);
+            }
+        }
+
         $mimeType = (string) ($request->input('mimeType') ?: 'image/jpeg');
         if ($mimeType === 'image/jpg') {
             $mimeType = 'image/jpeg';
@@ -28,6 +45,13 @@ class FoodScanController extends Controller
 
         try {
             $result = $this->scanner->scan((string) $request->input('image'), $mimeType);
+
+            if ($trackQuota) {
+                $used = DailyFoodScan::incrementToday((int) $member->id);
+                $result['scansUsed'] = $used;
+                $result['scansRemaining'] = max(0, DailyFoodScan::DAILY_LIMIT - $used);
+                $result['dailyLimit'] = DailyFoodScan::DAILY_LIMIT;
+            }
 
             return response()->json($result);
         } catch (RuntimeException $e) {

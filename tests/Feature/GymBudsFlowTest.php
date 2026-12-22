@@ -570,7 +570,9 @@ class GymBudsFlowTest extends TestCase
         $this->get('/member')->assertOk()
             ->assertSee('ig-lib-fab', false)
             ->assertSee('lib-dock-card', false)
-            ->assertSee('/images/library-cover.png', false)
+            ->assertSee('/exercise-media/gifs/0319.gif', false)
+            ->assertSee('bm-mega-footer', false)
+            ->assertSee('POWERED BY BODYMAXXING')
             ->assertSee('Curated Meals')
             ->assertDontSee('How to Perform');
 

@@ -472,6 +472,16 @@ body.dark .lib-dock-card{border-color:#27272a;background:#fff}
 .lib-dock-pill{position:absolute;bottom:-9px;right:4px;left:-8px;background:#0b0b0e;color:#fff;font-size:10px;font-weight:800;letter-spacing:.01em;padding:4px 8px;border-radius:999px;text-align:center;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.32);border:1.5px solid #fff}
 body.dark .lib-dock-pill{background:#fff;color:#000;border-color:#000}
 
+/* Big Monumental Editorial Brand Footer (no nav links, inspired by THE JEALOUS ss) */
+.bm-mega-footer{text-align:center;padding:34px 8px 18px;margin-top:8px;user-select:none}
+.bm-mega-word{font-family:'Anybody',system-ui,sans-serif;font-weight:900;font-size:clamp(46px,15vw,76px);line-height:.88;letter-spacing:-.04em;text-transform:uppercase;color:#fff;text-shadow:0 4px 18px rgba(4,51,90,.28)}
+body.dark .bm-mega-word{color:#fff;text-shadow:none}
+body[data-theme="solar"]:not(.dark) .bm-mega-word{color:#161310;text-shadow:4px 4px 0 #ff5a1f}
+body[data-theme="velvet"]:not(.dark) .bm-mega-word{color:#280860;text-shadow:0 4px 16px rgba(138,53,245,.20)}
+.bm-mega-sub{margin-top:10px;font-size:10px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;opacity:.78;color:#fff}
+body.dark .bm-mega-sub{color:#a1a1aa}
+body[data-theme="solar"]:not(.dark) .bm-mega-sub{color:#5a5043}
+body[data-theme="velvet"]:not(.dark) .bm-mega-sub{color:#5a3b8c}
 /* Compact horizontal quick-tools pill bar on Home */
 .qtools{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin-bottom:8px}
 .qtools::-webkit-scrollbar{display:none}
@@ -515,7 +525,7 @@ body.dark .mcard .mimg{background:#18181b}
 <nav id="nav"></nav>
 <button id="ig-lib-fab" class="lib-dock" data-a="go" data-v="Library" aria-label="Open Exercise Library">
   <div class="lib-dock-card">
-    <img src="/images/library-cover.png" alt="Exercise Library">
+    <img src="/exercise-media/gifs/0319.gif" alt="Exercise Library">
   </div>
   <span class="lib-dock-pill">Library</span>
 </button>
@@ -868,13 +878,11 @@ const V = {
         ${tile('cardio', 'Cardio', cm + ' min')}
         ${tile('go', 'Gym Arena', GYM.activeCount + ' live', '', 'data-v="Gym"')}
       </div>` +
-      `<div class="qtools">
-        ${btn('numbers','🧮 Numbers')}
-        ${btn('diet','🍱 My Diet')}
-        ${btn('splits','🔁 Splits')}
-        ${btn('reminders','⏰ Reminders')}
-        ${btn('allTools','⋯ All Tools')}
-      </div>`;
+      card('Tools', `<div class="tiles">${TOOLS.map(([x, i, l]) => `<button data-a="${x}"><span class="pic">${i}</span>${l}</button>`).join('')}</div>`) +
+      `<footer class="bm-mega-footer" aria-label="BodyMaxxing">
+        <div class="bm-mega-word">BODY<br>MAXXING</div>
+        <div class="bm-mega-sub">POWERED BY BODYMAXXING</div>
+      </footer>`;
   },
   Nutrition() {
     const t = totals(day());

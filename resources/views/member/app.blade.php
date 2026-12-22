@@ -99,7 +99,12 @@ nav{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(10px + env(safe-ar
 nav button{flex:1;min-width:0;background:none;border:0;color:var(--mute);font-size:11px;padding:6px 0}nav svg{display:block;margin:0 auto 2px}nav .on{background:var(--o);color:#fff}
 dialog{color:var(--ink);background:var(--card);border:0;border-radius:26px 26px 0 0;width:100%;max-width:480px;margin:auto auto 0;padding:22px;max-height:86vh;overflow-y:auto}dialog[open]{animation:up .3s ease-out}@keyframes up{from{transform:translateY(100%)}}dialog::backdrop{background:#0f1f3399}
 label{display:block;margin:9px 0;color:var(--mute);font-size:13px}
-#toast{position:fixed;inset:calc(12px + env(safe-area-inset-top)) 20px auto;width:auto;border:0;padding:13px;border-radius:16px;background:#0f2d4e;color:#fff;text-align:center;z-index:99;max-width:440px;margin:auto}#toast:not(:popover-open){display:none}
+#toast{position:fixed;inset:calc(16px + env(safe-area-inset-top)) auto auto 50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 20px;border-radius:999px;background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.12));backdrop-filter:blur(26px) saturate(1.9);-webkit-backdrop-filter:blur(26px) saturate(1.9);border-top:1.5px solid rgba(255,255,255,.92);border-left:1px solid rgba(255,255,255,.70);border-right:1px solid rgba(255,255,255,.26);border-bottom:1px solid rgba(255,255,255,.20);box-shadow:inset 0 2px 3px rgba(255,255,255,.62),inset 0 -3px 8px rgba(6,52,84,.12),0 14px 36px rgba(6,52,84,.24);color:#07131f;font-size:13.5px;font-weight:800;letter-spacing:-.01em;text-align:center;z-index:99;animation:toastDrop .32s cubic-bezier(.34,1.4,.64,1)}
+body.dark #toast{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border-top-color:rgba(255,255,255,.52);border-left-color:rgba(255,255,255,.32);border-right-color:rgba(255,255,255,.14);border-bottom-color:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 1.5px 2px rgba(255,255,255,.26),0 14px 38px rgba(0,0,0,.62)}
+body[data-theme="velvet"] #toast{color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(200,120,255,.16))}
+body[data-theme="velvet"]:not(.dark) #toast{color:#220656}
+@keyframes toastDrop{from{opacity:0;transform:translate(-50%,-18px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+#toast:not(:popover-open){display:none}
 #rest{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:6}
 .welcome{text-align:center;padding-top:4vh}.welcome h1{font-size:38px}.welcome svg{width:100%;max-height:38vh;margin:14px 0}.welcome>.p{width:100%;min-height:58px}body:has(.welcome) nav{display:none}
 body.dark{--ink:#f5f5f7;--mute:#a1a1aa;--soft:#18181b;--card:#0e0e10;--line:#27272a;background:#000000;color-scheme:dark}
@@ -931,7 +936,7 @@ const V = {
     const gymBanner = `<div class="g" style="padding:12px 14px"><div class="row" style="margin:0"><div><span class="chip ${GYM.member.isActive ? 'ok' : 'bad'}">${GYM.member.isActive ? 'Gym Active' : 'Expired'}</span> <span class="chip lime">🔥 ${GYM.member.streakCurrent}d</span><br><small>${esc(GYM.gym?.gymName || '')} · ${GYM.activeCount} training now</small></div>${btn('quickCheckin', GYM.checkedInToday ? 'Checked In ✓' : 'Check In', '', GYM.checkedInToday ? '' : 'p')}</div></div>`;
     const thNow = curThemeStyle();
     const thIcon = thNow === 'solar' ? '🌅' : (thNow === 'velvet' ? '🌙' : '☀️');
-    return `<div class="head"><div><h1 style="margin:0;font-size:28px">Hi ${displayName}!</h1><p class="m" style="font-size:13px;margin-top:2px">${esc(GYM.gym?.gymName || '')} <span id="sync-pill" class="syncpill">☁ ${syncState}</span></p></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="bm-sky-toggle" data-state="${thNow}" data-a="cycleTheme" aria-label="Switch theme (Day, Evening, Night)"><span class="bm-sky-track"><span>·</span><span>·</span><span>✦</span></span><span class="bm-sky-knob">${thIcon}</span></button><button type="button" class="bm-switch" data-a="theme" role="switch" aria-checked="${isDark() ? 'true' : 'false'}" aria-label="Toggle dark mode"><span class="bm-switch-knob">${isDark() ? '🌙' : '☀️'}</span></button></div></div><div style="height:10px"></div>` +
+    return `<div class="head"><h1 style="margin:0;font-size:28px;line-height:1.1">Hi ${displayName}!</h1><div style="display:flex;gap:8px;align-items:center"><button type="button" class="bm-sky-toggle" data-state="${thNow}" data-a="cycleTheme" aria-label="Switch theme (Day, Evening, Night)"><span class="bm-sky-track"><span>·</span><span>·</span><span>✦</span></span><span class="bm-sky-knob">${thIcon}</span></button><button type="button" class="bm-switch" data-a="theme" role="switch" aria-checked="${isDark() ? 'true' : 'false'}" aria-label="Toggle dark mode"><span class="bm-switch-knob">${isDark() ? '🌙' : '☀️'}</span></button></div></div><div style="height:12px"></div>` +
       gymBanner +
       `<div class="days">${[6,5,4,3,2,1,0].map(n => { const d = back(n); return btn('dayview', `${d.toLocaleDateString('en',{weekday:'short'})}<b>${d.getDate()}</b>`, `data-v="${day(d)}"`, n ? '' : 'on'); }).join('')}</div>` +
       `<button data-a="scanFood" class="g ai-banner" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0a5b8c,#063454);color:#fff;border:1.5px solid rgba(255,255,255,.45);padding:14px 16px;margin-bottom:12px"><span style="text-align:left"><b style="display:block;font-size:15.5px;font-family:'Anybody',sans-serif">📸 AI Food Scanner</b><small style="color:#cfe9ff">${GYM.scanQuota?.remaining ?? 3}/3 left today · resets 12 AM</small></span><span class="chip lime">SCAN</span></button>` +
@@ -948,8 +953,8 @@ const V = {
         ${tile('go', 'Gym Arena', GYM.activeCount + ' live', '', 'data-v="Gym"')}
       </div>` +
       card('Tools', `<div class="tiles">${TOOLS.map(([x, i, l]) => `<button data-a="${x}"><span class="pic">${i}</span>${l}</button>`).join('')}</div>`) +
-      `<footer class="bm-mega-footer" aria-label="BodyMaxxing">
-        <div class="bm-mega-word">BODY<br>MAXXING</div>
+      `<footer class="bm-mega-footer" aria-label="${esc(GYM.gym?.gymName || 'BodyMaxxing')}">
+        <div class="bm-mega-word" style="word-break:break-word">${esc(GYM.gym?.gymName || 'BodyMaxxing')}</div>
         <div class="bm-mega-sub">POWERED BY BODYMAXXING</div>
       </footer>`;
   },

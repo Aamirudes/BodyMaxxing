@@ -70,6 +70,7 @@
         <h2 class="font-bold text-lg">Quick Actions</h2>
         <div class="space-y-2.5">
             <a href="{{ route('owner.members.create') }}" class="btn-primary w-full text-sm">Add New Member</a>
+            <a href="{{ route('owner.workouts') }}" class="btn-secondary w-full text-sm">🏋️ Essential Workouts (120+ GIFs)</a>
             <a href="{{ route('owner.analytics') }}" class="btn-secondary w-full text-sm">View Revenue Analytics</a>
             <a href="{{ route('owner.products.index') }}" class="btn-secondary w-full text-sm">Manage Products &amp; PT</a>
             <a href="{{ route('owner.payment-settings') }}" class="btn-secondary w-full text-sm">Set My Gym UPI / QR</a>

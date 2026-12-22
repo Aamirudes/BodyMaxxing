@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#e8590c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+<script src="/js/exercise-demo.js" defer></script>
 <style>
 @property --v{syntax:'<number>';inherits:false;initial-value:0}
 :root{--o:#e8590c;--ink:#0f1f33;--mute:#47596f;--soft:#e8f2fc;--card:#fff;--line:#d5e6f7;color-scheme:light}
@@ -72,7 +73,8 @@ const STORES = 'profile foods foodEntries recipes workoutPlans workoutSessions e
 const DB_NAME = 'bodymaxxing_' + BOOT.member.id;
 const $ = s => document.querySelector(s), S = {};
 let db, tab = 'Home', restEnd = 0, audio, syncTimer = null, syncState = BOOT.syncedAt ? 'Synced ✓' : 'Local';
-let GYM = { member: BOOT.member, gym: BOOT.gym, checkedInToday: BOOT.checkedInToday, activeCount: BOOT.activeCount, socialFeed: BOOT.socialFeed || [], leaderboard: BOOT.leaderboard || [], monthLabel: BOOT.monthLabel, products: BOOT.products || [] };
+let GYM = { member: BOOT.member, gym: BOOT.gym, checkedInToday: BOOT.checkedInToday, activeCount: BOOT.activeCount, socialFeed: BOOT.socialFeed || [], leaderboard: BOOT.leaderboard || [], monthLabel: BOOT.monthLabel, products: BOOT.products || [], exerciseLibrary: BOOT.exerciseLibrary || [], gymPlan: BOOT.gymPlan || [] };
+const findEx = name => (GYM.exerciseLibrary || []).find(e => e.name.toLowerCase() === String(name || '').toLowerCase());
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -344,13 +346,16 @@ const V = {
     if (a) {
       return coach() + card(esc(a.name), `<div class="row">${btn('finish','Finish','','p')}${btn('discard','Discard')}</div>`) + a.ex.map((e, i) => {
         const prev = history(e.name)[0];
-        return card(esc(e.name), `<small>Last: ${prev ? prev.map(s => s.kg + '×' + s.reps).join(', ') : 'none'}<br>${records(e.name)}</small>` + e.sets.map((s, j) => `<div class="row"><label>kg<input type="number" inputmode="decimal" min="0" value="${s.kg}" data-f="kg" data-i="${i}" data-j="${j}"></label><label>reps<input type="number" inputmode="numeric" min="0" value="${s.reps}" data-f="reps" data-i="${i}" data-j="${j}"></label>${btn('tick', s.done ? '✓' : 'Done', `data-i="${i}" data-j="${j}"`, s.done ? 'p' : '')}${btn('delSet', '×', `data-i="${i}" data-j="${j}"`)}</div>`).join('') + btn('addSet', 'Add set', `data-i="${i}"`));
+        const info = findEx(e.name);
+        return card(`<span style="display:flex;justify-content:space-between;align-items:center;gap:8px">${esc(e.name)}${btn('demoEx', info?.gifUrl ? '▶ GIF' : '▶ Demo', `data-n="${esc(e.name)}" style="min-height:32px;padding:4px 10px;font-size:12px"`, 'p')}</span>`, `<small>Last: ${prev ? prev.map(s => s.kg + '×' + s.reps).join(', ') : 'none'}<br>${records(e.name)}</small>` + e.sets.map((s, j) => `<div class="row"><label>kg<input type="number" inputmode="decimal" min="0" value="${s.kg}" data-f="kg" data-i="${i}" data-j="${j}"></label><label>reps<input type="number" inputmode="numeric" min="0" value="${s.reps}" data-f="reps" data-i="${i}" data-j="${j}"></label>${btn('tick', s.done ? '✓' : 'Done', `data-i="${i}" data-j="${j}"`, s.done ? 'p' : '')}${btn('delSet', '×', `data-i="${i}" data-j="${j}"`)}</div>`).join('') + btn('addSet', 'Add set', `data-i="${i}"`));
       }).join('');
     }
-    return card('', `<div class="row">${btn('splits','🔁 Change split','','p')}${btn('lib','📚 Exercises')}</div>`) + coach() +
+    const todayGym = (GYM.gymPlan || []).find(gp => gp.dayOfWeek === new Date().getDay());
+    const gymBanner = (GYM.gymPlan || []).length ? card('⭐ ' + esc(GYM.gym?.gymName || 'Gym') + ' Essential Plan', `<p class="m" style="margin-bottom:8px">Split: <b>${esc(GYM.gymPlan[0]?.splitName || 'Custom')}</b>${todayGym ? ` · Today: <b>${esc(todayGym.dayTitle)}</b> (${todayGym.exercises.length} exercises)` : ''}</p><div class="row">${btn('applyGymPlan', 'Use Gym Coach Plan', 'style="flex:1"', 'p')}${btn('lib', '120+ Demos')}</div>`) : '';
+    return gymBanner + card('', `<div class="row">${btn('splits','🔁 Change split','','p')}${btn('lib','📚 ' + ((GYM.exerciseLibrary||[]).length || '120+') + ' Exercises')}</div>`) + coach() +
       PLAN.map((_, i) => (new Date().getDay() + i) % 7).map(d => {
         const p = plan(d);
-        return card(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d] + ': ' + esc(p.name), p.ex.map((e, i) => `<div class="row"><span>${esc(e.name)}<br><small>${e.sets} × ${e.reps}, rest ${e.rest}s</small></span>${btn('editEx', 'Edit', `data-d="${d}" data-i="${i}"`)}</div>`).join('') + `<div class="row">${p.ex.length ? btn('start', 'Start', `data-d="${d}"`, 'p') : ''}${btn('editEx', 'Add exercise', `data-d="${d}" data-i="-1"`)}${btn('renameDay', 'Rename', `data-d="${d}"`)}</div>`);
+        return card(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d] + ': ' + esc(p.name), p.ex.map((e, i) => `<div class="row"><span style="flex:1">${e.essential ? '⭐ ' : ''}${esc(e.name)}<br><small>${e.sets} × ${e.reps}, rest ${e.rest}s${e.notes ? ' · ' + esc(e.notes) : ''}</small></span>${btn('demoEx', findEx(e.name)?.gifUrl ? '▶ GIF' : '▶ Demo', `data-n="${esc(e.name)}" style="min-height:34px;padding:5px 10px;font-size:12px"`)}${btn('editEx', 'Edit', `data-d="${d}" data-i="${i}" style="min-height:34px;padding:5px 10px;font-size:12px"`)}</div>`).join('') + `<div class="row">${p.ex.length ? btn('start', 'Start', `data-d="${d}"`, 'p') : ''}${btn('editEx', 'Add exercise', `data-d="${d}" data-i="-1"`)}${btn('renameDay', 'Rename', `data-d="${d}"`)}</div>`);
       }).join('');
   },
   Gym() {
@@ -416,7 +421,14 @@ const pre = p => S.settings.filter(x => x.id.startsWith(p));
 const newest = a => a.slice().sort((x, y) => y.date.localeCompare(x.date));
 const bw = () => weights().pop()?.kg || 70;
 const calc = (title, fields, fn) => { panel(title, fields.map(([k, l, v]) => `<label>${l}<input type="number" inputmode="decimal" data-c="${k}" value="${v}"></label>`).join('') + '<p id="out" style="font-weight:700;margin:10px 0"></p>'); const run = () => { const o = {}; document.querySelectorAll('[data-c]').forEach(i => o[i.dataset.c] = +i.value); $('#out').textContent = fn(o); }; $('#dlg').oninput = e => e.target.dataset.c && run(); run(); };
-function library(q = '', m = '') { const all = Object.entries(LIB).flatMap(([g, s]) => s.split(',').map(n => [n, g])).filter(([n, g]) => (!m || g === m) && n.toLowerCase().includes(q.toLowerCase())); $('#lib').innerHTML = all.map(([n, g]) => `<div class="row"><span>${n}<br><small>${g}</small></span>${btn('pick','Add',`data-v="${n}"`)}</div>`).join('') || '<small>No match.</small>'; }
+function library(q = '', m = '', diff = '') {
+  const ql = q.toLowerCase();
+  const src = (GYM.exerciseLibrary && GYM.exerciseLibrary.length)
+    ? GYM.exerciseLibrary
+    : Object.entries(LIB).flatMap(([g, s]) => s.split(',').map(n => ({ name: n, muscleGroup: g, equipment: 'Gym', difficulty: 'Beginner', movementPattern: 'press', formCues: [] })));
+  const all = src.filter(e => (!m || e.muscleGroup === m) && (!diff || e.difficulty === diff) && (!ql || e.name.toLowerCase().includes(ql) || (e.equipment || '').toLowerCase().includes(ql) || (e.secondaryMuscles || '').toLowerCase().includes(ql)));
+  $('#lib').innerHTML = all.map(e => `<div class="row"><span style="flex:1"><b>${esc(e.name)}</b> ${e.gifUrl ? '<span class="chip lime" style="font-size:9px;padding:2px 6px">GIF</span>' : ''}<br><small>${esc(e.muscleGroup)} · ${esc(e.equipment || 'Gym')} · ${esc(e.difficulty || 'Beginner')}</small></span>${btn('demoEx', '▶', `data-n="${esc(e.name)}" style="min-height:36px;padding:4px 10px"`)}${btn('pick', 'Add', `data-v="${esc(e.name)}" style="min-height:36px;padding:4px 10px"`, 'p')}</div>`).join('') || '<small>No match.</small>';
+}
 function foodSheet(old) {
   const list = allFoods(), opts = list.map(f => [f.id, f.name + (f.piece ? ` (${f.piece} g each)` : '')]);
   sheet(old ? 'Edit entry' : 'Add food', [['food','Food', old ? old.foodId : list[0].id, opts], ['qty','Quantity', old ? old.g : 100], ['unit','Unit','g',[['g','grams'],['pc','pieces']]], ['meal','Meal', old ? old.meal : mealNow(), MEALS.map(x => [x, x])]], async o => {
@@ -517,7 +529,32 @@ const A = {
   finish: async () => { const a = active(); if (!a.ex.some(e => e.sets.some(s => s.done))) return toast('Complete a set first'); a.end = Date.now(); await put('workoutSessions', a); A.stopRest(); toast(`Saved: ${R((a.end - a.start) / 6e4)} min, ${R(volume(a))} kg`); render(); },
   discard: async () => { if (confirm('Discard this workout?')) { await del('workoutSessions', active().id); A.stopRest(); render(); } },
   remove: async d => { if (!confirm('Delete this item?')) return; await del(d.s, d.v); $('#dlg').close(); render(); },
-  lib: () => { panel('Exercise library', `<input id="ls" placeholder="Search exercises"><select id="lm"><option value="">All muscles</option>${Object.keys(LIB).map(k => `<option>${k}</option>`).join('')}</select><div id="lib"></div>`); $('#ls').oninput = $('#lm').onchange = () => library($('#ls').value, $('#lm').value); library(); },
+  lib: () => {
+    const src = (GYM.exerciseLibrary && GYM.exerciseLibrary.length) ? GYM.exerciseLibrary : Object.keys(LIB).map(k => ({ muscleGroup: k }));
+    const groups = [...new Set(src.map(e => e.muscleGroup))];
+    panel(`Exercise Library (${(GYM.exerciseLibrary||[]).length || '70+'})`, `<input id="ls" placeholder="Search 120+ exercises or equipment" style="margin-bottom:8px"><div class="row" style="margin:0 0 8px"><select id="lm"><option value="">All muscles</option>${groups.map(k => `<option>${esc(k)}</option>`).join('')}</select><select id="ld"><option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div><div id="lib"></div>`);
+    $('#ls').oninput = $('#lm').onchange = $('#ld').onchange = () => library($('#ls').value, $('#lm').value, $('#ld').value);
+    library();
+  },
+  demoEx: d => {
+    const ex = findEx(d.n) || { name: d.n, muscleGroup: 'Full Body', equipment: 'Gym', difficulty: 'Beginner', movementPattern: 'press', tempo: '2-1-2-0', formCues: [CUES[d.n] || 'Control the weight smoothly through full range of motion.'], mistakes: '' };
+    const demoHtml = window.renderBmDemo ? window.renderBmDemo(ex) : '';
+    const cues = (ex.formCues || []).map((c, i) => `<div class="row" style="margin:4px 0"><span><b style="color:var(--o)">${i + 1}.</b> ${esc(c)}</span></div>`).join('');
+    panel(esc(ex.name), `${demoHtml}<div class="row" style="margin-top:10px;justify-content:flex-start"><span class="chip lime">${esc(ex.muscleGroup)}</span><span class="chip">${esc(ex.equipment || 'Gym')}</span><span class="chip">${esc(ex.difficulty || 'Beginner')}</span></div>${ex.secondaryMuscles ? `<small>Also works: ${esc(ex.secondaryMuscles)}</small>` : ''}<div class="g" style="margin-top:10px"><h2>How to Perform</h2>${cues || '<small>Control each rep with steady breathing.</small>'}${ex.mistakes ? `<p style="margin-top:8px;font-size:12px;color:#b45309"><b>Avoid:</b> ${esc(ex.mistakes)}</p>` : ''}</div>${btn('pick', '+ Add to My Workout', `data-v="${esc(ex.name)}" style="width:100%"`, 'p')}`);
+  },
+  applyGymPlan: async () => {
+    if (!GYM.gymPlan || !GYM.gymPlan.length) return toast('Your gym owner has not set a plan yet');
+    if (!confirm('Load your gym owner\'s essential 7-day plan? Your old workout history stays safe.')) return;
+    for (const gp of GYM.gymPlan) {
+      await put('workoutPlans', {
+        id: 'd' + gp.dayOfWeek,
+        name: gp.dayTitle,
+        ex: (gp.exercises || []).map(e => ({ name: e.name, sets: +e.sets || 3, reps: +e.reps || 10, rest: +e.rest || 90, essential: !!e.essential, notes: e.notes || '' }))
+      });
+    }
+    render();
+    toast('Gym Coach Essential Plan loaded ✓');
+  },
   pick: d => sheet('Add ' + d.v, [['day','Workout day',String(new Date().getDay()),[0,1,2,3,4,5,6].map(i => [String(i), ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][i] + ': ' + plan(i).name])],['sets','Sets',3],['reps','Reps',10],['rest','Rest seconds',90]], o => { const p = plan(+o.day); if (o.sets < 1 || o.sets > 20) return false; return put('workoutPlans', { ...p, ex: [...p.ex, { name: d.v, sets: o.sets, reps: o.reps, rest: o.rest }] }); }),
   cardio: () => panel('Cardio', btn('addCardio','Log cardio','','p') + listHtml(newest(S.cardioEntries), x => `${x.type}, ${x.min} min<br><small>${x.date}: ${x.km} km, ~${x.kcal} kcal</small>`, 'cardioEntries')),
   addCardio: () => sheet('Log cardio', [['type','Type','Running',['Running','Walking','Cycling','Treadmill','Stairmaster'].map(x => [x, x])],['min','Minutes',30],['km','Distance km',0]], o => { if (!(o.min > 0)) return false; const met = { Running:9.8, Walking:3.5, Cycling:7.5, Treadmill:8, Stairmaster:9 }[o.type]; return put('cardioEntries', { id: uid(), date: day(), ...o, kcal: R(met * 3.5 * bw() / 200 * o.min) }); }),

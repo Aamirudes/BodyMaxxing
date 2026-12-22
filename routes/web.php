@@ -65,6 +65,11 @@ Route::prefix('owner')->name('owner.')->middleware('web.role:owner')->group(func
         Route::delete('/products/{product}', [OwnerWebController::class, 'deleteProduct'])->name('products.delete');
         Route::get('/payment-settings', [OwnerWebController::class, 'paymentSettings'])->name('payment-settings');
         Route::post('/payment-settings', [OwnerWebController::class, 'updatePaymentSettings'])->name('payment-settings.update');
+        Route::get('/workouts', [OwnerWebController::class, 'workouts'])->name('workouts');
+        Route::post('/workouts/preset', [OwnerWebController::class, 'applyPresetSplit'])->name('workouts.preset');
+        Route::post('/workouts/day', [OwnerWebController::class, 'saveDayWorkout'])->name('workouts.day');
+        Route::post('/workouts/exercises', [OwnerWebController::class, 'storeCustomExercise'])->name('workouts.exercises.store');
+        Route::post('/workouts/exercises/{exercise}/gif', [OwnerWebController::class, 'updateExerciseGif'])->name('workouts.exercises.gif');
     });
 });
 

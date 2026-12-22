@@ -10,7 +10,6 @@ use App\Models\Product;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 
 class MemberApiController extends Controller
 {
@@ -227,10 +226,6 @@ class MemberApiController extends Controller
 
     public function getTracker(Request $request): JsonResponse
     {
-        if (! Schema::hasTable('member_tracker_states')) {
-            return response()->json(['data' => null, 'syncedAt' => null]);
-        }
-
         $member = $request->attributes->get('auth_member');
         $state = MemberTrackerState::query()->where('member_id', $member->id)->first();
 
@@ -242,10 +237,6 @@ class MemberApiController extends Controller
 
     public function saveTracker(Request $request): JsonResponse
     {
-        if (! Schema::hasTable('member_tracker_states')) {
-            return response()->json(['message' => 'Cloud sync table not migrated yet.'], 503);
-        }
-
         $member = $request->attributes->get('auth_member');
         $data = $request->input('data');
         if (! is_array($data)) {

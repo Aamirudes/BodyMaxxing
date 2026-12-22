@@ -37,5 +37,7 @@ class DatabaseSeeder extends Seeder
 
         Setting::current();
         $this->command?->info('Default global settings row ready.');
+
+        $this->call(ExerciseLibrarySeeder::class);
     }
 }

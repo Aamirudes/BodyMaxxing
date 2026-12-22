@@ -9,7 +9,7 @@ use InvalidArgumentException;
 
 class LocalUploadService
 {
-    private const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf'];
+    private const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf', 'mp4', 'webm'];
 
     /**
      * Store an uploaded file directly inside public/uploads/{folder}/

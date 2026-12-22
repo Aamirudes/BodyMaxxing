@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\Exercise;
+use App\Models\GymWorkoutPlan;
 use App\Models\Member;
 use App\Models\MemberTrackerState;
 use App\Models\Product;
@@ -71,6 +73,41 @@ class MemberWebController extends Controller
             ? MemberTrackerState::query()->where('member_id', $member->id)->first()
             : null;
 
+        $exerciseLibrary = [];
+        if (Schema::hasTable('exercises')) {
+            $all = Exercise::query()
+                ->where(function ($q) use ($member) {
+                    $q->whereNull('created_by_gym_id')->orWhere('created_by_gym_id', $member->gym_id);
+                })
+                ->orderByRaw('CASE WHEN created_by_gym_id IS NULL THEN 0 ELSE 1 END')
+                ->orderBy('muscle_group')
+                ->orderBy('name')
+                ->get();
+
+            $byName = [];
+            foreach ($all as $ex) {
+                $byName[strtolower($ex->name)] = $ex->toApiArray();
+            }
+            $exerciseLibrary = array_values($byName);
+        }
+
+        $gymPlan = [];
+        if (Schema::hasTable('gym_workout_plans')) {
+            $gymPlan = GymWorkoutPlan::query()
+                ->where('gym_id', $member->gym_id)
+                ->where('is_active', true)
+                ->orderBy('day_of_week')
+                ->get()
+                ->map(fn (GymWorkoutPlan $p) => [
+                    'dayOfWeek' => $p->day_of_week,
+                    'splitName' => $p->split_name,
+                    'dayTitle' => $p->day_title,
+                    'exercises' => $p->exercises ?? [],
+                ])
+                ->values()
+                ->all();
+        }
+
         return [
             'member' => [
                 'id' => (string) $member->id,
@@ -103,6 +140,8 @@ class MemberWebController extends Controller
             'leaderboard' => $leaderboard,
             'monthLabel' => Carbon::now($tz)->format('F Y'),
             'products' => $products,
+            'exerciseLibrary' => $exerciseLibrary,
+            'gymPlan' => $gymPlan,
             'tracker' => $tracker?->decodedData(),
             'syncedAt' => $tracker?->synced_at?->toISOString(),
         ];
@@ -135,13 +174,6 @@ class MemberWebController extends Controller
         $encoded = json_encode($data);
         if ($encoded === false || strlen($encoded) > 12 * 1024 * 1024) {
             return response()->json(['message' => 'Tracker data too large'], 413);
-        }
-
-        if (! Schema::hasTable('member_tracker_states')) {
-            return response()->json([
-                'ok' => false,
-                'message' => 'Cloud sync table pending migration. Run: php artisan migrate --force',
-            ], 503);
         }
 
         $state = MemberTrackerState::query()->updateOrCreate(

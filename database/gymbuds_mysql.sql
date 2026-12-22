@@ -226,12 +226,51 @@ CREATE TABLE IF NOT EXISTS `member_tracker_states` (
   CONSTRAINT `member_tracker_states_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `exercises` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `slug` varchar(255) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `muscle_group` varchar(40) NOT NULL,
+  `secondary_muscles` varchar(255) DEFAULT NULL,
+  `equipment` varchar(60) NOT NULL DEFAULT 'Barbell',
+  `difficulty` enum('Beginner','Intermediate','Advanced') NOT NULL DEFAULT 'Beginner',
+  `movement_pattern` varchar(32) NOT NULL DEFAULT 'press',
+  `tempo` varchar(20) NOT NULL DEFAULT '2-1-2-0',
+  `gif_url` varchar(500) DEFAULT NULL,
+  `form_cues` json DEFAULT NULL,
+  `mistakes` varchar(300) DEFAULT NULL,
+  `is_default` tinyint(1) NOT NULL DEFAULT 1,
+  `created_by_gym_id` bigint unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `exercises_slug_unique` (`slug`),
+  KEY `exercises_muscle_group_index` (`muscle_group`),
+  CONSTRAINT `exercises_created_by_gym_id_foreign` FOREIGN KEY (`created_by_gym_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `gym_workout_plans` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `gym_id` bigint unsigned NOT NULL,
+  `split_name` varchar(80) NOT NULL DEFAULT 'Push Pull Legs',
+  `day_of_week` tinyint unsigned NOT NULL,
+  `day_title` varchar(80) NOT NULL,
+  `exercises` json DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `gym_workout_plans_gym_id_day_of_week_unique` (`gym_id`,`day_of_week`),
+  CONSTRAINT `gym_workout_plans_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT IGNORE INTO `migrations` (`migration`, `batch`) VALUES
   ('0001_01_01_000000_create_users_table', 1),
   ('0001_01_01_000001_create_cache_table', 1),
   ('0001_01_01_000002_create_jobs_table', 1),
   ('2026_01_01_000001_create_gymbuds_tables', 1),
-  ('2026_12_22_000001_create_member_tracker_sync_table', 2);
+  ('2026_12_22_000001_create_member_tracker_sync_table', 2),
+  ('2026_12_22_000002_create_exercise_library_and_gym_splits_tables', 3);
 
 INSERT INTO `settings` (`admin_upi_name`, `monthly_fee`, `latest_app_version`, `created_at`, `updated_at`)
 SELECT 'GymBuds', 499, '1.0.0', NOW(), NOW()

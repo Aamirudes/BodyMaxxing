@@ -203,6 +203,7 @@ try {
                             ['route' => 'owner.members.index', 'label' => '👥  Members'],
                             ['route' => 'owner.members.create', 'label' => '➕  Add Member'],
                             ['route' => 'owner.analytics', 'label' => '📊  Analytics'],
+                            ['route' => 'owner.workouts', 'label' => '🏋️  Essential Workouts'],
                             ['route' => 'owner.qr', 'label' => '📱  Check-in QR'],
                             ['route' => 'owner.products.index', 'label' => '🛒  Products & PT'],
                             ['route' => 'owner.payment-settings', 'label' => '💳  My UPI Settings'],

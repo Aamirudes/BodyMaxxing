@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\Exercise;
+use App\Models\GymWorkoutPlan;
 use App\Models\Member;
 use App\Models\Product;
 use App\Models\Setting;
@@ -12,6 +14,7 @@ use App\Services\LocalUploadService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class OwnerWebController extends Controller
@@ -425,5 +428,209 @@ class OwnerWebController extends Controller
         $owner->save();
 
         return back()->with('success', 'Your gym UPI settings have been updated!');
+    }
+
+    public function workouts(Request $request): View
+    {
+        $owner = $request->attributes->get('web_user');
+        $selectedDay = max(0, min(6, (int) $request->query('day', now()->dayOfWeek)));
+
+        $plans = GymWorkoutPlan::query()
+            ->where('gym_id', $owner->id)
+            ->orderBy('day_of_week')
+            ->get()
+            ->keyBy('day_of_week');
+
+        $exercises = Exercise::query()
+            ->where(function ($q) use ($owner) {
+                $q->whereNull('created_by_gym_id')->orWhere('created_by_gym_id', $owner->id);
+            })
+            ->orderBy('muscle_group')
+            ->orderBy('name')
+            ->get();
+
+        $muscleGroups = $exercises->pluck('muscle_group')->unique()->values();
+        $activePlan = $plans->get($selectedDay);
+
+        return view('owner.workouts', [
+            'owner' => $owner,
+            'plans' => $plans,
+            'dayNames' => GymWorkoutPlan::DAY_NAMES,
+            'selectedDay' => $selectedDay,
+            'activePlan' => $activePlan,
+            'presets' => GymWorkoutPlan::PRESET_SPLITS,
+            'exercises' => $exercises,
+            'exerciseMap' => $exercises->keyBy('name'),
+            'muscleGroups' => $muscleGroups,
+            'exercisesJson' => $exercises->map(fn (Exercise $e) => $e->toApiArray())->values(),
+        ]);
+    }
+
+    public function applyPresetSplit(Request $request): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        $split = (string) $request->input('split_name');
+        $preset = GymWorkoutPlan::PRESET_SPLITS[$split] ?? null;
+
+        if (! $preset) {
+            return back()->with('error', 'Invalid split preset.');
+        }
+
+        $catalog = Exercise::query()
+            ->where(function ($q) use ($owner) {
+                $q->whereNull('created_by_gym_id')->orWhere('created_by_gym_id', $owner->id);
+            })
+            ->get()
+            ->keyBy('name');
+
+        foreach ($preset as $day => [$title, $names]) {
+            $items = [];
+            foreach ($names as $name) {
+                $ex = $catalog->get($name);
+                $items[] = [
+                    'exercise_id' => $ex?->id,
+                    'name' => $name,
+                    'sets' => 3,
+                    'reps' => 10,
+                    'rest' => 90,
+                    'essential' => true,
+                    'notes' => '',
+                ];
+            }
+
+            GymWorkoutPlan::query()->updateOrCreate(
+                ['gym_id' => $owner->id, 'day_of_week' => $day],
+                ['split_name' => $split, 'day_title' => $title, 'exercises' => $items, 'is_active' => true]
+            );
+        }
+
+        return redirect()->route('owner.workouts', ['day' => 1])
+            ->with('success', "Loaded \"{$split}\" across all 7 days! Members now see it in their Workout tab.");
+    }
+
+    public function saveDayWorkout(Request $request): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        $request->validate([
+            'day_of_week' => 'required|integer|min:0|max:6',
+            'day_title' => 'required|string|max:80',
+            'split_name' => 'nullable|string|max:80',
+            'exercises_json' => 'nullable|string',
+        ]);
+
+        $raw = json_decode((string) $request->input('exercises_json', '[]'), true);
+        $clean = [];
+        if (is_array($raw)) {
+            foreach ($raw as $item) {
+                $name = trim((string) ($item['name'] ?? ''));
+                if ($name === '') {
+                    continue;
+                }
+                $clean[] = [
+                    'exercise_id' => isset($item['exercise_id']) ? (int) $item['exercise_id'] : null,
+                    'name' => $name,
+                    'sets' => max(1, min(20, (int) ($item['sets'] ?? 3))),
+                    'reps' => max(1, min(100, (int) ($item['reps'] ?? 10))),
+                    'rest' => max(15, min(600, (int) ($item['rest'] ?? 90))),
+                    'essential' => ! empty($item['essential']),
+                    'notes' => Str::limit(trim((string) ($item['notes'] ?? '')), 180, ''),
+                ];
+            }
+        }
+
+        $day = (int) $request->input('day_of_week');
+        GymWorkoutPlan::query()->updateOrCreate(
+            ['gym_id' => $owner->id, 'day_of_week' => $day],
+            [
+                'split_name' => trim((string) $request->input('split_name', 'Custom Split')) ?: 'Custom Split',
+                'day_title' => trim((string) $request->input('day_title')),
+                'exercises' => $clean,
+                'is_active' => true,
+            ]
+        );
+
+        return redirect()->route('owner.workouts', ['day' => $day])
+            ->with('success', 'Saved '.GymWorkoutPlan::DAY_NAMES[$day].'\'s essential workout! Synced to all members.');
+    }
+
+    public function storeCustomExercise(Request $request): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        $request->validate([
+            'name' => 'required|string|max:120',
+            'muscle_group' => 'required|string|max:40',
+            'equipment' => 'nullable|string|max:60',
+            'difficulty' => 'nullable|in:Beginner,Intermediate,Advanced',
+            'movement_pattern' => 'nullable|string|max:32',
+            'gif_url' => 'nullable|url|max:500',
+            'gif_file' => 'nullable|file|mimes:gif,webp,png,jpg,jpeg,mp4,webm|max:'.config('gymbuds.max_upload_kb', 5120),
+            'cues_text' => 'nullable|string|max:600',
+            'mistakes' => 'nullable|string|max:300',
+        ]);
+
+        $gifUrl = trim((string) $request->input('gif_url', '')) ?: null;
+        if ($request->hasFile('gif_file')) {
+            $gifUrl = $this->uploads->store($request->file('gif_file'), 'exercises');
+        }
+
+        $cues = collect(preg_split('/\r\n|\r|\n/', (string) $request->input('cues_text', '')))
+            ->map(fn ($l) => trim($l))
+            ->filter()
+            ->values()
+            ->all();
+
+        $slug = Str::slug($request->input('name')).'-g'.$owner->id.'-'.Str::lower(Str::random(4));
+
+        Exercise::query()->create([
+            'slug' => $slug,
+            'name' => trim((string) $request->input('name')),
+            'muscle_group' => trim((string) $request->input('muscle_group')),
+            'equipment' => trim((string) $request->input('equipment', 'Gym')) ?: 'Gym',
+            'difficulty' => $request->input('difficulty', 'Beginner'),
+            'movement_pattern' => $request->input('movement_pattern', 'press'),
+            'tempo' => '2-1-2-0',
+            'gif_url' => $gifUrl,
+            'form_cues' => $cues,
+            'mistakes' => trim((string) $request->input('mistakes', '')) ?: null,
+            'is_default' => false,
+            'created_by_gym_id' => $owner->id,
+        ]);
+
+        return back()->with('success', 'Custom exercise added to your library!');
+    }
+
+    public function updateExerciseGif(Request $request, Exercise $exercise): RedirectResponse
+    {
+        $owner = $request->attributes->get('web_user');
+        abort_unless($exercise->created_by_gym_id === null || $exercise->created_by_gym_id === $owner->id, 403);
+
+        $request->validate([
+            'gif_url' => 'nullable|url|max:500',
+            'gif_file' => 'nullable|file|mimes:gif,webp,png,jpg,jpeg,mp4,webm|max:'.config('gymbuds.max_upload_kb', 5120),
+        ]);
+
+        if ($exercise->created_by_gym_id === null) {
+            // Clone a gym-specific override so other gyms aren't affected
+            $slug = Str::slug($exercise->name).'-g'.$owner->id.'-'.Str::lower(Str::random(4));
+            $target = $exercise->replicate();
+            $target->slug = $slug;
+            $target->is_default = false;
+            $target->created_by_gym_id = $owner->id;
+        } else {
+            $target = $exercise;
+        }
+
+        if ($request->hasFile('gif_file')) {
+            if ($target->exists && $target->created_by_gym_id === $owner->id) {
+                $this->uploads->delete($target->gif_url);
+            }
+            $target->gif_url = $this->uploads->store($request->file('gif_file'), 'exercises');
+        } elseif ($request->filled('gif_url')) {
+            $target->gif_url = trim((string) $request->input('gif_url'));
+        }
+
+        $target->save();
+
+        return back()->with('success', "Demo GIF updated for {$target->name}!");
     }
 }

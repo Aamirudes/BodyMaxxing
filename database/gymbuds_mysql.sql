@@ -21,8 +21,6 @@ CREATE TABLE IF NOT EXISTS `users` (
   `gym_latitude` decimal(10,7) DEFAULT NULL,
   `gym_longitude` decimal(10,7) DEFAULT NULL,
   `monthly_membership_fee` int unsigned DEFAULT NULL,
-  `day_pass_price` int unsigned NOT NULL DEFAULT 99,
-  `day_pass_enabled` tinyint(1) NOT NULL DEFAULT 1,
   `owner_name` varchar(255) DEFAULT NULL,
   `mobile` varchar(255) NOT NULL,
   `email` varchar(255) DEFAULT NULL,
@@ -181,15 +179,6 @@ CREATE TABLE IF NOT EXISTS `members` (
   `streak_current` int unsigned NOT NULL DEFAULT 0,
   `streak_max` int unsigned NOT NULL DEFAULT 0,
   `streak_last_check_in` timestamp NULL DEFAULT NULL,
-  `weekly_xp` int unsigned NOT NULL DEFAULT 0,
-  `total_xp` int unsigned NOT NULL DEFAULT 0,
-  `league_tier` varchar(20) NOT NULL DEFAULT 'Bronze',
-  `streak_freezes` tinyint unsigned NOT NULL DEFAULT 1,
-  `streak_freeze_used_at` timestamp NULL DEFAULT NULL,
-  `steps_today` int unsigned NOT NULL DEFAULT 0,
-  `steps_date` varchar(10) DEFAULT NULL,
-  `wearable_source` varchar(40) DEFAULT NULL,
-  `last_health_sync_at` timestamp NULL DEFAULT NULL,
   `ghost_mode` tinyint(1) NOT NULL DEFAULT 0,
   `prs` json DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -353,197 +342,6 @@ CREATE TABLE IF NOT EXISTS `gym_workout_plans` (
   CONSTRAINT `gym_workout_plans_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `day_passes` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `pass_code` varchar(20) NOT NULL,
-  `member_id` bigint unsigned NOT NULL,
-  `gym_id` bigint unsigned NOT NULL,
-  `amount_paid` decimal(10,2) NOT NULL DEFAULT 99.00,
-  `platform_fee` decimal(10,2) NOT NULL DEFAULT 15.00,
-  `payment_method` varchar(20) NOT NULL DEFAULT 'upi',
-  `status` varchar(20) NOT NULL DEFAULT 'active',
-  `valid_date` varchar(10) NOT NULL,
-  `redeemed_at` timestamp NULL DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `day_passes_pass_code_unique` (`pass_code`),
-  KEY `day_passes_gym_id_status_index` (`gym_id`,`status`),
-  KEY `day_passes_member_id_created_at_index` (`member_id`,`created_at`),
-  CONSTRAINT `day_passes_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `day_passes_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `challenges` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `title` varchar(140) NOT NULL,
-  `description` varchar(400) DEFAULT NULL,
-  `city` varchar(80) DEFAULT NULL,
-  `type` varchar(24) NOT NULL DEFAULT 'checkins',
-  `prize_label` varchar(120) NOT NULL DEFAULT 'Verified Badge + Store Credit',
-  `starts_at` varchar(10) NOT NULL,
-  `ends_at` varchar(10) NOT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `challenge_entries` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `challenge_id` bigint unsigned NOT NULL,
-  `member_id` bigint unsigned NOT NULL,
-  `gym_id` bigint unsigned DEFAULT NULL,
-  `score` int unsigned NOT NULL DEFAULT 0,
-  `progress_note` varchar(200) DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `challenge_entries_challenge_id_member_id_unique` (`challenge_id`,`member_id`),
-  KEY `challenge_entries_challenge_id_score_index` (`challenge_id`,`score`),
-  CONSTRAINT `challenge_entries_challenge_id_foreign` FOREIGN KEY (`challenge_id`) REFERENCES `challenges` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `challenge_entries_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `challenge_entries_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `dropship_products` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `name` varchar(160) NOT NULL,
-  `brand` varchar(80) NOT NULL DEFAULT 'BodyMaxxing Labs',
-  `category` varchar(40) NOT NULL DEFAULT 'Protein',
-  `image_url` varchar(500) DEFAULT NULL,
-  `mrp` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `price` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `owner_commission_pct` decimal(5,2) NOT NULL DEFAULT 10.00,
-  `auth_batch_code` varchar(40) DEFAULT NULL,
-  `description` varchar(400) DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `dropship_orders` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `order_code` varchar(20) NOT NULL,
-  `member_id` bigint unsigned NOT NULL,
-  `gym_id` bigint unsigned DEFAULT NULL,
-  `dropship_product_id` bigint unsigned DEFAULT NULL,
-  `product_name` varchar(160) NOT NULL,
-  `amount` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `owner_commission` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `status` varchar(24) NOT NULL DEFAULT 'confirmed',
-  `shipping_address` varchar(300) DEFAULT NULL,
-  `phone` varchar(30) DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `dropship_orders_order_code_unique` (`order_code`),
-  KEY `dropship_orders_member_id_created_at_index` (`member_id`,`created_at`),
-  KEY `dropship_orders_gym_id_status_index` (`gym_id`,`status`),
-  CONSTRAINT `dropship_orders_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `dropship_orders_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `dropship_orders_dropship_product_id_foreign` FOREIGN KEY (`dropship_product_id`) REFERENCES `dropship_products` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `trainers` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `gym_id` bigint unsigned DEFAULT NULL,
-  `name` varchar(120) NOT NULL,
-  `specialty` varchar(120) NOT NULL DEFAULT 'Hypertrophy & Fat Loss',
-  `certification` varchar(120) NOT NULL DEFAULT 'ACE Certified',
-  `experience_years` tinyint unsigned NOT NULL DEFAULT 4,
-  `rating` decimal(3,1) NOT NULL DEFAULT 4.9,
-  `monthly_price` int unsigned NOT NULL DEFAULT 1999,
-  `form_check_price` int unsigned NOT NULL DEFAULT 199,
-  `whatsapp` varchar(24) DEFAULT NULL,
-  `bio` varchar(400) DEFAULT NULL,
-  `avatar_emoji` varchar(12) NOT NULL DEFAULT '💪',
-  `is_verified` tinyint(1) NOT NULL DEFAULT 1,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  CONSTRAINT `trainers_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `trainer_bookings` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `booking_code` varchar(20) NOT NULL,
-  `trainer_id` bigint unsigned NOT NULL,
-  `member_id` bigint unsigned NOT NULL,
-  `type` varchar(20) NOT NULL DEFAULT 'coaching',
-  `amount` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `platform_fee` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `status` varchar(20) NOT NULL DEFAULT 'requested',
-  `goal_note` varchar(300) DEFAULT NULL,
-  `video_url` varchar(400) DEFAULT NULL,
-  `coach_feedback` text DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `trainer_bookings_booking_code_unique` (`booking_code`),
-  KEY `trainer_bookings_member_id_created_at_index` (`member_id`,`created_at`),
-  CONSTRAINT `trainer_bookings_trainer_id_foreign` FOREIGN KEY (`trainer_id`) REFERENCES `trainers` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `trainer_bookings_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `member_posts` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `member_id` bigint unsigned NOT NULL,
-  `gym_id` bigint unsigned DEFAULT NULL,
-  `caption` varchar(280) NOT NULL,
-  `image_data` longtext DEFAULT NULL,
-  `streak_badge` int unsigned NOT NULL DEFAULT 0,
-  `tag` varchar(24) NOT NULL DEFAULT 'Transformation',
-  `likes_count` int unsigned NOT NULL DEFAULT 0,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `member_posts_created_at_index` (`created_at`),
-  CONSTRAINT `member_posts_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `member_posts_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `member_post_likes` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `post_id` bigint unsigned NOT NULL,
-  `member_id` bigint unsigned NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `member_post_likes_post_id_member_id_unique` (`post_id`,`member_id`),
-  CONSTRAINT `member_post_likes_post_id_foreign` FOREIGN KEY (`post_id`) REFERENCES `member_posts` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `member_post_likes_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `winback_logs` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `gym_id` bigint unsigned NOT NULL,
-  `member_id` bigint unsigned NOT NULL,
-  `channel` varchar(20) NOT NULL DEFAULT 'whatsapp',
-  `kind` varchar(24) NOT NULL DEFAULT 'at_risk',
-  `message_preview` varchar(300) DEFAULT NULL,
-  `sent_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  CONSTRAINT `winback_logs_gym_id_foreign` FOREIGN KEY (`gym_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `winback_logs_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `ai_coach_messages` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `member_id` bigint unsigned NOT NULL,
-  `role` varchar(16) NOT NULL DEFAULT 'user',
-  `content` text NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `ai_coach_messages_member_id_created_at_index` (`member_id`,`created_at`),
-  CONSTRAINT `ai_coach_messages_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 INSERT IGNORE INTO `migrations` (`migration`, `batch`) VALUES
   ('0001_01_01_000000_create_users_table', 1),
   ('0001_01_01_000001_create_cache_table', 1),
@@ -556,8 +354,7 @@ INSERT IGNORE INTO `migrations` (`migration`, `batch`) VALUES
   ('2026_12_22_000005_add_online_discount_to_store', 6),
   ('2026_12_22_000006_create_admin_meals_and_scan_quota', 7),
   ('2026_12_22_000007_allow_solo_members', 8),
-  ('2026_12_22_000008_add_gym_location_to_users', 9),
-  ('2026_12_22_000009_create_ecosystem_billion_dollar_tables', 10);
+  ('2026_12_22_000008_add_gym_location_to_users', 9);
 
 INSERT INTO `settings` (`admin_upi_name`, `monthly_fee`, `latest_app_version`, `created_at`, `updated_at`)
 SELECT 'GymBuds', 499, '1.0.0', NOW(), NOW()

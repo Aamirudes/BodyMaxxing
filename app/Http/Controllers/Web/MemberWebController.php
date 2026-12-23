@@ -162,12 +162,7 @@ class MemberWebController extends Controller
                 'streakCurrent' => (int) $member->streak_current,
                 'streakMax' => (int) $member->streak_max,
                 'ghostMode' => (bool) $member->ghost_mode,
-                'stepsToday' => $member->steps_date === $today ? (int) $member->steps_today : 0,
-        'weeklyXp' => (int) ($member->weekly_xp ?? 0),
-        'totalXp' => (int) ($member->total_xp ?? 0),
-        'leagueTier' => $member->league_tier ?: 'Bronze',
-        'streakFreezes' => (int) ($member->streak_freezes ?? 1),
-        'prs' => $member->prs ?? [],
+                'prs' => $member->prs ?? [],
             ],
             'gym' => $gym ? [
                 'id' => (string) $gym->id,
@@ -322,8 +317,6 @@ class MemberWebController extends Controller
                 'longitude' => $gLng,
                 'distanceKm' => $distanceKm,
                 'monthlyFee' => $gym->monthly_membership_fee !== null ? (int) $gym->monthly_membership_fee : null,
-                'dayPassPrice' => (int) ($gym->day_pass_price ?? 99),
-                'dayPassEnabled' => (bool) ($gym->day_pass_enabled ?? true),
                 'onlineDiscountFlat' => (float) ($gym->online_discount_flat ?? 0),
                 'memberCount' => (int) ($gym->members_count ?? 0),
                 'mobile' => $gym->mobile,
@@ -399,9 +392,8 @@ class MemberWebController extends Controller
             $member->streak_max = max((int) $member->streak_max, $currentStreak);
             $member->streak_last_check_in = now();
             $member->save();
-            EcosystemController::awardXp($member, 25);
 
-            return ['ok' => true, 'already' => false, 'message' => "Home workout checked in! Streak: {$currentStreak} day(s) 🔥 (+25 XP)"];
+            return ['ok' => true, 'already' => false, 'message' => "Home workout checked in! Streak: {$currentStreak} day(s) 🔥"];
         }
 
         if ($scannedGymId !== '' && (string) $member->gym_id !== $scannedGymId) {
@@ -439,7 +431,6 @@ class MemberWebController extends Controller
         $member->streak_max = max((int) $member->streak_max, $currentStreak);
         $member->streak_last_check_in = now();
         $member->save();
-        EcosystemController::awardXp($member, 35);
 
         return ['ok' => true, 'already' => false, 'message' => "Checked in! Streak: {$currentStreak} day(s) 🔥"];
     }

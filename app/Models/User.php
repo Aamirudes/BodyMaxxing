@@ -21,8 +21,6 @@ class User extends Authenticatable
         'gym_latitude',
         'gym_longitude',
         'monthly_membership_fee',
-        'day_pass_price',
-        'day_pass_enabled',
         'owner_name',
         'mobile',
         'email',
@@ -72,8 +70,6 @@ class User extends Authenticatable
             'gym_latitude' => 'float',
             'gym_longitude' => 'float',
             'monthly_membership_fee' => 'integer',
-            'day_pass_price' => 'integer',
-            'day_pass_enabled' => 'boolean',
         ];
     }
 
